@@ -37,5 +37,7 @@ Foi localizado na Biblioteca EL-X VET o documento **POP de Radiologia Veterinár
 4. Nenhum item foi promovido a homologado. Nenhum banco, código, layout ou ambiente publicado foi alterado.
 
 ## Próximo trabalho técnico
-- Rastrear IDs QP no carregador, renderização, respostas, persistência e analytics antes de planejar correção das colisões.
-- Executar a segunda passagem científica e revisão editorial dos itens com suporte documental, mantendo separados os estados “fonte localizada”, “gabarito sustentado” e “item aprovado”.
+- A triagem de IDs integrais foi concluída por inspeção do carregador em `expansao-dpi/modulos.js`: `idCounts` normaliza o ID completo e `unique()` só admite registros cuja contagem global seja 1; não há justificativa para renomear os pares FEI/CRA.
+- A segunda passagem documental dos itens PRO-020 a PRO-030 está registrada em arquivo próprio; não repetir essa conferência.
+- Permanecem pendentes a revisão editorial dos FEI repetitivos, a resolução dos conflitos de contexto PRO-018/019 e a consolidação final do banco com as duas passagens exigidas.
+- Esta conferência foi estática. Não houve execução da suíte, teste em navegador ou homologação de qualquer questão.
