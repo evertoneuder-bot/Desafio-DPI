@@ -31,7 +31,7 @@ Foi localizado na Biblioteca EL-X VET o documento **POP de Radiologia Veterinár
 - Página 39: princípio de centralizar/direcionar o feixe para a região de interesse.
 
 ## Riscos estruturais ainda abertos no banco
-1. Colisões de identificadores: `QP-RX-FEI-048` e `QP-RX-CRA-048`; `QP-RX-FEI-049` e `QP-RX-CRA-049`. Não corrigidas nesta passagem porque é necessário rastrear todos os consumidores/referências de ID no código antes de qualquer mudança.
+1. **Correção da triagem de IDs:** `QP-RX-FEI-048` e `QP-RX-CRA-048`, assim como `QP-RX-FEI-049` e `QP-RX-CRA-049`, não são IDs duplicados; os identificadores integrais diferem pelos prefixos FEI/CRA. O rastreio de `expansao-dpi/modulos.js` confirma contagem pelo ID integral normalizado. Não renomear esses registros.
 2. FEI-031 a 040, FEI-042 a 046 e FEI-048/049 continuam com formulações repetitivas de direção do feixe, já marcadas para reescrita. A nova fonte não elimina a deficiência pedagógica.
 3. PRO-016/017 são muito semelhantes; PRO-018/019 têm incompatibilidade de contexto.
 4. Nenhum item foi promovido a homologado. Nenhum banco, código, layout ou ambiente publicado foi alterado.
