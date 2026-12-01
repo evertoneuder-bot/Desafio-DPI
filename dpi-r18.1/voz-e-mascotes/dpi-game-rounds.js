@@ -170,6 +170,8 @@
     const sourceLine = session.mode === 'target' ? '' : '<p class="dpi-round-source">Conteúdo para estudo · Fonte: ' + esc(q.fonte || q.referencia || 'registro do banco') + '</p>';
     shell(modeNames[session.mode], '<section class="dpi-round-session">' + progress() + '<h3 class="dpi-round-question">' + esc(q.pergunta) + '</h3>' + stage + '<div id="dpiRoundFeedback" aria-live="polite"></div>' + sourceLine + miniNav() + '</section>');
     if (session.mode === 'target') {
+      const heading = root.document.querySelector('#internal .dpi-game-panel h2');
+      if (heading) heading.textContent = '🎡 ROLETA DPI';
       roulette.phase = 'narrating';
       roulette.voiceStarted = false;
       const voiceOn = root.ELXAssistentes?.isEnabled?.() === true;
