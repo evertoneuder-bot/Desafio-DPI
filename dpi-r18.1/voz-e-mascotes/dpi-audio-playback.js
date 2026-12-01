@@ -2,6 +2,15 @@
   const api=factory(root);
   if(typeof module==='object'&&module.exports)module.exports=api;
   if(!root?.document)return;
+  // Keep prior clips intact while avoiding reuse of clips created by automatic language detection.
+  try{
+    const storage=root.caches;
+    if(storage&&typeof storage.open==='function'&&!storage.__elxVoiceLanguageCacheV1){
+      const open=storage.open.bind(storage);
+      Object.defineProperty(storage,'open',{configurable:true,value:name=>open(name==='dpi-approved-voice-v1'?'dpi-approved-voice-pt-v1':name)});
+      Object.defineProperty(storage,'__elxVoiceLanguageCacheV1',{value:true});
+    }
+  }catch{}
   const report=detail=>{
     const message=detail.state==='blocked'?'O navegador bloqueou o áudio. Toque novamente em TESTAR VOZ E EFEITOS para ouvir a fala já carregada.':detail.state==='playing'?'Áudio em reprodução. Confira o volume de mídia do aparelho.':detail.state==='loading'?'Carregando a voz…':detail.state==='ended'?'Reprodução concluída.':detail.state==='paused'?'Reprodução pausada.':detail.state==='stopped'?'Reprodução interrompida.':'Não foi possível reproduzir o áudio neste aparelho. Tente novamente.';
     const label=root.document.getElementById('dpi-audio-test-status');

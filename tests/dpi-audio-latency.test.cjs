@@ -28,12 +28,15 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 test('correlates safe TTS Server-Timing metrics with browser playback turn',async()=>{
   const listeners={};
+  const cacheNames=[];
+  const fakeCaches={open:async name=>{cacheNames.push(name);return {}}};
   const fakeURL={
     createObjectURL:blob=>'blob:private-audio',
     revokeObjectURL:()=>{}
   };
   const fakeWindow={
     document:{body:{dataset:{}},getElementById:()=>null,addEventListener(){}},
+    caches:fakeCaches,
     URL:fakeURL,location:{href:'https://preview.test/'},
     performance:{now:(()=>{let n=100;return()=>++n})()},
     addEventListener:(name,fn)=>(listeners[name] ||= []).push(fn),
@@ -43,6 +46,8 @@ test('correlates safe TTS Server-Timing metrics with browser playback turn',asyn
   };
   const source=fs.readFileSync(require.resolve('../dpi-r18.1/voz-e-mascotes/dpi-audio-playback.js'),'utf8');
   vm.runInNewContext(source,{window:fakeWindow,URL,Date,Promise,WeakMap,Map,Set,Math,Number,String,Object,JSON});
+  await fakeWindow.caches.open('dpi-approved-voice-v1');
+  assert.deepEqual(cacheNames,['dpi-approved-voice-pt-v1']);
   const response=await fakeWindow.fetch('/api/tts',{method:'POST'});
   const blob=await response.blob();
   const url=fakeWindow.URL.createObjectURL(blob);
