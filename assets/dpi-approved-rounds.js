@@ -22,6 +22,13 @@
   let nativeChallenges;
   let nativeShell;
   let nativeFinish;
+  let nativeQuestionResultFlow;
+
+  function setQuestionReadOwnership(owned) {
+    if (owned) window.__dpiQuestionResultFlowInstalled = true;
+    else if (nativeQuestionResultFlow === undefined) delete window.__dpiQuestionResultFlowInstalled;
+    else window.__dpiQuestionResultFlowInstalled = nativeQuestionResultFlow;
+  }
 
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const banks = () => banksPromise ||= fetch(DATA_URL, { cache: 'force-cache' }).then(r => {
@@ -161,6 +168,7 @@
       const items = bank[mode] || [];
       if (items.length !== MODE_META[mode]?.size) throw new Error('A quantidade do banco não corresponde à rodada aprovada.');
       active = true;
+      setQuestionReadOwnership(true);
       activeMode = mode;
       state.n = items.length;
       state.i = 0;
@@ -170,6 +178,7 @@
       else window.renderQ();
     } catch (error) {
       active = false;
+      setQuestionReadOwnership(false);
       shell('DESAFIOS EM ATUALIZAÇÃO', `<p class="muted">${esc(error.message)}</p><div class="navrow"><button class="btn secondary" onclick="challenges()">← VOLTAR À ARENA</button></div>`);
     }
   }
@@ -191,6 +200,7 @@
     nativeChallenges = window.challenges;
     nativeShell = window.shell;
     nativeFinish = window.finish;
+    nativeQuestionResultFlow = window.__dpiQuestionResultFlowInstalled;
     const nativeShowHome = window.showHome;
     window.addEventListener('elx-speech-start', () => {
       if (active && activeMode === 'Detetive da Imagem' && awaitingFeedbackSpeech) feedbackSpeechStarted = true;
@@ -217,7 +227,9 @@
     };
     window.shell = function (...args) {
       if (active) clearTimeout(voiceTimer);
-      return nativeShell.apply(this, args);
+      const result = nativeShell.apply(this, args);
+      if (active) voiceTimer = setTimeout(() => { if (active) nativeReadQuestion?.(); }, 1000);
+      return result;
     };
     window.renderQ = function () {
       nativeRenderQ.apply(this, arguments);
@@ -227,6 +239,7 @@
     window.finish = function () {
       const wasActive = active;
       active = false;
+      setQuestionReadOwnership(false);
       clearTimeout(voiceTimer);
       nativeFinish.apply(this, arguments);
       if (wasActive) {
@@ -243,6 +256,7 @@
     };
     window.challenges = function () {
       active = false;
+      setQuestionReadOwnership(false);
       clearTimeout(voiceTimer);
       nativeChallenges.apply(this, arguments);
       const grid = document.querySelector('#internal .dpi-minigame-grid');
@@ -267,6 +281,7 @@
     };
     window.showHome = function () {
       active = false;
+      setQuestionReadOwnership(false);
       clearTimeout(voiceTimer);
       return nativeShowHome.apply(this, arguments);
     };
