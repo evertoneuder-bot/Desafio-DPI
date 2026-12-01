@@ -98,13 +98,14 @@
     const body = `<p class="dpi-game-intro">Questão ${state.i + 1} de ${state.n} · Pontuação: ${state.score}</p><h2 class="question-text">${esc(q.pergunta)}</h2><p>Toque ou clique no achado principal da imagem.</p><div id="dpi-approved-hotspot-stage" style="position:relative;width:min(100%,800px);margin:12px auto 18px;line-height:0"><img id="dpi-approved-hotspot-image" src="${esc(imagePath)}" alt="${esc(q.imagens?.[0]?.alt || 'Imagem radiográfica para localização do achado')}" style="display:block;width:100%;height:auto;object-fit:initial;border-radius:12px;touch-action:manipulation"><div id="dpi-approved-hotspot-markers" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"></div></div><p id="dpi-approved-hotspot-feedback" role="status" aria-live="polite">${esc(q.hint || 'Marque a região que corresponde ao achado descrito.')}</p><p class="muted">Após marcar, confira a justificativa e a referência bibliográfica.</p><div class="navrow"><button type="button" id="dpi-approved-hotspot-next" class="btn" disabled>PRÓXIMA MISSÃO →</button><button type="button" class="btn secondary" onclick="confirmExit()">← VOLTAR / SAIR</button></div>`;
     shell(`DETETIVE DA IMAGEM · ${state.i + 1} / ${state.n}`, body);
     const image = document.getElementById('dpi-approved-hotspot-image');
-    image?.addEventListener('click', evaluateHotspot);
+    const stage = document.getElementById('dpi-approved-hotspot-stage');
+    stage?.addEventListener('click', evaluateHotspot);
     document.getElementById('dpi-approved-hotspot-next')?.addEventListener('click', nextHotspot);
     image?.addEventListener('error', () => {
       lastHotspot = { skipped: true };
       const feedback = document.getElementById('dpi-approved-hotspot-feedback');
       if (feedback) feedback.textContent = 'Imagem indisponível; a questão não pode ser respondida nesta tentativa.';
-      image.removeEventListener('click', evaluateHotspot);
+      stage?.removeEventListener('click', evaluateHotspot);
       const next = document.getElementById('dpi-approved-hotspot-next');
       if (next) { next.disabled = false; next.textContent = 'PULAR QUESTÃO →'; }
     }, { once: true });
@@ -116,12 +117,14 @@
     if (lastHotspot) return;
     const q = state.qs[state.i];
     const target = q?.target;
-    const image = event.currentTarget;
-    const rect = image.getBoundingClientRect();
-    if (!target || !rect.width || !rect.height || !image.complete) return;
+    const image = document.getElementById('dpi-approved-hotspot-image');
+    const stage = document.getElementById('dpi-approved-hotspot-stage');
+    const rect = stage?.getBoundingClientRect();
+    if (!target || !image?.complete || !rect?.width || !rect?.height) return;
     window.ELXAssistentes?.stop?.();
-    const px = (event.clientX - rect.left) / rect.width;
-    const py = (event.clientY - rect.top) / rect.height;
+    // The click, red marker, and approved target all use the same stage coordinates.
+    const px = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+    const py = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
     const [x, y, w, h] = target;
     const hit = px >= x && px <= x + w && py >= y && py <= y + h;
     lastHotspot = { hit, px, py };
