@@ -202,6 +202,13 @@
       const next = document.getElementById('dpi-approved-hotspot-next');
       if (next) next.disabled = false;
     });
+    window.addEventListener('elx-voice-unavailable', () => {
+      if (!active || activeMode !== 'Detetive da Imagem' || !awaitingFeedbackSpeech) return;
+      awaitingFeedbackSpeech = false;
+      clearTimeout(feedbackFallbackTimer);
+      const next = document.getElementById('dpi-approved-hotspot-next');
+      if (next) next.disabled = false;
+    });
 
     window.dpiReadQuestion = function () {
       if (!active) return nativeReadQuestion?.();
