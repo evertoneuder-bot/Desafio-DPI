@@ -14,6 +14,9 @@
   let activeMode = '';
   let voiceTimer = 0;
   let lastHotspot = null;
+  let awaitingFeedbackSpeech = false;
+  let feedbackSpeechStarted = false;
+  let feedbackFallbackTimer = 0;
   let nativeRenderQ;
   let nativeReadQuestion;
   let nativeChallenges;
@@ -81,6 +84,9 @@
     if (!q) return finish();
     window.ELXAssistentes?.stop?.();
     lastHotspot = null;
+    awaitingFeedbackSpeech = false;
+    feedbackSpeechStarted = false;
+    clearTimeout(feedbackFallbackTimer);
     const imagePath = q.imagens?.[0]?.path || '';
     const body = `<p class="dpi-game-intro">Questão ${state.i + 1} de ${state.n} · Pontuação: ${state.score}</p><h2 class="question-text">${esc(q.pergunta)}</h2><p>Toque ou clique no achado principal da imagem.</p><div id="dpi-approved-hotspot-stage" style="position:relative;width:min(100%,800px);margin:12px auto 18px;line-height:0"><img id="dpi-approved-hotspot-image" src="${esc(imagePath)}" alt="${esc(q.imagens?.[0]?.alt || 'Imagem radiográfica para localização do achado')}" style="display:block;width:100%;height:auto;object-fit:initial;border-radius:12px;touch-action:manipulation"><div id="dpi-approved-hotspot-markers" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"></div></div><p id="dpi-approved-hotspot-feedback" role="status" aria-live="polite">${esc(q.hint || 'Marque a região que corresponde ao achado descrito.')}</p><p class="muted">Após marcar, confira a justificativa e a referência bibliográfica.</p><div class="navrow"><button type="button" id="dpi-approved-hotspot-next" class="btn" disabled>PRÓXIMA MISSÃO →</button><button type="button" class="btn secondary" onclick="confirmExit()">← VOLTAR / SAIR</button></div>`;
     shell(`DETETIVE DA IMAGEM · ${state.i + 1} / ${state.n}`, body);
@@ -128,7 +134,17 @@
     const references = (q.fonte || q.referencia) ? `<br><br><b>Fonte:</b> ${esc(q.fonte || q.referencia)}` : '';
     if (feedback) feedback.innerHTML = `<b>${hit ? 'Achado localizado!' : 'O ponto marcado não corresponde ao alvo.'}</b><br>${esc(q.explicacao || q.dica || 'Confira a região marcada em verde.')}${references}<br><br>Pontuação da rodada: ${state.score}`;
     const next = document.getElementById('dpi-approved-hotspot-next');
-    if (next) next.disabled = false;
+    const voiceOn = state.voice && window.ELXAssistentes?.isEnabled?.() !== false;
+    awaitingFeedbackSpeech = voiceOn;
+    feedbackSpeechStarted = false;
+    if (next) next.disabled = voiceOn;
+    clearTimeout(feedbackFallbackTimer);
+    if (voiceOn) feedbackFallbackTimer = setTimeout(() => {
+      awaitingFeedbackSpeech = false;
+      const control = document.getElementById('dpi-approved-hotspot-next');
+      if (control) control.disabled = false;
+    }, 15000);
+    else if (next) next.disabled = false;
     window.dpiReadQuestion?.();
     if (state.fx) window.partyFx?.(hit);
   }
@@ -176,6 +192,16 @@
     nativeShell = window.shell;
     nativeFinish = window.finish;
     const nativeShowHome = window.showHome;
+    window.addEventListener('elx-speech-start', () => {
+      if (active && activeMode === 'Detetive da Imagem' && awaitingFeedbackSpeech) feedbackSpeechStarted = true;
+    });
+    window.addEventListener('elx-speech-end', () => {
+      if (!active || activeMode !== 'Detetive da Imagem' || !awaitingFeedbackSpeech || !feedbackSpeechStarted) return;
+      awaitingFeedbackSpeech = false;
+      clearTimeout(feedbackFallbackTimer);
+      const next = document.getElementById('dpi-approved-hotspot-next');
+      if (next) next.disabled = false;
+    });
 
     window.dpiReadQuestion = function () {
       if (!active) return nativeReadQuestion?.();
