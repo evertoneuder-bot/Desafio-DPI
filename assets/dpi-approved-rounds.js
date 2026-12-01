@@ -131,7 +131,7 @@
       markers.append(reveal);
     }
     const feedback = document.getElementById('dpi-approved-hotspot-feedback');
-    const references = (q.fonte || q.referencia) ? `<br><br><b>Fonte:</b> ${esc(q.fonte || q.referencia)}` : '';
+    const references = (q.fonte || q.referencia) ? `<br><br><b>Referência bibliográfica:</b> ${esc(q.fonte || q.referencia)}` : '';
     if (feedback) feedback.innerHTML = `<b>${hit ? 'Achado localizado!' : 'O ponto marcado não corresponde ao alvo.'}</b><br>${esc(q.explicacao || q.dica || 'Confira a região marcada em verde.')}${references}<br><br>Pontuação da rodada: ${state.score}`;
     const next = document.getElementById('dpi-approved-hotspot-next');
     const voiceOn = state.voice && window.ELXAssistentes?.isEnabled?.() !== false;
