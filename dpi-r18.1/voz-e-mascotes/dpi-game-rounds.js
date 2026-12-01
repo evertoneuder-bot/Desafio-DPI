@@ -344,6 +344,7 @@
     root.document.querySelectorAll('.dpi-roulette-answer').forEach(button => { button.disabled = false; });
     const tick = () => {
       if (!activeRouletteView() || roulette.phase !== 'answering') return clearInterval(session.timer);
+      if (session.confirming) return;
       const remaining = Math.max(0, roulette.seconds);
       if (seconds) seconds.textContent = String(remaining);
       if (track) track.setAttribute('aria-valuenow', String(remaining));
@@ -481,7 +482,8 @@
         if (i === correctIndex || button.querySelector('b')?.textContent.trim() === letters[correctIndex]) button.classList.add('okpick');
       });
       const feedback = root.document.getElementById('dpiRoundFeedback');
-      if (feedback) feedback.innerHTML = '<div class="dpi-round-result"><b>DESISTÊNCIA REGISTRADA · RESPOSTA</b><p><strong>Resposta:</strong> ' + esc(q.resposta_correta_extenso) + '</p><p>' + esc(q.explicacao || q.dica) + '</p><small>Foi registrada à parte, sem contar como erro no ranking.</small><button class="btn" onclick="DpiGameRounds.next()">PRÓXIMA QUESTÃO →</button></div>';
+      const source = session.mode === 'target' && (q.fonte || q.referencia) ? '<p class="dpi-round-source"><b>Fonte:</b> ' + esc(q.fonte || q.referencia) + '</p>' : '';
+      if (feedback) feedback.innerHTML = '<div class="dpi-round-result"><b>DESISTÊNCIA REGISTRADA · RESPOSTA</b><p><strong>Resposta:</strong> ' + esc(q.resposta_correta_extenso) + '</p><p>' + esc(q.explicacao || q.dica) + '</p>' + source + '<small>Foi registrada à parte, sem contar como erro no ranking.</small><button class="btn" onclick="DpiGameRounds.next()">PRÓXIMA QUESTÃO →</button></div>';
     }
     return true;
   }
@@ -489,7 +491,7 @@
     clearInterval(session.timer);
     const misses = session.reviewed.map(q => '<li><b>' + esc(q.tema) + ' · ' + esc(q.subtema) + '</b><p>' + esc(q.pergunta) + '</p><p><strong>Resposta:</strong> ' + esc(q.resposta_correta_extenso) + '</p><p>' + esc(q.explicacao || q.dica) + '</p><small>Fonte: ' + esc(q.fonte || q.referencia) + '</small></li>').join('');
     const recap = misses ? '<h4>REVISÃO DO QUE ERROU</h4><ol>' + misses + '</ol>' : session.wrongAttempts ? '<p>Você completou os dez pares depois de ' + session.wrongAttempts + ' associações incorretas.</p>' : '<p>Rodada perfeita. Você acertou todas as decisões.</p>';
-    shell('RODADA CONCLUÍDA', '<div class="dpi-round-summary"><p class="dpi-round-kicker">' + modeNames[session.mode] + ' · 10 ' + (session.mode === 'association' ? 'PARES' : 'QUESTÕES') + '</p><h3>' + session.correct + ' / ' + session.questions.length + (session.mode === 'association' ? ' pares' : ' acertos') + '</h3><p>' + session.score + ' pontos · ' + session.wrongAttempts + ' tentativas incorretas</p><div class="dpi-round-track"><i style="width:' + Math.round(session.correct / session.questions.length * 100) + '%"></i></div>' + recap + '<button class="btn" onclick="DpiGameRounds.start(\'' + session.mode + '\')">JOGAR OUTRA RODADA</button><button class="btn secondary" onclick="challenges()">VOLTAR AOS MINIJOGOS</button></div>');
+    shell('RODADA CONCLUÍDA', '<div class="dpi-round-summary"><p class="dpi-round-kicker">' + (session.mode === 'target' ? '🎡 ROLETA DPI' : modeNames[session.mode]) + ' · 10 ' + (session.mode === 'association' ? 'PARES' : 'QUESTÕES') + '</p><h3>' + session.correct + ' / ' + session.questions.length + (session.mode === 'association' ? ' pares' : ' acertos') + '</h3><p>' + session.score + ' pontos · ' + session.wrongAttempts + ' tentativas incorretas</p><div class="dpi-round-track"><i style="width:' + Math.round(session.correct / session.questions.length * 100) + '%"></i></div>' + recap + '<button class="btn" onclick="DpiGameRounds.start(\'' + session.mode + '\')">JOGAR OUTRA RODADA</button><button class="btn secondary" onclick="challenges()">VOLTAR AOS MINIJOGOS</button></div>');
   }
   function startHangman() {
     const words = engine.createWordRound(BANK, { size: 10 });
