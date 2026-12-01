@@ -2,6 +2,8 @@
   const api=factory(root);
   if(typeof module==='object'&&module.exports)module.exports=api;
   if(!root?.document)return;
+  // Discard MP3s cached by older voice configurations so every stage uses the current pt-BR server voices.
+  try{root.caches?.delete?.('dpi-approved-voice-v1')?.catch?.(()=>{});}catch{}
   const report=detail=>{
     const message=detail.state==='blocked'?'O navegador bloqueou o áudio. Toque novamente em TESTAR VOZ E EFEITOS para ouvir a fala já carregada.':detail.state==='playing'?'Áudio em reprodução. Confira o volume de mídia do aparelho.':detail.state==='loading'?'Carregando a voz…':detail.state==='ended'?'Reprodução concluída.':detail.state==='paused'?'Reprodução pausada.':detail.state==='stopped'?'Reprodução interrompida.':'Não foi possível reproduzir o áudio neste aparelho. Tente novamente.';
     const label=root.document.getElementById('dpi-audio-test-status');
