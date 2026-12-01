@@ -116,6 +116,8 @@ module.exports = async function tts(req, res) {
       body: JSON.stringify({
         text: ttsText,
         model_id: modelId,
+        // Pin the app's Portuguese language when using Eleven v4; leave older models unchanged.
+        ...(/^eleven_v4(?:_turbo)?$/i.test(modelId) ? { language_code: 'pt' } : {}),
         voice_settings: { stability: 0.5, similarity_boost: 0.75 }
       }),
       signal: controller.signal

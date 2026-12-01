@@ -2822,10 +2822,10 @@
         ],
         "rationale": "O conjunto apresenta placa longitudinal e parafusos transversais ancorados ao osso.",
         "target": [
-          0.4310497894939449,
-          0.4143962657599649,
-          0.13,
-          0.13
+          0.4,
+          0.27,
+          0.12,
+          0.14
         ],
         "target_only": true
       },
