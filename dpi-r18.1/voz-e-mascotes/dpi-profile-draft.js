@@ -36,7 +36,7 @@
   const role=document.getElementById('rc');
   if(role)for(const option of role.options){if(option.value==='client'||option.value==='vet'){option.hidden=true;option.disabled=true}}
   const email=document.getElementById('remail');
-  if(email){email.value='';email.required=false;email.hidden=true;email.setAttribute('aria-hidden','true')}
+  if(email){email.value='';email.required=false;email.hidden=true;email.style.display='none';email.setAttribute('aria-hidden','true')}
   const contacts=document.getElementById('contactfields');
   if(contacts){contacts.hidden=true;contacts.setAttribute('aria-hidden','true')}
   const phone=document.getElementById('rphone'),whatsapp=document.getElementById('rwhatsapp');
@@ -44,9 +44,11 @@
   const name=document.getElementById('rn');
   if(name){name.placeholder='Apelido';name.setAttribute('aria-label','Apelido');name.required=true;name.autocomplete='nickname'}
   const consent=document.getElementById('rconsent')?.closest('label');
-  if(consent)consent.hidden=true;
-  const oldNotice=form.querySelector('p.muted');
-  if(oldNotice){oldNotice.id='dpi-evaluation-profile-note';oldNotice.textContent='Cadastro temporário para avaliação. Apelido, perfil e CRMV (quando aplicável) ficam salvos somente neste navegador.'}
+  if(consent){consent.hidden=true;consent.style.display='none';consent.setAttribute('aria-hidden','true')}
+  const intro=form.querySelector('p.muted');
+  if(intro){intro.id='dpi-evaluation-profile-intro';intro.textContent='Cadastro temporário para avaliação. Preencha apelido e perfil; o CRMV aparece para médico-veterinários do DPI.'}
+  const oldNotice=[...form.querySelectorAll('p.muted')].find(node=>node.textContent.includes('e-mail')||node.textContent.includes('contatos'));
+  if(oldNotice){oldNotice.id='dpi-evaluation-profile-note';oldNotice.textContent='Apelido, perfil e CRMV (quando aplicável) ficam salvos somente neste navegador.'}
   const vetFields=document.getElementById('vetfields'),crmv=document.getElementById('rcrmv'),uf=document.getElementById('ruf');
   const isDpi=role?.value==='dpi';
   if(vetFields)vetFields.style.display=isDpi?'block':'none';
