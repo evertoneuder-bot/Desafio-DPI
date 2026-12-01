@@ -214,13 +214,30 @@
       nativeChallenges.apply(this, arguments);
       const grid = document.querySelector('#internal .dpi-minigame-grid');
       if (!grid) return;
-      ['Olhar Diagnóstico', 'Detetive da Imagem', 'DPI Integrado'].forEach(mode => grid.append(createCard(mode)));
+      ['Olhar Diagnóstico', 'Detetive da Imagem', 'DPI Integrado'].forEach(mode => {
+        const existing = [...grid.querySelectorAll('.dpi-minigame-card')].find(card =>
+          (card.querySelector('b')?.textContent || '').trim().toLocaleLowerCase('pt-BR') === mode.toLocaleLowerCase('pt-BR')
+        );
+        const card = existing || createCard(mode);
+        if (existing) {
+          existing.removeAttribute('onclick');
+          const detail = existing.querySelector('small');
+          if (detail) detail.textContent = `${MODE_META[mode].size} questões · ${MODE_META[mode].description}`;
+        } else grid.append(card);
+        if (existing) {
+          const replacement = existing.cloneNode(true);
+          replacement.removeAttribute('onclick');
+          existing.replaceWith(replacement);
+          replacement.addEventListener('click', () => startApprovedRound(mode));
+        }
+      });
     };
     window.showHome = function () {
       active = false;
       clearTimeout(voiceTimer);
       return nativeShowHome.apply(this, arguments);
     };
+    if (/^Arena de minijogos$/i.test(String(window._dpiCurrentGameTitle || ''))) window.challenges();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install, { once: true });
