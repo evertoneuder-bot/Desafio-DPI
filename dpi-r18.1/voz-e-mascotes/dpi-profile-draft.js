@@ -2,6 +2,7 @@
  'use strict';
  if(typeof module==='object'&&module.exports){module.exports=factory();return}
  const api=factory();
+ const integration=document.createElement('script');integration.src='/assets/dpi-approved-rounds.js';integration.async=false;document.body.append(integration);
  const form=document.getElementById('register');if(!form)return;
  const store=api.createStore({getItem:key=>root.localStorage.getItem(key),setItem:(key,value)=>root.localStorage.setItem(key,value)},id=>document.getElementById(id));
  form.addEventListener('input',()=>store.save());form.addEventListener('change',()=>store.save());
