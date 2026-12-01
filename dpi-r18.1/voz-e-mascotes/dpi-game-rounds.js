@@ -6,9 +6,56 @@
   const approvedPlantaoEntry = typeof root.caseStart === 'function' ? root.caseStart : null;
   const session = { mode: '', questions: [], index: 0, score: 0, correct: 0, reviewed: [], hint: 0, eliminated: new Set(), answered: false, confirming: false, timer: null, seconds: 60, wrongAttempts: 0 };
   const roulette = { pool: [], topics: [], usedIds: new Set(), usedTopics: new Set(), selectedTopic: '', phase: 'idle', voiceStarted: false, seconds: 20, fallbackTimer: null, rotation: 0, ownsNarration: false, previousNarrationOwner: undefined };
+  const rouletteMusic = { context: null, master: null, timer: null, step: 0, ducked: false };
   const hangman = { words: [], index: 0, wins: 0, missed: [], active: false };
   const association = { batchStart: 0, selectedLeft: null, selectedRight: null, matched: new Set(), errors: 0 };
   const esc = value => String(value || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function startRouletteMusic() {
+    if (rouletteMusic.timer || session.mode !== 'target') return;
+    try {
+      const AudioContext = root.AudioContext || root.webkitAudioContext;
+      if (!AudioContext) return;
+      if (!rouletteMusic.context) {
+        rouletteMusic.context = new AudioContext();
+        rouletteMusic.master = rouletteMusic.context.createGain();
+        rouletteMusic.master.gain.value = 0.018;
+        rouletteMusic.master.connect(rouletteMusic.context.destination);
+      }
+      rouletteMusic.context.resume?.();
+      const notes = [523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,1046.5,783.99,659.25,587.33,523.25];
+      rouletteMusic.step = 0;
+      rouletteMusic.timer = root.setInterval(() => {
+        if (!activeRouletteView()) { stopRouletteMusic(); return; }
+        const context = rouletteMusic.context;
+        const oscillator = context.createOscillator();
+        const envelope = context.createGain();
+        const now = context.currentTime;
+        oscillator.type = 'triangle';
+        oscillator.frequency.value = notes[rouletteMusic.step++ % notes.length];
+        envelope.gain.setValueAtTime(0.0001, now);
+        envelope.gain.exponentialRampToValueAtTime(0.65, now + 0.018);
+        envelope.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+        oscillator.connect(envelope);
+        envelope.connect(rouletteMusic.master);
+        oscillator.start(now);
+        oscillator.stop(now + 0.17);
+      }, 190);
+    } catch (_) { stopRouletteMusic(); }
+  }
+  function duckRouletteMusic(ducked) {
+    rouletteMusic.ducked = ducked;
+    if (rouletteMusic.master && rouletteMusic.context) {
+      const target = ducked ? 0.004 : 0.018;
+      rouletteMusic.master.gain.setTargetAtTime(target, rouletteMusic.context.currentTime, 0.08);
+    }
+  }
+  function stopRouletteMusic() {
+    if (rouletteMusic.timer) root.clearInterval(rouletteMusic.timer);
+    rouletteMusic.timer = null;
+    if (rouletteMusic.context) rouletteMusic.context.close?.().catch?.(() => {});
+    rouletteMusic.context = null;
+    rouletteMusic.master = null;
+  }
   function confirmAction(title, copy, confirmLabel, cancelLabel) {
     return new Promise(resolve => {
       const previous = root.document.activeElement;
@@ -55,6 +102,7 @@
     roulette.ownsNarration = false;
   }
   function begin(mode) {
+    stopRouletteMusic();
     clearInterval(session.timer);
     clearTimeout(roulette.fallbackTimer);
     if (roulette.ownsNarration) restoreRouletteNarrationOwner();
@@ -159,7 +207,7 @@
     const choices = [q.alternativa_a, q.alternativa_b, q.alternativa_c, q.alternativa_d];
     let stage = '';
     if (session.mode === 'target') {
-      stage = '<div class="dpi-roulette-picked"><span>TEMA SORTEADO</span><b>' + esc(roulette.selectedTopic) + '</b></div><p class="dpi-round-instruction">Responda à pergunta sobre o tema sorteado.</p><div class="dpi-roulette-clock" id="dpiRouletteClock" hidden><span>⏱</span><b id="dpiRouletteSeconds">20</b><span>s</span></div><div class="dpi-roulette-time-track" id="dpiRouletteTrack" role="progressbar" aria-label="Tempo para responder" aria-valuemin="0" aria-valuemax="20" aria-valuenow="20" hidden><i id="dpiRouletteBar"></i></div><div class="dpi-round-options">' + choices.map((v, i) => '<button class="dpi-round-option dpi-target-dot dpi-roulette-answer" data-choice="' + i + '" onclick="DpiGameRounds.answer(' + i + ')" disabled><b>' + letters[i] + '</b><span>' + esc(v) + '</span></button>').join('') + '</div><button type="button" class="btn secondary" id="dpiRouletteReadDone" hidden>LI A PERGUNTA — COMEÇAR TEMPO</button>';
+      stage = '<div class="dpi-roulette-picked"><span>TEMA SORTEADO</span><b>' + esc(roulette.selectedTopic) + '</b></div><p class="dpi-round-instruction">Responda à pergunta sobre o tema sorteado.</p><div class="dpi-roulette-clock" id="dpiRouletteClock" hidden><span>⏱</span><b id="dpiRouletteSeconds">20</b><span>s</span></div><div class="dpi-roulette-time-track" id="dpiRouletteTrack" role="progressbar" aria-label="Tempo para responder" aria-valuemin="0" aria-valuemax="20" aria-valuenow="20" hidden><i id="dpiRouletteBar"></i></div><div class="dpi-round-options">' + choices.map((v, i) => '<button class="dpi-round-option dpi-target-dot dpi-roulette-answer" data-choice="' + i + '" onclick="DpiGameRounds.answer(' + i + ')" disabled><b>' + letters[i] + '</b><span>' + esc(v) + '</span></button>').join('') + '</div>';
     } else if (session.mode === 'elimination') {
       stage = '<p class="dpi-round-instruction">Elimine as alternativas incorretas. Se eliminar a resposta correta, esta questão termina.</p><div class="dpi-round-options">' + choices.map((v, i) => '<button class="dpi-round-option" data-choice="' + i + '" onclick="DpiGameRounds.eliminate(' + i + ')"><b>' + letters[i] + '</b><span>' + esc(v) + '</span></button>').join('') + '</div>';
     } else if (session.mode === 'diagnosis') {
@@ -175,18 +223,15 @@
       roulette.phase = 'narrating';
       roulette.voiceStarted = false;
       const voiceOn = root.ELXAssistentes?.isEnabled?.() === true;
-      const fallback = root.document.getElementById('dpiRouletteReadDone');
-      if (fallback) fallback.hidden = !voiceOn;
-      fallback?.addEventListener('click', () => { root.ELXAssistentes?.stop?.(); startRouletteTimer(); });
+      
       if (voiceOn) {
         root.dpiReadQuestion?.();
         clearTimeout(roulette.fallbackTimer);
         roulette.fallbackTimer = setTimeout(() => {
           if (roulette.phase !== 'narrating' || roulette.voiceStarted) return;
-          const control = root.document.getElementById('dpiRouletteReadDone');
-          if (control) control.hidden = false;
+          startRouletteTimer();
         }, 10000);
-      } else if (fallback) fallback.hidden = false;
+      } else startRouletteTimer();
     }
     if (session.mode === 'lightning') {
       session.seconds = 60;
@@ -249,23 +294,21 @@
     roulette.topics = getRouletteTopics();
     if (!roulette.topics.length) return finish();
     const first = session.index === 0;
-    const instruction = 'Clique em Gerar roleta e depois em Parar. O tema sorteado seleciona uma pergunta do banco; A, B, C e D são as alternativas para responder.';
+    const instruction = 'Gire a roleta para iniciar. Quando quiser, clique em Parar: o tema indicado pela seta escolherá uma pergunta do banco. Depois, responda entre as alternativas.';
     const generateDisabled = roulette.phase === 'intro';
-    const body = '<section class="dpi-round-session">' + progress() + (first ? '<h3 class="dpi-roulette-intro-title">A roleta vai escolher o tema da pergunta.</h3>' : '<h3 class="dpi-roulette-intro-title">Nova rodada: gire para sortear outro tema.</h3>') + '<p class="dpi-round-instruction">' + esc(instruction) + '</p><div class="dpi-roulette-area">' + wheelMarkup(roulette.topics) + '</div><div class="dpi-round-actions"><button type="button" class="btn" id="dpiRouletteGenerate" ' + (generateDisabled ? 'disabled' : '') + '>GERAR ROLETA</button><button type="button" class="btn secondary" id="dpiRouletteStop" disabled>PARAR</button></div><p class="dpi-round-source" id="dpiRouletteStatus" role="status" aria-live="polite">' + (first ? (generateDisabled ? 'O assistente está explicando como jogar.' : 'Leia as instruções e gere a roleta.') : 'Gere a roleta para sortear o próximo tema.') + '</p><button type="button" class="btn secondary" id="dpiRouletteIntroDone" hidden>LI AS INSTRUÇÕES — CONTINUAR</button>' + miniNav() + '</section>';
+    const body = '<section class="dpi-round-session">' + progress() + (first ? '<h3 class="dpi-roulette-intro-title">A roleta vai escolher o tema da pergunta.</h3>' : '<h3 class="dpi-roulette-intro-title">Nova rodada: gire para sortear outro tema.</h3>') + '<p class="dpi-round-instruction ' + (first ? 'dpi-round-question' : '') + '">' + esc(instruction) + '</p><div class="dpi-roulette-area">' + wheelMarkup(roulette.topics) + '</div><div class="dpi-round-actions"><button type="button" class="btn" id="dpiRouletteGenerate" ' + (generateDisabled ? 'disabled' : '') + ' >GIRAR</button><button type="button" class="btn secondary" id="dpiRouletteStop" disabled>PARAR</button></div><p class="dpi-round-source" id="dpiRouletteStatus" role="status" aria-live="polite">' + (first ? (generateDisabled ? 'O assistente está explicando como jogar.' : 'Leia as instruções e gire a roleta.') : 'Gire a roleta para sortear o próximo tema.') + '</p>' + miniNav() + '</section>';
     shell(modeNames.target, body);
     const heading = root.document.querySelector('#internal .dpi-game-panel h2');
     if (heading) heading.textContent = '🎡 ROLETA DPI';
     root.document.getElementById('dpiRouletteGenerate')?.addEventListener('click', generateRoulette);
     root.document.getElementById('dpiRouletteStop')?.addEventListener('click', stopRoulette);
-    root.document.getElementById('dpiRouletteIntroDone')?.addEventListener('click', () => { root.ELXAssistentes?.stop?.(); enableRouletteGenerate(); });
     if (first) {
       if (roulette.phase === 'intro' && root.ELXAssistentes?.isEnabled?.()) {
         root.dpiReadQuestion?.();
         clearTimeout(roulette.fallbackTimer);
         roulette.fallbackTimer = setTimeout(() => {
           if (roulette.phase !== 'intro' || roulette.voiceStarted) return;
-          const control = root.document.getElementById('dpiRouletteIntroDone');
-          if (control) control.hidden = false;
+          enableRouletteGenerate();
         }, 10000);
       } else enableRouletteGenerate();
     } else if (roulette.phase === 'ready') {
@@ -279,10 +322,8 @@
     roulette.phase = 'ready';
     const button = root.document.getElementById('dpiRouletteGenerate');
     const status = root.document.getElementById('dpiRouletteStatus');
-    const fallback = root.document.getElementById('dpiRouletteIntroDone');
     if (button) button.disabled = false;
-    if (fallback) fallback.hidden = true;
-    if (status) status.textContent = 'Pronto. Gere a roleta e pare quando quiser.';
+    if (status) status.textContent = 'Pronto. Gire a roleta e clique em parar quando quiser.';
   }
   function generateRoulette() {
     if (!activeRouletteView() || roulette.phase !== 'ready') return;
@@ -294,25 +335,30 @@
     roulette.phase = 'spinning';
     if (generate) generate.disabled = true;
     if (stop) stop.disabled = false;
-    if (status) status.textContent = 'Roleta girando. Pare para sortear o tema.';
+    if (status) status.textContent = 'Roleta girando. Clique em Parar quando quiser.';
+    startRouletteMusic();
     wheel.classList.add('is-spinning');
   }
   function stopRoulette() {
     if (!activeRouletteView() || roulette.phase !== 'spinning') return;
-    const selectedIndex = Math.floor(Math.random() * roulette.topics.length);
-    const selected = roulette.topics[selectedIndex];
     const wheel = root.document.getElementById('dpiRouletteWheel');
     const stop = root.document.getElementById('dpiRouletteStop');
     const status = root.document.getElementById('dpiRouletteStatus');
+    if (!wheel) return;
+    const transform = root.getComputedStyle(wheel).transform;
+    const values = transform.match(/matrix\(([^)]+)\)/);
+    const parts = values ? values[1].split(',').map(Number) : [1,0,0,1];
+    const angle = (Math.atan2(parts[1], parts[0]) * 180 / Math.PI + 360) % 360;
+    wheel.style.transition = 'none';
+    wheel.classList.remove('is-spinning');
+    wheel.style.transform = 'rotate(' + angle + 'deg)';
+    void wheel.offsetWidth;
+    const step = 360 / roulette.topics.length;
+    const selectedIndex = Math.floor((((360 - angle) % 360) + 360) % 360 / step) % roulette.topics.length;
+    const selected = roulette.topics[selectedIndex];
     roulette.phase = 'stopping';
     if (stop) stop.disabled = true;
-    if (status) status.textContent = 'A roleta está parando…';
-    if (wheel) {
-      const step = 360 / roulette.topics.length;
-      const center = selectedIndex * step + step / 2;
-      wheel.classList.remove('is-spinning');
-      wheel.style.transform = 'rotate(' + (360 * 5 + 360 - center) + 'deg)';
-    }
+    if (status) status.textContent = 'Tema sorteado: ' + selected.label;
     setTimeout(() => {
       if (!activeRouletteView() || roulette.phase !== 'stopping') return;
       roulette.selectedTopic = selected.label;
@@ -325,7 +371,7 @@
       roulette.phase = 'narrating';
       roulette.voiceStarted = false;
       render();
-    }, 1750);
+    }, 450);
   }
   function startRouletteTimer() {
     if (!activeRouletteView() || !['narrating','fallback'].includes(roulette.phase)) return;
@@ -337,10 +383,8 @@
     const seconds = root.document.getElementById('dpiRouletteSeconds');
     const track = root.document.getElementById('dpiRouletteTrack');
     const bar = root.document.getElementById('dpiRouletteBar');
-    const fallback = root.document.getElementById('dpiRouletteReadDone');
     if (clock) clock.hidden = false;
     if (track) track.hidden = false;
-    if (fallback) fallback.hidden = true;
     root.document.querySelectorAll('.dpi-roulette-answer').forEach(button => { button.disabled = false; });
     const tick = () => {
       if (!activeRouletteView() || roulette.phase !== 'answering') return clearInterval(session.timer);
@@ -357,22 +401,18 @@
   }
   root.addEventListener('elx-speech-start', () => {
     if (activeRouletteView() && ['intro','narrating'].includes(roulette.phase)) roulette.voiceStarted = true;
+    if (activeRouletteView()) duckRouletteMusic(true);
   });
   root.addEventListener('elx-speech-end', () => {
+    if (activeRouletteView()) duckRouletteMusic(false);
     if (!activeRouletteView() || !roulette.voiceStarted) return;
     if (roulette.phase === 'intro') enableRouletteGenerate();
     else if (roulette.phase === 'narrating') startRouletteTimer();
   });
   root.addEventListener('elx-voice-unavailable', () => {
     if (!activeRouletteView()) return;
-    if (roulette.phase === 'intro') {
-      const control = root.document.getElementById('dpiRouletteIntroDone');
-      if (control) control.hidden = false;
-    } else if (roulette.phase === 'narrating') {
-      roulette.phase = 'fallback';
-      const control = root.document.getElementById('dpiRouletteReadDone');
-      if (control) control.hidden = false;
-    }
+    if (roulette.phase === 'intro') enableRouletteGenerate();
+    else if (roulette.phase === 'narrating') startRouletteTimer();
   });
   function showChoices() {
     const q = session.questions[session.index];
@@ -488,6 +528,7 @@
     return true;
   }
   function finish() {
+    stopRouletteMusic();
     clearInterval(session.timer);
     const misses = session.reviewed.map(q => '<li><b>' + esc(q.tema) + ' · ' + esc(q.subtema) + '</b><p>' + esc(q.pergunta) + '</p><p><strong>Resposta:</strong> ' + esc(q.resposta_correta_extenso) + '</p><p>' + esc(q.explicacao || q.dica) + '</p><small>Fonte: ' + esc(q.fonte || q.referencia) + '</small></li>').join('');
     const recap = misses ? '<h4>REVISÃO DO QUE ERROU</h4><ol>' + misses + '</ol>' : session.wrongAttempts ? '<p>Você completou os dez pares depois de ' + session.wrongAttempts + ' associações incorretas.</p>' : '<p>Rodada perfeita. Você acertou todas as decisões.</p>';
