@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - codex/diagnostico-audio-dpi-20261111
+      - codex/roulette-integrada-20261201
   workflow_dispatch:
 
 permissions:
