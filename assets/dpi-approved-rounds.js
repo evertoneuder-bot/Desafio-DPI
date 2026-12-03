@@ -58,6 +58,7 @@
       ativo: true,
       imagens: visual ? (item.images || []).map(image => ({ ...image, path: image.path.replace(/^\.\.\//, '/') })) : [],
       target: item.target || null,
+      alternateTargets: item.alternate_targets || [],
       target_only: item.target_only === true,
       wrong_target: item.wrong_target || ''
     };
@@ -129,7 +130,7 @@
     const y = (event.clientY - rect.top) / rect.height;
     if (x < 0 || x > 1 || y < 0 || y > 1) return;
     window.ELXAssistentes?.stop?.();
-    const hit = pointInHotspot({x, y}, q.target);
+    const hit = [q.target, ...q.alternateTargets].some(target => pointInHotspot({x, y}, target));
     lastHotspot = hit ? { hit } : null;
     const mark = document.getElementById('dpi-approved-hotspot-draft');
     const cx = x * 1000, cy = y * 1000;

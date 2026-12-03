@@ -39,3 +39,15 @@ test('a miss allows retry, and a hit shows and narrates the explanation', () => 
   assert.match(mark, /speak\?\.\(explanation\)/);
   assert.doesNotMatch(mark, /dpiReadQuestion/);
 });
+
+test('the two projections of the same limb accept the carpal region independently', () => {
+  const mission = missions.find(m => m.id === 'DET-RX-42');
+  assert.match(mission.question, /dorsopalmar e mediolateral do mesmo membro torácico/);
+  const views = [mission.target, ...mission.alternate_targets];
+  assert.equal(views.length, 2);
+  for (const point of [{x:.785,y:.439},{x:.217,y:.728}]) {
+    assert.equal(views.filter(view => contains(point, view)).length, 1);
+  }
+  assert.equal(views.some(view => contains({x:.51,y:.56},view)), false);
+  assert.match(source, /\[q\.target, \.\.\.q\.alternateTargets\]\.some/);
+});

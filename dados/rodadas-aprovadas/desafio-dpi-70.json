@@ -2832,13 +2832,13 @@
       },
       {
         "id": "DET-RX-42",
-        "question": "Marque um X na articulação alterada do membro à direita da imagem.",
+        "question": "A imagem mostra projeções dorsopalmar e mediolateral do mesmo membro torácico. Marque um X no local da alteração em uma das projeções.",
         "correct_id": "A",
         "alternatives": [
           {
             "id": "A",
-            "text": "Nos carpos.",
-            "rationale": "A irregularidade e as proliferações estão centradas nas articulações carpais, entre antebraços e metacarpos."
+            "text": "Na região do carpo.",
+            "rationale": "As projeções dorsopalmar e mediolateral mostram a mesma região do carpo. As irregularidades e proliferações ósseas se concentram nessa articulação, entre o antebraço e o metacarpo."
           },
           {
             "id": "B",
@@ -2868,13 +2868,9 @@
             "url": "https://www.merckvetmanual.com/musculoskeletal-system/osteoarthritis-in-dogs-and-cats/osteoarthritis-in-dogs-and-cats"
           }
         ],
-        "rationale": "A irregularidade e as proliferações estão centradas nas articulações carpais, entre antebraços e metacarpos.",
-        "target": [
-          0.7948988621001365,
-          0.42591324937156966,
-          0.1,
-          0.09
-        ],
+        "rationale": "As projeções dorsopalmar e mediolateral mostram a mesma região do carpo. As irregularidades e proliferações ósseas se concentram nessa articulação, entre o antebraço e o metacarpo.",
+        "target": [0.740, 0.395, 0.095, 0.085],
+        "alternate_targets": [[0.165, 0.683, 0.100, 0.095]],
         "target_only": true
       },
       {
