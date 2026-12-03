@@ -303,3 +303,33 @@
 
 .dpi-roulette-wheel:enabled{cursor:pointer;touch-action:manipulation}
 .dpi-roulette-wheel:focus-visible{outline:3px solid #17394f;outline-offset:4px}
+
+/* Keep the backdrop centered on the mascot stage, even beside tall radiographs. */
+#internal .dpi-play-coach.has-elx-rig::before{content:none}
+#internal .dpi-play-coach.has-elx-rig #elx-character-stage.is-dpi-coach::before{
+  content:"";
+  position:absolute;
+  top:50%;
+  left:50%;
+  width:min(86%,360px);
+  aspect-ratio:1;
+  transform:translate(-50%,-50%);
+  border:1px solid #70e5ed4d;
+  border-radius:50%;
+  box-shadow:0 0 0 17px #8be8ee0b,0 0 0 36px #8be8ee08;
+  pointer-events:none;
+  z-index:-1;
+}
+@media(min-width:761px){
+  #internal .dpi-play-coach.has-elx-rig{
+    align-self:start;
+    min-height:0;
+    grid-template-rows:auto clamp(300px,38vw,440px) auto!important;
+  }
+}
+@media(max-width:760px){
+  #internal .dpi-play-coach.has-elx-rig #elx-character-stage.is-dpi-coach::before{
+    width:min(86%,144px);
+    box-shadow:0 0 0 8px #8be8ee0b,0 0 0 16px #8be8ee08;
+  }
+}
