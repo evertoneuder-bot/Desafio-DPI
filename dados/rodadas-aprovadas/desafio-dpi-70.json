@@ -2775,10 +2775,10 @@
         ],
         "rationale": "Há interrupção das corticais dos dois ossos do antebraço, próxima à angulação do segmento.",
         "target": [
-          0.386,
-          0.277,
-          0.09,
-          0.1
+          0.455,
+          0.355,
+          0.12,
+          0.15
         ],
         "target_only": true
       },
