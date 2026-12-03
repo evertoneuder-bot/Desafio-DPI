@@ -99,7 +99,7 @@
     feedbackSpeechStarted = false;
     clearTimeout(feedbackFallbackTimer);
     const imagePath = q.imagens?.[0]?.path || '';
-    const body = `<p class="dpi-game-intro">Questão ${state.i + 1} de ${state.n} · Pontuação: ${state.score}</p><h2 class="question-text">${esc(q.pergunta)}</h2><p>Toque ou clique na imagem para colocar um X.</p><div id="dpi-approved-hotspot-stage" style="position:relative;width:min(100%,800px);margin:12px auto 18px;line-height:0;touch-action:manipulation;user-select:none;cursor:crosshair"><img id="dpi-approved-hotspot-image" src="${esc(imagePath)}" alt="${esc(q.imagens?.[0]?.alt || 'Imagem radiográfica para localização do achado')}" draggable="false" style="display:block;width:100%;height:auto;object-fit:initial;border-radius:12px;touch-action:manipulation;pointer-events:none;user-select:none;-webkit-user-drag:none"><svg id="dpi-approved-hotspot-markers" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none"><path id="dpi-approved-hotspot-draft" d="" fill="none" stroke="#ff7180" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="display:none"></path></svg></div><p id="dpi-approved-hotspot-feedback" role="status" aria-live="polite"></p><p class="muted">Após marcar, confira a justificativa e a referência bibliográfica.</p><div class="navrow"><button type="button" id="dpi-approved-hotspot-next" class="btn" disabled>PRÓXIMA MISSÃO →</button></div>`;
+    const body = `<p class="dpi-game-intro">Questão ${state.i + 1} de ${state.n} · Pontuação: ${state.score}</p><h2 class="question-text">${esc(q.pergunta)}</h2><p>Toque ou clique na imagem para colocar um X.</p><div id="dpi-approved-hotspot-stage" style="position:relative;width:min(100%,800px);margin:12px auto 18px;line-height:0;touch-action:manipulation;user-select:none;cursor:crosshair"><img id="dpi-approved-hotspot-image" src="${esc(imagePath)}" alt="${esc(q.imagens?.[0]?.alt || 'Imagem radiográfica para localização do achado')}" draggable="false" style="display:block;width:100%;height:auto;object-fit:initial;border-radius:12px;touch-action:manipulation;pointer-events:none;user-select:none;-webkit-user-drag:none"><svg id="dpi-approved-hotspot-markers" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none"><path id="dpi-approved-hotspot-draft" d="" fill="none" stroke="#ff7180" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="display:none"></path></svg></div><p id="dpi-approved-hotspot-feedback" role="status" aria-live="polite"></p><div class="navrow"><button type="button" id="dpi-approved-hotspot-next" class="btn" disabled>PRÓXIMA MISSÃO →</button></div>`;
     shell(`DETETIVE DA IMAGEM · ${state.i + 1} / ${state.n}`, body);
     const image = document.getElementById('dpi-approved-hotspot-image');
     const stage = document.getElementById('dpi-approved-hotspot-stage');
@@ -162,17 +162,24 @@
     mark?.setAttribute('stroke', hotspotMarks.size ? '#a8ed4d' : '#ff7180');
     if (mark) mark.style.display = 'block';
     const feedback = document.getElementById('dpi-approved-hotspot-feedback');
-    if (q.requiresAllTargets && !hit && hotspotMarks.size) {
+    if (q.requiresAllTargets && !hit && markedRegion) {
       if (feedback) feedback.textContent = '1 de 2 marcações corretas. Marque a outra projeção.';
       return;
     }
     if (hit) state.score += q.pontuacao || 10;
     const explanation = q.explicacao || q.dica || 'Confira a justificativa da resposta.';
     const references = (q.fonte || q.referencia) ? `<br><br><b>Referência bibliográfica:</b> ${esc(q.fonte || q.referencia)}` : '';
-    if (feedback) feedback.innerHTML = hit
-      ? `<b>Região localizada!</b><br><br><b>Entenda o achado</b><br>${esc(explanation)}${references}<br><br>Pontuação da rodada: ${state.score}`
-      : `<b>Marcação fora da região.</b><br>Toque em outro ponto para tentar novamente.<br><br>Pontuação da rodada: ${state.score}`;
     const next = document.getElementById('dpi-approved-hotspot-next');
+    if (feedback) {
+      const result = document.createElement('div');
+      result.className = 'dpi-round-result ' + (hit ? 'is-correct' : 'is-wrong');
+      result.dataset.dpiHotspotResult = '';
+      result.innerHTML = hit
+        ? `<b>Região localizada!</b><p><strong>Entenda o achado</strong><br>${esc(explanation)}${references}</p><p>Pontuação da rodada: ${state.score}</p>`
+        : `<b>Marcação fora da região.</b><p>${hotspotMarks.size ? 'A primeira marcação foi mantida. Tente outro ponto na projeção restante.' : 'Toque em outro ponto na imagem para tentar novamente.'}</p><p>Pontuação da rodada: ${state.score}</p><button type="button" class="btn" data-dpi-retry>TENTAR NOVAMENTE</button>`;
+      if (hit && next) result.append(next);
+      feedback.replaceChildren(result);
+    }
     const voiceOn = hit && state.voice && window.ELXAssistentes?.isEnabled?.() !== false;
     awaitingFeedbackSpeech = voiceOn;
     feedbackSpeechStarted = false;
@@ -185,7 +192,6 @@
     }, 15000);
     if (hit) {
       clearTimeout(voiceTimer);
-      feedback?.scrollIntoView?.({ block: 'nearest' });
       if (voiceOn && !window.ELXAssistentes?.speak?.(explanation)) {
         awaitingFeedbackSpeech = false;
         clearTimeout(feedbackFallbackTimer);

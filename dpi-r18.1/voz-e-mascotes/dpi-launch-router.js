@@ -323,14 +323,15 @@
       close.title = 'Fechar resultado';
       close.textContent = '×';
       Object.assign(close.style, { position:'sticky', float:'right', top:'0', zIndex:'2', width:'42px', height:'42px', margin:'-10px -8px 6px 10px', border:'1px solid #8cb8c5', borderRadius:'50%', background:'#fff', color:'#17364d', font:'700 26px/1 Arial,sans-serif', cursor:'pointer' });
-      const next = node.querySelector('button[onclick*="nextQuestion"],button[onclick*="caseRender"],button[onclick*="DpiGameRounds.next"],button[onclick*="nextAssociation"]');
+      const isHotspot = node.hasAttribute('data-dpi-hotspot-result');
+      const next = node.querySelector('#dpi-approved-hotspot-next,button[onclick*="nextQuestion"],button[onclick*="caseRender"],button[onclick*="DpiGameRounds.next"],button[onclick*="nextAssociation"]');
       const removeResult = () => {
         overlay.remove();
         if (node.isConnected) node.remove();
       };
       next?.addEventListener('click', removeResult, { once:true });
       let exit = [...node.querySelectorAll('button')].find(button => /\bSAIR\b/i.test(button.textContent));
-      if (!exit && next && typeof root.showHome === 'function') {
+      if (!isHotspot && !exit && next && typeof root.showHome === 'function') {
         exit = doc.createElement('button');
         exit.type = 'button';
         exit.className = 'btn secondary';
@@ -343,13 +344,23 @@
         try { if (next && !next.disabled) next.click(); }
         finally { removeResult(); }
       };
+      if (isHotspot) {
+        close.hidden = Boolean(next);
+        node.querySelector('[data-dpi-retry]')?.addEventListener('click', dismiss);
+      }
       close.addEventListener('click', dismiss);
       overlay.addEventListener('keydown', event => { if (event.key === 'Escape' && !close.hidden && !close.disabled) dismiss(); });
       card.append(close, node);
       overlay.append(card);
       doc.body.append(overlay);
       const openedAt = now();
-      close.focus({ preventScroll:true });
+      if (isHotspot && next) {
+        card.tabIndex = -1;
+        card.focus({ preventScroll:true });
+      } else {
+        close.focus({ preventScroll:true });
+      }
+      if (isHotspot) return;
       const paragraphs = [...node.querySelectorAll('p')]
         .map(paragraph => paragraph.textContent.replace(/\s+/g, ' ').trim())
         .filter(text => text && !/^(Sua escolha|Resposta|Fonte|Pontuação)\b/i.test(text))
