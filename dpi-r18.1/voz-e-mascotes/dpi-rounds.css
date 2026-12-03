@@ -47,7 +47,7 @@
 .dpi-round-session .dpi-target-dot{width:100%;min-height:78px;border-radius:18px;font-size:22px}
 .dpi-roulette-area{display:grid;justify-items:center;margin:10px 0 8px}
 .dpi-roulette-pointer{position:relative;z-index:2;width:0;height:0;margin-bottom:-4px;border-left:12px solid transparent;border-right:12px solid transparent;border-top:22px solid #ec6075;filter:drop-shadow(0 2px 2px #17394f88)}
-.dpi-roulette-wheel{--wheel-step:60deg;position:relative;width:min(72vw,310px);aspect-ratio:1;border:6px solid #fff;border-radius:50%;box-shadow:0 7px 20px #12364b38,0 0 0 2px #8aaeb8;background:#0b7c84;will-change:transform;transition:transform 1.75s cubic-bezier(.12,.72,.18,1);overflow:hidden}
+.dpi-roulette-wheel{--wheel-step:60deg;position:relative;width:min(72vw,310px);aspect-ratio:1;padding:0;color:inherit;border:6px solid #fff;border-radius:50%;box-shadow:0 7px 20px #12364b38,0 0 0 2px #8aaeb8;background:#0b7c84;will-change:transform;transition:transform 1.75s cubic-bezier(.12,.72,.18,1);overflow:hidden}
 .dpi-roulette-wheel.is-spinning{animation:dpiRouletteSpin .875s linear infinite}
 .dpi-roulette-label{position:absolute;z-index:1;width:31%;transform:translate(-50%,-50%);text-align:center;color:#fff;text-shadow:0 1px 3px #002637d9;font-size:clamp(8px,2.2vw,11px);font-weight:900;line-height:1.15;overflow-wrap:anywhere;pointer-events:none}
 .dpi-roulette-hub{position:absolute;z-index:2;left:50%;top:50%;width:40px;height:40px;transform:translate(-50%,-50%);border:4px solid #fff;border-radius:50%;background:#17394f;box-shadow:0 2px 5px #001a2a66}
@@ -300,3 +300,6 @@
 
 /* Mascotes legíveis no cabeçalho de todas as telas de jogo. */
 .dpi-internal-coach img{height:78px!important;max-width:66px!important}
+
+.dpi-roulette-wheel:enabled{cursor:pointer;touch-action:manipulation}
+.dpi-roulette-wheel:focus-visible{outline:3px solid #17394f;outline-offset:4px}

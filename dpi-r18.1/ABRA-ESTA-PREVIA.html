@@ -1320,6 +1320,7 @@ function settingsObj(){try{const saved=JSON.parse(localStorage.getItem(SETK)||'{
 Object.assign(state,settingsObj());
 function showHome(){document.getElementById('internal').classList.remove('on');document.getElementById('home').classList.add('on')}
 function shell(title,body){
+  window.ELXAssistentes?.stop?.();
   body=String(body).replace(/<button\b[^>]*onclick="showHome\(\)"[^>]*>[\s\S]*?<\/button>/gi,'');
   ['dpi-hint-dialog','dpi-instructions-dialog','dpi-case-dialog'].forEach(id=>document.getElementById(id)?.remove());home.classList.remove('on');internal.classList.add('on');window._dpiCurrentGameTitle=String(title||'');
   const isClinical=/plant[aã]o|caso|diagn[oó]stico/i.test(String(title)),who=isClinical?'fernanda':'everton';
@@ -2117,13 +2118,15 @@ function approvedChunks(text){
 const approvedPending=new Map();
 function approvedClip(text,who,signal){
  text=window.DPISpokenText?.expand(text)||String(text);const key=who+'|'+text;
- if(approvedPending.has(key))return approvedPending.get(key);
- const task=fetchApprovedClip(text,who,signal).finally(()=>approvedPending.delete(key));approvedPending.set(key,task);return task;
+ const pending=approvedPending.get(key);
+ if(pending&&!pending.signal?.aborted)return pending.task;
+ const task=fetchApprovedClip(text,who,signal).finally(()=>{if(approvedPending.get(key)?.task===task)approvedPending.delete(key)});
+ approvedPending.set(key,{task,signal});return task;
 }
 window.dpiPrepareNextQuestion=text=>{if(enabled&&text&&neuralStatus?.configured){const spoken=window.DPISpokenText?.expand(String(text).trim())||String(text).trim();const turn=window.DPIDuoSpeech.peek(spoken)[0];if(turn)approvedClip(turn.text,turn.persona).catch(()=>{})}};
 async function fetchApprovedClip(text,who,signal){
  const spoken=String(text).replace(/\bEL-X VET\b/gi,'Éli xis vét');
- const key=who+'|multilingual-v2|'+spoken;if(approvedAudioCache.has(key))return approvedAudioCache.get(key);
+ const key=who+'|server-pt-v2|'+spoken;if(approvedAudioCache.has(key))return approvedAudioCache.get(key);
  let cache,url;
  try{if(window.caches&&window.crypto?.subtle){const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key)))).map(v=>v.toString(16).padStart(2,'0')).join('');url=new URL('/dpi-approved-audio-cache/'+hash,location.origin).href;cache=await caches.open('dpi-approved-voice-v1');const hit=await cache.match(url);if(hit){const blob=await hit.blob();approvedAudioCache.set(key,blob);return blob}}}catch{}
  const r=await window.fetch('/api/tts',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:spoken,gender:who}),signal});
@@ -2202,7 +2205,8 @@ function sayDevice(text,who=persona,scientific=false,done){
  const fail=reason=>{if(token!==generation)return;stop();if(!introStarted)introSpoken=false;unavailable(reason,'A voz do aparelho não iniciou ou foi interrompida por um erro. A conversa por texto continua disponível.');};
  const speak=()=>{
   if(queued||token!==generation)return;queued=true;clearTimeout(voicesTimer);synth.removeEventListener?.('voiceschanged',voicesReady);
-  const u=new SpeechSynthesisUtterance(spokenText);u.lang='pt-BR';u.rate=(scientific?.94:1.02)*speed;u.pitch=1;u.volume=volume;const v=preferred(who);if(v)u.voice=v;
+   const voice=preferred(who);if(!voice){fail('pt-br-voice-unavailable');return;}
+  const u=new SpeechSynthesisUtterance(spokenText);u.voice=voice;u.lang='pt-BR';u.rate=(scientific?.94:1.02)*speed;u.pitch=1;u.volume=volume;
   duck();const mascot=document.getElementById('dpi-menu-mascot');
   u.onstart=()=>{if(token!==generation||active!==u)return;clearTimeout(startTimer);started=true;if(mascot)mascot.dataset.speaking=who;if(!introStarted)introStarted=true;if(label())label().textContent='Voz do aparelho em reprodução.';notify('elx-speech-start',{persona:who,text:u.text})};
   u.onend=()=>{if(token!==generation||active!==u)return;cleanup();deviceSpeechCleanup=null;active=null;started=false;speechState=null;notify('elx-speech-end');if(label())label().textContent='Reprodução concluída.';if(restoreVolume!==null&&music){music.volume=restoreVolume;restoreVolume=null}mascot?.removeAttribute('data-speaking');if(enabled&&done)done()};
@@ -2224,8 +2228,10 @@ function say(text,who=persona,scientific=false,done){
  if(!enabled||!text)return false;
  text=window.DPISpokenText?.expand(String(text).replace(/__ELX_PAUSE_1200__/g,' '))||String(text);
  if(neuralStatus?.configured){neuralSay(text,who,done);return true;}
+ if(neuralStatus?.configured===false)return sayResolved(text,who,scientific,done);
+ stop();
  const request=++speechRequest,token=generation;
- checkNeural().then(()=>{if(request!==speechRequest||token!==generation||!enabled)return;if(neuralStatus?.configured)neuralSay(text,who,done);else notify('elx-voice-unavailable',{persona:who,reason:'approved-dynamic-voice-pending',message:'A voz original não está disponível. Tente novamente em instantes.'})});
+ checkNeural().then(()=>{if(request!==speechRequest||token!==generation||!enabled)return;sayResolved(text,who,scientific,done)});
  return true;
 }
 function toggle(value){const wasEnabled=enabled;enabled=!!value;settings.voice=enabled;if(typeof state!=='undefined')state.voice=enabled;save('dpi-casual-audio',enabled?'1':'0');const current=parse(read('dpiSettingsV8','{}'),{});save('dpiSettingsV8',JSON.stringify({...current,voice:enabled}));if(!enabled){stop()}document.body?.classList.toggle('dpi-voice-off',!enabled);notify('elx-voice-setting',{enabled});const stage=document.getElementById('elx-character-stage');if(stage)stage.hidden=!enabled;document.querySelectorAll('[data-elx-voice-toggle]').forEach(el=>el.checked=enabled);document.querySelectorAll('[data-elx-voice-toggle]').forEach(button=>button.textContent=enabled?'Desligar voz':'Ativar voz');if(enabled)narrateVisibleScreen()}

@@ -56,7 +56,7 @@ module.exports = async function tts(req, res) {
     return json(res, 503, { error: 'tts-key-not-configured' });
   }
 
-  const modelId = process.env.ELEVENLABS_TTS_MODEL || 'eleven_multilingual_v2';
+  const modelId = process.env.ELEVENLABS_TTS_MODEL || 'eleven_flash_v2_5';
     const supportsSsmlBreaks = /^(eleven_multilingual_v2|eleven_flash_v2|eleven_flash_v2_5)$/i.test(modelId);
     const ttsText = supportsSsmlBreaks
       ? text.replace(/__ELX_PAUSE_1200__/g, '<break time="1.2s" />')
@@ -116,8 +116,8 @@ module.exports = async function tts(req, res) {
       body: JSON.stringify({
         text: ttsText,
         model_id: modelId,
-        // Pin the app's Portuguese language when using Eleven v4; leave older models unchanged.
-        ...(/^eleven_v4(?:_turbo)?$/i.test(modelId) ? { language_code: 'pt' } : {}),
+        // Multilingual v2 does not accept a language override.
+        ...(/^eleven_(?:flash_v2_5|turbo_v2_5|v4(?:_turbo)?)$/i.test(modelId) ? { language_code: 'pt' } : {}),
         voice_settings: { stability: 0.5, similarity_boost: 0.75 }
       }),
       signal: controller.signal

@@ -21,8 +21,8 @@ for(const gender of ['male','female'])test('TTS backend selects '+gender+' and e
  assert.equal(f.res.code,200);assert.deepEqual(f.res.body,Buffer.from([1,2,3]));assert.equal(f.calls.length,2);
  assert.match(f.calls[1].url,new RegExp(gender==='male'?'fake-tom':'fake-fernanda'));
  const payload=JSON.parse(f.calls[1].init.body);
- assert.equal(payload.model_id,'eleven_multilingual_v2');
- assert.equal(payload.language_code,undefined);
+ assert.equal(payload.model_id,'eleven_flash_v2_5');
+ assert.equal(payload.language_code,'pt');
  assert.equal(f.headers['Server-Timing'],'subscription;dur=13, synthesis_headers;dur=17, buffer;dur=19');
  assert.equal(f.headers['Cache-Control'],'no-store');assert.equal(f.cleared(),true);
  assert.doesNotMatch(JSON.stringify(f.headers),/fake-key|fake-tom|fake-fernanda|Pergunta/);

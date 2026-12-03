@@ -85,7 +85,7 @@ test('a completed device utterance cannot restart animation or invoke completion
   const sayDevice=new Function('window','document','SpeechSynthesisUtterance','notify',`
     let generation=0,started=false,introStarted=false,active=null,speechState=null,restoreVolume=null,deviceSpeechCleanup=null,introSpoken=false;
     const enabled=true,persona='male',speed=1,volume=1,music=null;
-    const synth={speak(){}},stop=()=>{generation++},duck=()=>{},preferred=()=>null,available=()=>[{}];
+    const synth={speak(){}},stop=()=>{generation++},duck=()=>{},preferred=()=>({lang:"pt-BR"}),available=()=>[{lang:"pt-BR"}];
     ${html.slice(from,to)}; return sayDevice;
   `)({SpeechSynthesisUtterance:Utterance},{getElementById:()=>null},Utterance,(type)=>events.push(type));
   sayDevice('Pergunta','male',false,()=>done++);
