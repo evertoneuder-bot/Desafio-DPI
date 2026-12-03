@@ -256,12 +256,12 @@
     const voiceOn = state.voice && window.ELXAssistentes?.isEnabled?.() !== false;
     awaitingFeedbackSpeech = voiceOn;
     feedbackSpeechStarted = false;
-    if (next) next.disabled = voiceOn;
+    if (next) next.disabled = voiceOn || !hit;
     clearTimeout(feedbackFallbackTimer);
     if (voiceOn) feedbackFallbackTimer = setTimeout(() => {
       awaitingFeedbackSpeech = false;
       const control = document.getElementById('dpi-approved-hotspot-next');
-      if (control) control.disabled = false;
+      if (control) control.disabled = !lastHotspot?.hit;
     }, 15000);
     else if (next) next.disabled = false;
     window.dpiReadQuestion?.();
