@@ -2690,7 +2690,7 @@
       },
       {
         "id": "DET-454",
-        "question": "Localize a região de maior alteração no membro mais afetado.",
+        "question": "Avalie somente o membro pélvico esquerdo e contorne o foco da alteração.",
         "alternatives": [
           {
             "id": "A",
@@ -2728,10 +2728,10 @@
         ],
         "rationale": "O alvo é a região tibiotársica. O joelho e o terço médio da tíbia estão fora da área de interesse.",
         "target": [
-          0.6869455625473727,
-          0.7915781929657274,
-          0.16,
-          0.11
+          0.6,
+          0.77,
+          0.18,
+          0.16
         ],
         "target_only": true
       },
