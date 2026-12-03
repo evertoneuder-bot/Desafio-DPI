@@ -30,3 +30,18 @@ test('Detetive uses one responsive SVG path for freehand mouse and touch tracing
   assert.match(roundsSource, /function pointInPolygon\(point, points\)/);
   assert.match(roundsSource, /points.length < 8/);
 });
+
+
+test('Fracture focus hotspot is calibrated and a miss permits retry without revealing the answer', () => {
+  const item = data.bank['Detetive da Imagem'].find(question => question.id === 'DET-RX-06');
+  assert.ok(item, 'the forearm-fracture mission exists');
+  const [x, y, width, height] = item.target;
+  const center = [x + width / 2, y + height / 2];
+  assert.ok(Math.abs(center[0] - 0.515) <= 0.04, `fracture focus center x=${center[0]}`);
+  assert.ok(Math.abs(center[1] - 0.43) <= 0.05, `fracture focus center y=${center[1]}`);
+  assert.match(roundsSource, /if \(lastHotspot\?\.hit \|\|/);
+  assert.match(roundsSource, /lastHotspot = hit \? \{/);
+  assert.match(roundsSource, /Contorno não reconhecido/);
+  assert.match(roundsSource, /A resposta correta não será exibida/);
+  assert.match(roundsSource, /: `<b>Contorno não reconhecido/);
+});
