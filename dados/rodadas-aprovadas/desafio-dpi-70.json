@@ -2679,7 +2679,7 @@
             "path": "../assets/rodadas-70/0a187c835752ab74e37d8538.png"
           }
         ],
-        "rationale": "O alvo está no corpo da tíbia. As extremidades articulares e a metáfise proximal não correspondem ao foco descrito.",
+        "rationale": "O foco fica na diáfise da tíbia, que é o corpo do osso entre suas extremidades. Observe o segmento ósseo alongado que você contornou.",
         "target": [
           0.4623004642635321,
           0.6810149295265262,
@@ -2726,7 +2726,7 @@
             "path": "../assets/rodadas-70/1f4e11d649311c84f305d76b.png"
           }
         ],
-        "rationale": "O alvo é a região tibiotársica. O joelho e o terço médio da tíbia estão fora da área de interesse.",
+        "rationale": "A região tibiotársica fica no tarso, entre a extremidade distal da tíbia e o tálus. É essa junção que a missão pede para localizar no membro esquerdo.",
         "target": [
           0.6,
           0.77,
@@ -2774,7 +2774,7 @@
             "url": "https://www.acvs.org/small-animal/fractured-limbs/"
           }
         ],
-        "rationale": "A angulação e a interrupção cortical estão no foco de fratura da tíbia.",
+        "rationale": "No foco da fratura, a cortical, que é a camada externa do osso, perde a continuidade, e os segmentos ficam angulados. O termo fratura transversa descreve um traço perpendicular ao eixo longo do osso.",
         "target": [
           0.4623004642635321,
           0.6810149295265262,
@@ -2821,7 +2821,7 @@
             "url": "https://www.acvs.org/small-animal/fractured-limbs/"
           }
         ],
-        "rationale": "O conjunto apresenta placa longitudinal e parafusos transversais ancorados ao osso.",
+        "rationale": "A placa metálica acompanha o comprimento do osso. Os parafusos prendem a placa ao osso para estabilizar os fragmentos durante a consolidação.",
         "target": [
           0.415,
           0.345,
@@ -2962,7 +2962,7 @@
             "path": "../assets/rodadas-70/77d424f179b600a63e24f2f1.png"
           }
         ],
-        "rationale": "O foco inclui múltiplos fragmentos e perda do alinhamento femoral.",
+        "rationale": "Uma fratura cominutiva divide o osso em três ou mais fragmentos. Nesta imagem, o foco mostra vários fragmentos e perda do alinhamento do fêmur.",
         "target": [
           0.68,
           0.37,

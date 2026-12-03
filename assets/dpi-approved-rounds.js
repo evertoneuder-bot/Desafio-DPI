@@ -254,9 +254,10 @@
     if (hit) state.score += q.pontuacao || 10;
     paintHotspotSelection(points, true, hit);
     const feedback = document.getElementById('dpi-approved-hotspot-feedback');
+    const explanation = q.explicacao || q.dica || 'Confira a justificativa da resposta.';
     const references = (q.fonte || q.referencia) ? `<br><br><b>Referência bibliográfica:</b> ${esc(q.fonte || q.referencia)}` : '';
     if (feedback) feedback.innerHTML = hit
-      ? `<b>Região localizada!</b><br>${esc(q.explicacao || q.dica || 'Confira a justificativa da resposta.')}${references}<br><br>Pontuação da rodada: ${state.score}`
+      ? `<b>Região localizada!</b><br><br><b>Entenda o achado</b><br>${esc(explanation)}${references}<br><br>Pontuação da rodada: ${state.score}`
       : `<b>Contorno não reconhecido.</b><br>Tente novamente, contornando a região do achado. A resposta correta não será exibida.<br><br>Pontuação da rodada: ${state.score}`;
     const next = document.getElementById('dpi-approved-hotspot-next');
     const voiceOn = hit && state.voice && window.ELXAssistentes?.isEnabled?.() !== false;
@@ -269,7 +270,15 @@
       const control = document.getElementById('dpi-approved-hotspot-next');
       if (control) control.disabled = !lastHotspot?.hit;
     }, 15000);
-    if (hit) window.dpiReadQuestion?.();
+    if (hit) {
+      clearTimeout(voiceTimer);
+      feedback?.scrollIntoView?.({ block: 'nearest' });
+      if (voiceOn && !window.ELXAssistentes?.speak?.(explanation)) {
+        awaitingFeedbackSpeech = false;
+        clearTimeout(feedbackFallbackTimer);
+        if (next) next.disabled = false;
+      }
+    }
     if (state.fx) window.partyFx?.(hit);
   }
 

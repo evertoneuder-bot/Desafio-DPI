@@ -70,3 +70,10 @@ test('a tight or generous contour around every annotated focus is accepted and b
     assert.equal(score(oval(0.9, w*1.25), {x,y,w,h}), false, item.id);
   }
 });
+
+test('an accepted contour shows the explanation and sends that text to the narrator', () => {
+  const evaluation = roundsSource.slice(roundsSource.indexOf('function evaluateHotspot('), roundsSource.indexOf('function nextHotspot('));
+  assert.match(evaluation, /Entenda o achado/);
+  assert.match(evaluation, /speak\?\.\(explanation\)/);
+  assert.doesNotMatch(evaluation, /dpiReadQuestion/);
+});
