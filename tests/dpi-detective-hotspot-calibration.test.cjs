@@ -20,13 +20,13 @@ test('Detetive uses one responsive SVG path for freehand mouse and touch tracing
   assert.ok(start >= 0 && end > start, 'the hotspot renderer and pointer helpers exist');
   const renderer = roundsSource.slice(start, end);
   assert.equal((renderer.match(/id="dpi-approved-hotspot-draft"/g) || []).length, 1, 'one draft path is rendered');
-  assert.equal((renderer.match(/<circle\\b|<ellipse\\b|<span[^>]+hotspot-draft/g) || []).length, 0, 'no duplicate circle or ellipse overlay is rendered');
+  assert.equal((renderer.match(/<circle\b|<ellipse\b|<span[^>]+hotspot-draft/g) || []).length, 0, 'no duplicate circle or ellipse overlay is rendered');
   for (const event of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) {
     assert.ok(renderer.includes(`addEventListener('${event}'`), `pointer ${event} is handled`);
   }
   assert.match(renderer, /touch-action:none/);
   assert.match(renderer, /preserveAspectRatio="none"/);
-  assert.match(roundsSource, /function scoreFreehandRegion\\(points, target\\)/);
-  assert.match(roundsSource, /function pointInPolygon\\(point, points\\)/);
+  assert.match(roundsSource, /function scoreFreehandRegion\(points, target\)/);
+  assert.match(roundsSource, /function pointInPolygon\(point, points\)/);
   assert.match(roundsSource, /points.length < 8/);
 });
