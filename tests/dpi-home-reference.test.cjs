@@ -65,12 +65,13 @@ test('o clique de Começar abre a rota de identificação, não começa direto u
 
 test('a rota start configura a identificação e a rota de recurso abre a função apropriada', () => {
   const source = read('dpi-r18.1/voz-e-mascotes/dpi-launch-router.js');
-  function contextFor(search) {
+  function contextFor(search, savedProfile = null) {
     const classes = new Set();
     const assigned = [];
     let registrationOpen = false;
     let homeOpened = false;
     let featureOpened = '';
+    let menuOpened = '';
     const root = {
       URLSearchParams,
       location: { search, assign: url => assigned.push(url) },
@@ -89,19 +90,23 @@ test('a rota start configura a identificação e a rota de recurso abre a funç�
       dispatchEvent() {},
       CustomEvent: function(type, options) { this.type = type; this.detail = options?.detail; },
       profile() { registrationOpen = true; },
-      prof() { return null; },
+      prof() { return savedProfile; },
+      shell(title) { menuOpened = title; },
       showHome() { homeOpened = true; },
       dpiFeatureDialog(kind) { featureOpened = kind; },
       dpiCloseFeatureDialog() {},
     };
     root.window = root;
     vm.runInNewContext(source, root);
-    return { root, classes, assigned, get homeOpened() { return homeOpened; }, get featureOpened() { return featureOpened; } };
+    return { root, classes, assigned, get menuOpened() { return menuOpened; }, get registrationOpen() { return registrationOpen; }, get homeOpened() { return homeOpened; }, get featureOpened() { return featureOpened; } };
   }
   const start = contextFor('?mode=start&return=dpi');
   assert.equal(start.root.afterReg, 'modeMenu');
   assert.equal(start.homeOpened, false);
   assert.equal(start.classes.has('dpi-route-pending'), false);
+  const returning = contextFor('?mode=start&return=dpi', { name: 'Jogador', cat: 'academic' });
+  assert.equal(returning.menuOpened, 'Escolha como quer jogar');
+  assert.equal(returning.registrationOpen, false);
   const feature = contextFor('?mode=feature&feature=evolve&return=dpi');
   assert.equal(feature.featureOpened, 'evolve');
   feature.root.dpiCloseFeatureDialog();
@@ -134,4 +139,11 @@ test('phone and desktop entry both retain query and hash without legacy requests
     assert.deepEqual(assigned,['https://preview.example/dpi-home.html?mode=start#entry']);
     assert.equal(fetched.length,0);
   }
+});
+
+test('o rodapé abre os desafios diretamente na sessão atual', () => {
+  const html = read('dpi-r18.1/ABRA-ESTA-PREVIA.html');
+  const footer = html.match(/<footer class="dpi-play-footer">[^<]*[\s\S]*?<\/footer>/)[0];
+  assert.match(footer, /onclick="challenges\(\)">EXPLORAR OUTROS DESAFIOS/);
+  assert.doesNotMatch(footer, /showHome|VOLTAR À CAPA/);
 });
