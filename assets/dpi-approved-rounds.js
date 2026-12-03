@@ -145,7 +145,7 @@
   }
 
   function startHotspotSelection(event) {
-    if (lastHotspot || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    if (lastHotspot?.hit || (event.pointerType === 'mouse' && event.button !== 0)) return;
     const image = document.getElementById('dpi-approved-hotspot-image');
     const stage = document.getElementById('dpi-approved-hotspot-stage');
     if (!state.qs[state.i]?.target || !image?.complete) return;
@@ -236,7 +236,7 @@
   }
 
   function evaluateHotspot(points) {
-    if (lastHotspot) return;
+    if (lastHotspot?.hit) return;
     const q = state.qs[state.i];
     const target = q?.target;
     const image = document.getElementById('dpi-approved-hotspot-image');
@@ -244,12 +244,14 @@
     window.ELXAssistentes?.stop?.();
     const { selectedCoverage, targetCoverage } = scoreFreehandRegion(points, { x: target[0], y: target[1], w: target[2], h: target[3] });
     const hit = selectedCoverage >= 0.42 && targetCoverage >= 0.55;
-    lastHotspot = { hit, points, selectedCoverage, targetCoverage };
+    lastHotspot = hit ? { hit, points, selectedCoverage, targetCoverage } : null;
     if (hit) state.score += q.pontuacao || 10;
     paintHotspotSelection(points, true, hit);
     const feedback = document.getElementById('dpi-approved-hotspot-feedback');
     const references = (q.fonte || q.referencia) ? `<br><br><b>Referência bibliográfica:</b> ${esc(q.fonte || q.referencia)}` : '';
-    if (feedback) feedback.innerHTML = `<b>${hit ? 'Região localizada!' : 'A região desenhada não corresponde ao alvo.'}</b><br>${esc(q.explicacao || q.dica || 'Confira a justificativa da resposta.')}${references}<br><br>Pontuação da rodada: ${state.score}`;
+    if (feedback) feedback.innerHTML = hit
+      ? `<b>Região localizada!</b><br>${esc(q.explicacao || q.dica || 'Confira a justificativa da resposta.')}${references}<br><br>Pontuação da rodada: ${state.score}`
+      : `<b>Contorno não reconhecido.</b><br>Tente novamente, contornando a região do achado. A resposta correta não será exibida.<br><br>Pontuação da rodada: ${state.score}`;
     const next = document.getElementById('dpi-approved-hotspot-next');
     const voiceOn = state.voice && window.ELXAssistentes?.isEnabled?.() !== false;
     awaitingFeedbackSpeech = voiceOn;
