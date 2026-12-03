@@ -144,6 +144,23 @@ test('phone and desktop entry both retain query and hash without legacy requests
 test('o rodapé abre os desafios diretamente na sessão atual', () => {
   const html = read('dpi-r18.1/ABRA-ESTA-PREVIA.html');
   const footer = html.match(/<footer class="dpi-play-footer">[^<]*[\s\S]*?<\/footer>/)[0];
-  assert.match(footer, /onclick="challenges\(\)">EXPLORAR OUTROS DESAFIOS/);
+  assert.match(footer, /onclick="dpiExploreChallenges\(\)">EXPLORAR OUTROS DESAFIOS/);
   assert.doesNotMatch(footer, /showHome|VOLTAR À CAPA/);
+});
+
+test('cancelar mantém a etapa e só confirmar navega aos desafios', async () => {
+  const html = read('dpi-r18.1/ABRA-ESTA-PREVIA.html');
+  const source = html.slice(html.indexOf('async function dpiExploreChallenges()'), html.indexOf('function enterGame('));
+  let accepted = false, menu = 0, prompts = 0;
+  const context = { window: { _dpiCurrentGameTitle: 'DETETIVE DA IMAGEM', dpiApprovedRoundActive: () => true,
+    DpiGameRounds: { confirmAction(title) { assert.equal(title, 'Desistir desta etapa?'); prompts++; return accepted; } } },
+    document: { querySelector: () => null, getElementById: () => null }, challenges: () => menu++,
+    clearInterval() {}, clearTimeout() {}, miniTimer: null };
+  vm.runInNewContext(source, context);
+  await context.dpiExploreChallenges();
+  assert.equal(menu, 0);
+  accepted = true;
+  await context.dpiExploreChallenges();
+  assert.equal(menu, 1);
+  assert.equal(prompts, 2);
 });

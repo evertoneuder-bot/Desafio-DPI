@@ -28,7 +28,7 @@ test('Detetive uses one responsive SVG path for freehand mouse and touch tracing
   assert.match(renderer, /preserveAspectRatio="none"/);
   assert.match(roundsSource, /function scoreFreehandRegion\(points, target\)/);
   assert.match(roundsSource, /function pointInPolygon\(point, points\)/);
-  assert.match(roundsSource, /points.length < 8/);
+  assert.match(roundsSource, /points.length < 4/);
 });
 
 
@@ -49,4 +49,20 @@ test('Tibial fracture hotspot is calibrated and a miss permits retry without rev
   assert.match(roundsSource, /: `<b>Contorno não reconhecido/);
   assert.match(roundsSource, /if \(next\) next\.disabled = voiceOn \|\| !hit;/);
   assert.match(roundsSource, /control\.disabled = !lastHotspot\?\.hit;/);
+});
+
+test('a tight or generous contour around every annotated focus is accepted and broad guesses are rejected', () => {
+  const start = roundsSource.indexOf('  function polygonArea(');
+  const end = roundsSource.indexOf('  function evaluateHotspot(', start);
+  const score = new Function(roundsSource.slice(start, end) + '; return scoreFreehandRegion;')();
+  for (const item of data.bank['Detetive da Imagem']) {
+    const [x, y, w, h] = item.target;
+    const oval = (factor, offset=0) => Array.from({length:32}, (_, i) => {
+      const a = i * Math.PI / 16;
+      return { x:x+w/2+offset+factor*w*Math.cos(a)/2, y:y+h/2+factor*h*Math.sin(a)/2 };
+    });
+    for (const factor of [0.45, 1, 1.8]) assert.equal(score(oval(factor), {x,y,w,h}), true, item.id);
+    assert.equal(score(oval(5), {x,y,w,h}), false, item.id);
+    assert.equal(score(oval(0.9, w*1.25), {x,y,w,h}), false, item.id);
+  }
 });

@@ -97,7 +97,7 @@
     feedbackSpeechStarted = false;
     clearTimeout(feedbackFallbackTimer);
     const imagePath = q.imagens?.[0]?.path || '';
-    const body = `<p class="dpi-game-intro">Questão ${state.i + 1} de ${state.n} · Pontuação: ${state.score}</p><h2 class="question-text">${esc(q.pergunta)}</h2><p>Toque ou clique e desenhe livremente sobre a região do achado, percorrendo seu contorno.</p><div id="dpi-approved-hotspot-stage" style="position:relative;width:min(100%,800px);margin:12px auto 18px;line-height:0;touch-action:none;user-select:none;cursor:crosshair"><img id="dpi-approved-hotspot-image" src="${esc(imagePath)}" alt="${esc(q.imagens?.[0]?.alt || 'Imagem radiográfica para localização do achado')}" draggable="false" style="display:block;width:100%;height:auto;object-fit:initial;border-radius:12px;touch-action:none;pointer-events:none;user-select:none;-webkit-user-drag:none"><svg id="dpi-approved-hotspot-markers" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none"><path id="dpi-approved-hotspot-draft" d="" fill="#ff718035" stroke="#ff7180" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="display:none"></path></svg></div><p id="dpi-approved-hotspot-feedback" role="status" aria-live="polite">${esc(q.hint || 'Desenhe livremente a região do achado com o mouse ou o dedo.')}</p><p class="muted">Após marcar, confira a justificativa e a referência bibliográfica.</p><div class="navrow"><button type="button" id="dpi-approved-hotspot-next" class="btn" disabled>PRÓXIMA MISSÃO →</button><button type="button" class="btn secondary" onclick="confirmExit()">← VOLTAR / SAIR</button></div>`;
+    const body = `<p class="dpi-game-intro">Questão ${state.i + 1} de ${state.n} · Pontuação: ${state.score}</p><h2 class="question-text">${esc(q.pergunta)}</h2><p>Toque ou clique e desenhe livremente sobre a região do achado, percorrendo seu contorno.</p><div id="dpi-approved-hotspot-stage" style="position:relative;width:min(100%,800px);margin:12px auto 18px;line-height:0;touch-action:none;user-select:none;cursor:crosshair"><img id="dpi-approved-hotspot-image" src="${esc(imagePath)}" alt="${esc(q.imagens?.[0]?.alt || 'Imagem radiográfica para localização do achado')}" draggable="false" style="display:block;width:100%;height:auto;object-fit:initial;border-radius:12px;touch-action:none;pointer-events:none;user-select:none;-webkit-user-drag:none"><svg id="dpi-approved-hotspot-markers" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none"><path id="dpi-approved-hotspot-draft" d="" fill="#ff718035" stroke="#ff7180" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="display:none"></path></svg></div><p id="dpi-approved-hotspot-feedback" role="status" aria-live="polite">${esc(q.hint || 'Desenhe livremente a região do achado com o mouse ou o dedo.')}</p><p class="muted">Após marcar, confira a justificativa e a referência bibliográfica.</p><div class="navrow"><button type="button" id="dpi-approved-hotspot-next" class="btn" disabled>PRÓXIMA MISSÃO →</button><button type="button" class="btn secondary" onclick="dpiExploreChallenges()">← EXPLORAR OUTROS DESAFIOS</button></div>`;
     shell(`DETETIVE DA IMAGEM · ${state.i + 1} / ${state.n}`, body);
     const image = document.getElementById('dpi-approved-hotspot-image');
     const stage = document.getElementById('dpi-approved-hotspot-stage');
@@ -122,7 +122,7 @@
   }
 
   function stagePoint(event, stage) {
-    const rect = stage?.getBoundingClientRect();
+    const rect = stage?.querySelector('#dpi-approved-hotspot-image')?.getBoundingClientRect();
     if (!rect?.width || !rect?.height) return null;
     return {
       x: Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)),
@@ -145,10 +145,10 @@
   }
 
   function startHotspotSelection(event) {
-    if (lastHotspot?.hit || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    if (lastHotspot?.hit || hotspotGesture || (event.pointerType === 'mouse' && event.button !== 0)) return;
     const image = document.getElementById('dpi-approved-hotspot-image');
     const stage = document.getElementById('dpi-approved-hotspot-stage');
-    if (!state.qs[state.i]?.target || !image?.complete) return;
+    if (!state.qs[state.i]?.target || !image?.naturalWidth) return;
     const point = stagePoint(event, stage);
     if (!point) return;
     event.preventDefault();
@@ -160,14 +160,15 @@
   function moveHotspotSelection(event) {
     if (!hotspotGesture || hotspotGesture.pointerId !== event.pointerId) return;
     event.preventDefault();
-    const point = stagePoint(event, document.getElementById('dpi-approved-hotspot-stage'));
-    if (!point) return;
+    const stage = event.currentTarget;
     const points = hotspotGesture.points;
-    const previous = points[points.length - 1];
-    if (Math.hypot(point.x - previous.x, point.y - previous.y) >= 0.0025) {
-      points.push(point);
-      paintHotspotSelection(points);
+    const samples = event.getCoalescedEvents?.() || [];
+    for (const sample of samples.length ? samples : [event]) {
+      const point = stagePoint(sample, stage);
+      const previous = points.at(-1);
+      if (point && Math.hypot(point.x - previous.x, point.y - previous.y) >= 0.0015) points.push(point);
     }
+    paintHotspotSelection(points);
   }
 
   function endHotspotSelection(event) {
@@ -177,7 +178,7 @@
     const points = hotspotGesture.points;
     if (point && Math.hypot(point.x - points[points.length - 1].x, point.y - points[points.length - 1].y) >= 0.001) points.push(point);
     hotspotGesture = null;
-    if (points.length < 8 || polygonArea(points) < 0.0015) {
+    if (points.length < 4 || polygonArea(points) < 0.00012) {
       const draft = document.getElementById('dpi-approved-hotspot-draft');
       if (draft) draft.style.display = 'none';
       const feedback = document.getElementById('dpi-approved-hotspot-feedback');
@@ -214,25 +215,31 @@
   }
 
   function scoreFreehandRegion(points, target) {
-    const samples = 64;
-    let selected = 0, targetCount = 0, overlap = 0;
-    const cx = target.x + target.w / 2, cy = target.y + target.h / 2;
-    const rx = target.w / 2, ry = target.h / 2;
+    const center = { x: target.x + target.w / 2, y: target.y + target.h / 2 };
+    const area = polygonArea(points);
+    const targetArea = Math.PI * target.w * target.h / 4;
+    const bounds = points.reduce((box, p) => ({
+      left: Math.min(box.left, p.x), right: Math.max(box.right, p.x),
+      top: Math.min(box.top, p.y), bottom: Math.max(box.bottom, p.y)
+    }), { left: 1, right: 0, top: 1, bottom: 0 });
+    if (area > targetArea * 6 || bounds.right - bounds.left > target.w * 3 ||
+        bounds.bottom - bounds.top > target.h * 3) return false;
+    const samples = 24;
+    let selected = 0, overlap = 0;
     for (let row = 0; row < samples; row++) {
-      const y = (row + 0.5) / samples;
       for (let col = 0; col < samples; col++) {
-        const point = { x: (col + 0.5) / samples, y };
-        const inTarget = ((point.x - cx) / rx) ** 2 + ((point.y - cy) / ry) ** 2 <= 1;
-        const inSelection = pointInPolygon(point, points);
-        if (inTarget) targetCount++;
-        if (inSelection) selected++;
-        if (inTarget && inSelection) overlap++;
+        const point = {
+          x: bounds.left + (bounds.right - bounds.left) * (col + 0.5) / samples,
+          y: bounds.top + (bounds.bottom - bounds.top) * (row + 0.5) / samples
+        };
+        if (!pointInPolygon(point, points)) continue;
+        selected++;
+        if (((point.x - center.x) / (target.w / 2)) ** 2 +
+            ((point.y - center.y) / (target.h / 2)) ** 2 <= 1) overlap++;
       }
     }
-    return {
-      selectedCoverage: selected ? overlap / selected : 0,
-      targetCoverage: targetCount ? overlap / targetCount : 0
-    };
+    return selected > 0 && (overlap / selected >= 0.55 ||
+      (pointInPolygon(center, points) && overlap / selected >= 0.16));
   }
 
   function evaluateHotspot(points) {
@@ -240,11 +247,10 @@
     const q = state.qs[state.i];
     const target = q?.target;
     const image = document.getElementById('dpi-approved-hotspot-image');
-    if (!target || !image?.complete) return;
+    if (!target || !image?.naturalWidth) return;
     window.ELXAssistentes?.stop?.();
-    const { selectedCoverage, targetCoverage } = scoreFreehandRegion(points, { x: target[0], y: target[1], w: target[2], h: target[3] });
-    const hit = selectedCoverage >= 0.42 && targetCoverage >= 0.55;
-    lastHotspot = hit ? { hit, points, selectedCoverage, targetCoverage } : null;
+    const hit = scoreFreehandRegion(points, { x: target[0], y: target[1], w: target[2], h: target[3] });
+    lastHotspot = hit ? { hit, points } : null;
     if (hit) state.score += q.pontuacao || 10;
     paintHotspotSelection(points, true, hit);
     const feedback = document.getElementById('dpi-approved-hotspot-feedback');
@@ -253,7 +259,7 @@
       ? `<b>Região localizada!</b><br>${esc(q.explicacao || q.dica || 'Confira a justificativa da resposta.')}${references}<br><br>Pontuação da rodada: ${state.score}`
       : `<b>Contorno não reconhecido.</b><br>Tente novamente, contornando a região do achado. A resposta correta não será exibida.<br><br>Pontuação da rodada: ${state.score}`;
     const next = document.getElementById('dpi-approved-hotspot-next');
-    const voiceOn = state.voice && window.ELXAssistentes?.isEnabled?.() !== false;
+    const voiceOn = hit && state.voice && window.ELXAssistentes?.isEnabled?.() !== false;
     awaitingFeedbackSpeech = voiceOn;
     feedbackSpeechStarted = false;
     if (next) next.disabled = voiceOn || !hit;
@@ -263,8 +269,7 @@
       const control = document.getElementById('dpi-approved-hotspot-next');
       if (control) control.disabled = !lastHotspot?.hit;
     }, 15000);
-    else if (next) next.disabled = false;
-    window.dpiReadQuestion?.();
+    if (hit) window.dpiReadQuestion?.();
     if (state.fx) window.partyFx?.(hit);
   }
 
@@ -322,14 +327,14 @@
       awaitingFeedbackSpeech = false;
       clearTimeout(feedbackFallbackTimer);
       const next = document.getElementById('dpi-approved-hotspot-next');
-      if (next) next.disabled = false;
+      if (next) next.disabled = !lastHotspot?.hit;
     });
     window.addEventListener('elx-voice-unavailable', () => {
       if (!active || activeMode !== 'Detetive da Imagem' || !awaitingFeedbackSpeech) return;
       awaitingFeedbackSpeech = false;
       clearTimeout(feedbackFallbackTimer);
       const next = document.getElementById('dpi-approved-hotspot-next');
-      if (next) next.disabled = false;
+      if (next) next.disabled = !lastHotspot?.hit;
     });
 
     window.dpiReadQuestion = function () {
@@ -366,7 +371,9 @@
         }
       }
     };
+    window.dpiApprovedRoundActive = () => active;
     window.challenges = function () {
+      clearTimeout(feedbackFallbackTimer);
       active = false;
       setQuestionReadOwnership(false);
       clearTimeout(voiceTimer);

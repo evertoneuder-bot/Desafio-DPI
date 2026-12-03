@@ -1328,7 +1328,7 @@ function shell(title,body){
   const image='/dpi-r18.1/voz-e-mascotes/mascotes-radioprotecao-aprovados.png';window._activeMascot=who;
   const generic=isClinical?'Estou acompanhando o caso com você. Observe os sinais, use as pistas e decida com critério.':'Vamos nessa! Leia o desafio com atenção e vamos construir o raciocínio juntos.';
   const line=window._coachLine||generic;
-  internal.innerHTML='<div class="dpi-play-app dpi-play-clinic-panels"><div class="dpi-play-layout"><aside class="dpi-play-coach" data-assistant="'+(who==='everton'?'male':'female')+'"><div class="dpi-play-coach-label">ASSISTENTE DA MISSÃO</div><img class="dpi-play-mascot" src="'+image+'" alt="Tom e Fernanda, assistentes de diagnóstico por imagem veterinária"><div class="dpi-play-speech" hidden><b>'+(who==='everton'?'Tom':'Fernanda')+'</b><p></p></div></aside><main class="dpi-play-content"><div class="panel dpi-game-panel"><div class="dpi-game-eyebrow">EL-X VET · EXPERIÊNCIA DPI</div><h2>'+wordEscape(String(title).replace(/^[^A-ZÀ-ÿ0-9]+/i,''))+'</h2><div class="dpi-help-actions dpi-play-tools"><button type="button" class="dpi-help-action" aria-label="Instruções do desafio" onclick="dpiRequestInstructions()">ⓘ Instruções</button><button type="button" class="dpi-help-action dpi-hint-trigger" aria-label="Ver ou ouvir uma dica clínica" onclick="dpiRequestHint()">💡 Dica</button>'+(/QUESTÃO|RELÂMPAGO|ALVO|ELIMINAÇÃO|ASSOCIAÇÃO|FORCA|CAÇA-PALAVRAS|PALAVRAS CRUZADAS|FECHE O DIAGNÓSTICO|PLANTÃO/i.test(String(title))?'<button type="button" class="dpi-help-action dpi-case-trigger" aria-label="Ouvir caso hipotético" onclick="dpiRequestCase()">◖ Ouvir caso</button>':'')+'</div>'+body+'<div class="dpi-surrender-footer">'+dpiSurrenderControl(title)+'</div></div></main></div><footer class="dpi-play-footer"><span>Aprender com atenção. Cuidar com conhecimento.</span><button type="button" class="btn secondary" onclick="challenges()">EXPLORAR OUTROS DESAFIOS</button></footer></div>';
+  internal.innerHTML='<div class="dpi-play-app dpi-play-clinic-panels"><div class="dpi-play-layout"><aside class="dpi-play-coach" data-assistant="'+(who==='everton'?'male':'female')+'"><div class="dpi-play-coach-label">ASSISTENTE DA MISSÃO</div><img class="dpi-play-mascot" src="'+image+'" alt="Tom e Fernanda, assistentes de diagnóstico por imagem veterinária"><div class="dpi-play-speech" hidden><b>'+(who==='everton'?'Tom':'Fernanda')+'</b><p></p></div></aside><main class="dpi-play-content"><div class="panel dpi-game-panel"><div class="dpi-game-eyebrow">EL-X VET · EXPERIÊNCIA DPI</div><h2>'+wordEscape(String(title).replace(/^[^A-ZÀ-ÿ0-9]+/i,''))+'</h2><div class="dpi-help-actions dpi-play-tools"><button type="button" class="dpi-help-action" aria-label="Instruções do desafio" onclick="dpiRequestInstructions()">ⓘ Instruções</button><button type="button" class="dpi-help-action dpi-hint-trigger" aria-label="Ver ou ouvir uma dica clínica" onclick="dpiRequestHint()">💡 Dica</button>'+(/QUESTÃO|RELÂMPAGO|ALVO|ELIMINAÇÃO|ASSOCIAÇÃO|FORCA|CAÇA-PALAVRAS|PALAVRAS CRUZADAS|FECHE O DIAGNÓSTICO|PLANTÃO/i.test(String(title))?'<button type="button" class="dpi-help-action dpi-case-trigger" aria-label="Ouvir caso hipotético" onclick="dpiRequestCase()">◖ Ouvir caso</button>':'')+'</div>'+body+'<div class="dpi-surrender-footer">'+dpiSurrenderControl(title)+'</div></div></main></div><footer class="dpi-play-footer"><span>Aprender com atenção. Cuidar com conhecimento.</span><button type="button" class="btn secondary" onclick="dpiExploreChallenges()">EXPLORAR OUTROS DESAFIOS</button></footer></div>';
 }
 // Captions open on the current audio event, with no synthetic typing clock.
 document.addEventListener('elx-speech-start',e=>{if(!state.voice)return;const who=e.detail?.persona==='female'?'Fernanda':'Tom',text=String(e.detail?.text||'');const coach=document.querySelector('.dpi-play-coach'),bubble=coach?.querySelector('.dpi-play-speech');if(coach&&bubble){bubble.querySelector('b').textContent=who;bubble.querySelector('p').textContent=text;bubble.hidden=false;coach.classList.add('is-speaking')}const cover=document.querySelector('#home .dpi-speech');if(cover){cover.querySelector('b').textContent=who;cover.querySelector('span').textContent=text;cover.hidden=false}});
@@ -1337,6 +1337,19 @@ document.addEventListener('elx-speech-end',dpiCloseSpeechCaption);
 document.addEventListener('elx-speech-paused',dpiCloseSpeechCaption);
 function playCoachSpeech(who){if(!state.voice)return;window.ELXAssistentes?.speak(window._coachLine||'Vamos analisar o desafio juntos.',window.ELXAssistentes.getPersona())}
 
+async function dpiExploreChallenges(){
+ const title=String(window._dpiCurrentGameTitle||'');
+ const inProgress=Boolean(window.dpiApprovedRoundActive?.()||/^QUESTÃO\s+\d|^EXPLICAÇÃO|^RESPOSTA|ROLETA DPI|RELÂMPAGO|ELIMINAÇÃO|ASSOCIAÇÃO|FECHE O DIAGNÓSTICO|FOR[CÇ]A CLÍNICA|CAÇA.PALAVRAS|PALAVRAS CRUZADAS/i.test(title)||document.querySelector('#internal .dpi-case-option'));
+ if(inProgress){
+  if(document.getElementById('dpi-round-confirmation'))return;
+  const accepted=await window.DpiGameRounds.confirmAction('Desistir desta etapa?', 'A rodada atual será encerrada. Seu perfil e os resultados já salvos serão preservados.', 'Desistir e explorar', 'Continuar jogando');
+  if(!accepted)return;
+  clearInterval(window._caseTimer);
+  clearTimeout(window._caseStartTimer);
+  clearInterval(miniTimer);
+ }
+ challenges();
+}
 function enterGame(dest){route(dest)}
 function launchPlantao(){caseEntry()}
 function route(x){if(x==='home')showHome();else if(x==='quiz')quizMenu();else if(x==='challenges')challenges();else if(x==='plantao')launchPlantao();else caseView()}
@@ -2148,7 +2161,7 @@ async function neuralSay(text,who,done){
  onChunkStart:(part,audio,index)=>{currentTurn=turns[index];turnOffset=turns.slice(0,index).reduce((sum,turn)=>sum+turn.text.length+1,0);persona=currentTurn.persona;speechState={text:part,persona};notify('elx-persona-setting',{persona,automatic:true});notify('elx-speech-start',{persona,text:part,audio,source:'elevenlabs',duo:true,turn:index})},
  onProgress:charIndex=>notify('elx-speech-progress',{persona:currentTurn.persona,text:currentTurn.text,charIndex:Math.max(0,charIndex-turnOffset)})});
  if(token===generation&&enabled){lastVoiceError=null;stop();refreshVoiceDiagnostic();if(done)done()}
- }catch(error){if(token!==generation)return;lastVoiceError={reason:error?.voiceReason||'provider-access-failed',providerStatus:Number(error?.providerStatus)||0};stop();refreshVoiceDiagnostic();notify('elx-voice-unavailable',{persona:who,...lastVoiceError,message:voiceErrorMessage(lastVoiceError.reason)})}
+ }catch(error){if(token!==generation)return;lastVoiceError={reason:error?.voiceReason||'provider-access-failed',providerStatus:Number(error?.providerStatus)||0};stop();refreshVoiceDiagnostic();if(deviceVoice&&available().length){sayDevice(text,who,false,done);return;}notify('elx-voice-unavailable',{persona:who,...lastVoiceError,message:voiceErrorMessage(lastVoiceError.reason)})}
 }
 const read=(k,f=null)=>{try{return localStorage.getItem(k)??f}catch{return f}};
 const save=(k,v)=>{try{localStorage.setItem(k,String(v))}catch{}};
