@@ -106,6 +106,8 @@ module.exports = async function tts(req, res) {
       : !confirmedBalance ? 'balance-unconfirmed'
       : characterCount + ttsText.length > characterLimit ? 'included-quota' : '';
     if (blockReason) {
+      // Log only the category so Preview operators can resolve a 429 without exposing billing data.
+      console.warn(`[tts] synthesis blocked: ${blockReason}`);
       res.setHeader('Server-Timing', `subscription;dur=${subscriptionMs}, ${blockReason};dur=0`);
       return json(res, 429, { error: 'provider-quota-or-rate-limit' });
     }
