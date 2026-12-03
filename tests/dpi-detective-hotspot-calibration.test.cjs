@@ -26,6 +26,7 @@ test('Detetive uses one responsive SVG path for freehand mouse and touch tracing
     assert.ok(renderer.includes(`addEventListener('${event}'`), `pointer ${event} is handled`);
   }
   assert.match(renderer, /touch-action:none/);
+  assert.doesNotMatch(renderer, /dpiExploreChallenges|EXPLORAR OUTROS DESAFIOS/);
   assert.match(renderer, /preserveAspectRatio="none"/);
   assert.match(roundsSource, /function scoreFreehandRegion\(points, target\)/);
   assert.match(roundsSource, /function pointInPolygon\(point, points\)/);
