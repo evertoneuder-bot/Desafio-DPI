@@ -51,3 +51,12 @@ test('the two projections of the same limb accept the carpal region independentl
   assert.equal(views.some(view => contains({x:.51,y:.56},view)), false);
   assert.match(source, /!q\.requiresAllTargets \|\| hotspotMarks\.size === targets\.length/);
 });
+
+test('thoracic mission marks the expected apex and reserves projection laterality for feedback', () => {
+  const m = missions.find(item => item.id === 'DET-TORAX');
+  assert.match(m.question, /região esperada do ápice cardíaco/);
+  assert.doesNotMatch(m.question, /direita|LLD/i);
+  assert.equal(contains({x:.246,y:.674},m.target), true);
+  assert.equal(contains({x:.218,y:.567},m.target), false);
+  assert.match(m.rationale, /marcador R/);
+});

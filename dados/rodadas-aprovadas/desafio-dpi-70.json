@@ -3020,7 +3020,8 @@
         "difficulty": "intermediario",
         "clinical_context": "Radiografias torácicas publicadas, apresentadas lado a lado.",
         "imaging_modality": "RX",
-        "question": "Na projeção laterolateral direita (LLD), marque um X na silhueta cardíaca.",
+        "question": "No painel lateral, as sobreposições e a obliteração parcial dos contornos dificultam a avaliação da silhueta cardíaca. Marque um X na região esperada do ápice cardíaco.",
+        "hint": "Use o eixo da silhueta cardíaca e a relação com o esterno para estimar onde termina a porção mais ventral do coração.",
         "alternatives": [
           {
             "id": "A",
@@ -3049,6 +3050,11 @@
             "title": "Vazin et al. (2025)",
             "locator": "Figura 1, painéis lateral e VD. CC BY 4.0. Recorte e composição.",
             "url": "https://doi.org/10.3389/fvets.2025.1587810"
+          },
+          {
+            "title": "University of Florida — Thoracic Radiology",
+            "locator": "Localização do ápice na projeção lateral",
+            "url": "https://imaging.vetmed.ufl.edu/files/2017/12/Thoracic-Radiology.pdf#page=9"
           }
         ],
         "images": [
@@ -3066,15 +3072,10 @@
         },
         "review_status": "bloqueado_sem_imagem_autorizada",
         "reviewer_notes": "Roteiro de reconhecimento técnico, não jogo visual pronto. Selecionar imagem licenciada e revalidar gabarito após inspeção. Diversificar com US e achados patológicos antes da homologação.",
-        "target": [
-          0.18151460824990198,
-          0.5641173163141646,
-          0.078,
-          0.095
-        ],
+        "target": [0.213, 0.628, 0.061, 0.085],
         "target_only": true,
-        "rationale": "Na projeção LLD, a silhueta cardíaca fica ventral à coluna torácica e cranial ao diafragma.",
-        "wrong_target": "A coluna, o diafragma e o painel ventrodorsal ficam fora da área solicitada."
+        "rationale": "O ápice corresponde à extremidade caudoventral da silhueta cardíaca no painel lateral. Nesta imagem, os contornos pouco definidos pedem uma localização aproximada. O marcador R identifica a incidência laterolateral direita.",
+        "wrong_target": "A base cardíaca, o diafragma e o painel frontal ficam fora da região solicitada."
       },
       {
         "id": "DET-PELVE",
