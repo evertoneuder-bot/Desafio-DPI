@@ -35,7 +35,7 @@ async function reuseSpeech(text, voiceId, modelId, apiKey, signal) {
   });
   const headers = { 'xi-api-key': apiKey, Accept: 'application/json' };
   const items = await fetch(`${HISTORY_URL}?${query}`, { headers, signal });
-  if (!items.ok) return { result: 'unavailable' };
+  if (!items.ok) return { result: `list-http-${items.status}` };
   const body = await items.json();
   const match = Array.isArray(body?.history) && body.history.find(item =>
     item?.text === text && item.voice_id === voiceId && item.model_id === modelId &&
@@ -48,7 +48,7 @@ async function reuseSpeech(text, voiceId, modelId, apiKey, signal) {
   const mime = response.headers.get('content-type')?.split(';')[0].toLowerCase();
   if (!response.ok || mime !== 'audio/mpeg' ||
       Number(response.headers.get('content-length')) > MAX_AUDIO_BYTES) {
-    return { result: 'unavailable' };
+    return { result: response.ok ? 'invalid-audio' : `audio-http-${response.status}` };
   }
 
   const audio = Buffer.from(await response.arrayBuffer());
