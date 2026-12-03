@@ -32,9 +32,9 @@ test('Detetive uses one responsive SVG path for freehand mouse and touch tracing
 });
 
 
-test('Fracture focus hotspot is calibrated and a miss permits retry without revealing the answer', () => {
+test('Tibial fracture hotspot is calibrated and a miss permits retry without revealing the answer', () => {
   const item = data.bank['Detetive da Imagem'].find(question => question.id === 'DET-RX-06');
-  assert.ok(item, 'the forearm-fracture mission exists');
+  assert.ok(item, 'the pelvic-limb tibial fracture mission exists');
   const [x, y, width, height] = item.target;
   const center = [x + width / 2, y + height / 2];
   assert.match(item.question, /tíbia do membro pélvico/i);
@@ -47,4 +47,6 @@ test('Fracture focus hotspot is calibrated and a miss permits retry without reve
   assert.match(roundsSource, /Contorno não reconhecido/);
   assert.match(roundsSource, /A resposta correta não será exibida/);
   assert.match(roundsSource, /: `<b>Contorno não reconhecido/);
+  assert.match(roundsSource, /if \(next\) next\.disabled = voiceOn \|\| !hit;/);
+  assert.match(roundsSource, /control\.disabled = !lastHotspot\?\.hit;/);
 });
