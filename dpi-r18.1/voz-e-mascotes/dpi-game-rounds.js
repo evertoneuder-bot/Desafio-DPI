@@ -514,7 +514,7 @@
       root._hgGuessed = new Set([...word]);
       const cells = [...word].map(letter => '<span class="dpi-hg-revealed-letter">' + esc(letter) + '</span>').join('');
       const nextText = hangman.index + 1 < hangman.words.length ? 'PRÓXIMO TERMO →' : 'VER RESULTADO →';
-      const body = hangmanProgress() + '<div class="dpi-hg-game"><div class="dpi-hg-meta"><span>TERMO REVELADO</span><b>DESISTÊNCIA</b></div><p class="dpi-hg-clue">🔎 ' + esc(root._hgClue || hangman.words[hangman.index]?.dica || '') + '</p><div class="hangword is-revealed" aria-label="Resposta revelada: ' + esc(word) + '">' + cells + '</div><div class="dpi-hg-reveal-note"><b>Desistência registrada</b><span>A palavra foi completada no tabuleiro e não conta como erro.</span></div><button class="dpi-ws-next" onclick="DpiGameRounds.nextWord()">' + nextText + '</button><button class="btn secondary" onclick="miniWordHub()">SAIR DA RODADA</button></div>';
+      const body = hangmanProgress() + '<div class="dpi-hg-game"><div class="dpi-hg-meta"><span>TERMO REVELADO</span><b>DESISTÊNCIA</b></div><p class="dpi-hg-clue">🔎 ' + esc(root._hgClue || hangman.words[hangman.index]?.dica || '') + '</p><div class="hangword is-revealed" aria-label="Resposta revelada: ' + esc(word) + '">' + cells + '</div><div class="dpi-hg-reveal-note"><b>Desistência registrada</b><span>A palavra foi completada no tabuleiro e não conta como erro.</span></div><button class="dpi-ws-next" onclick="DpiGameRounds.nextWord()">' + nextText + '</button></div>';
       wordShell('FORCA CLÍNICA · RESPOSTA REVELADA', body, 'A resposta foi completada no tabuleiro. A desistência fica separada dos erros.');
       return true;
     }
@@ -549,7 +549,7 @@
   }
   function startHangman() {
     const words = engine.createWordRound(BANK, { size: 10 });
-    if (words.length < 10) { wordShell('FORCA CLÍNICA', '<p>O banco ainda não tem dez termos válidos para esta rodada.</p><button class="btn secondary" onclick="miniWordHub()">VOLTAR</button>', 'Não há dez termos únicos para esta partida.'); return; }
+    if (words.length < 10) { wordShell('FORCA CLÍNICA', '<p>O banco ainda não tem dez termos válidos para esta rodada.</p>', 'Não há dez termos únicos para esta partida.'); return; }
     Object.assign(hangman, { words, index: 0, wins: 0, missed: [], active: true });
     Object.assign(session, { score: 0, wrongAttempts: 0 });
     renderHangman();
@@ -593,14 +593,14 @@
     if (typeof root.trackMission === 'function') root.trackMission(won, won ? 20 : 5);
     if (typeof root.livelyFx === 'function') root.livelyFx(won);
     const nextText = hangman.index + 1 < hangman.words.length ? 'PRÓXIMO TERMO →' : 'VER RESULTADO →';
-    const body = '<div class="dpi-ws-result ' + (won ? 'is-win' : 'is-loss') + '"><div class="dpi-ws-result-badge">' + (won ? '✓' : '↻') + '</div><p class="dpi-ws-level">TERMO ' + (hangman.index + 1) + ' DE 10</p><h2>' + (won ? 'Termo descoberto!' : 'Pista e resposta') + '</h2><p><b>' + esc(word) + '</b></p><p>' + esc(root._hgClue) + '</p><button class="dpi-ws-next" onclick="DpiGameRounds.nextWord()">' + nextText + '</button><button class="btn secondary" onclick="miniWordHub()">SAIR DA RODADA</button></div>';
+    const body = '<div class="dpi-ws-result ' + (won ? 'is-win' : 'is-loss') + '"><div class="dpi-ws-result-badge">' + (won ? '✓' : '↻') + '</div><p class="dpi-ws-level">TERMO ' + (hangman.index + 1) + ' DE 10</p><h2>' + (won ? 'Termo descoberto!' : 'Pista e resposta') + '</h2><p><b>' + esc(word) + '</b></p><p>' + esc(root._hgClue) + '</p><button class="dpi-ws-next" onclick="DpiGameRounds.nextWord()">' + nextText + '</button></div>';
     wordShell('FORCA CLÍNICA', body, won ? 'Boa! Você descobriu ' + word + '.' : 'O termo era ' + word + '. A pista e a resposta ficam para revisão.');
   }
   function nextWord() { hangman.index++; if (hangman.index >= hangman.words.length) finishHangman(); else renderHangman(); }
   function finishHangman() {
     const items = hangman.missed.map(entry => '<li><b>' + esc(entry.gameWord) + ':</b> ' + esc(entry.dica || entry.resposta_correta_extenso) + '</li>').join('');
     const pct = Math.round(hangman.wins / hangman.words.length * 100);
-    wordShell('RODADA DE FORCA CONCLUÍDA', '<div class="dpi-round-summary"><p class="dpi-round-kicker">PALAVRA MISTERIOSA · 10 TERMOS</p><h3>' + hangman.wins + ' / 10 descobertos</h3><p>' + session.score + ' pontos</p><div class="dpi-round-track"><i style="width:' + pct + '%"></i></div>' + (items ? '<h4>REVISÃO DOS TERMOS</h4><ol>' + items + '</ol>' : '<p>Você descobriu os dez termos!</p>') + '<button class="btn" onclick="DpiGameRounds.startHangman()">JOGAR OUTRA RODADA</button><button class="btn secondary" onclick="miniWordHub()">VOLTAR AOS MINIJOGOS</button></div>', 'Rodada finalizada: ' + hangman.wins + ' de 10 termos descobertos.');
+    wordShell('RODADA DE FORCA CONCLUÍDA', '<div class="dpi-round-summary"><p class="dpi-round-kicker">FORCA · 10 TERMOS</p><h3>' + hangman.wins + ' / 10 descobertos</h3><p>' + session.score + ' pontos</p><div class="dpi-round-track"><i style="width:' + pct + '%"></i></div>' + (items ? '<h4>REVISÃO DOS TERMOS</h4><ol>' + items + '</ol>' : '<p>Você descobriu os dez termos!</p>') + '<button class="btn" onclick="DpiGameRounds.startHangman()">JOGAR OUTRA RODADA</button></div>', 'Rodada finalizada: ' + hangman.wins + ' de 10 termos descobertos.');
   }
   root.DpiGameRounds = { confirmAction, start: begin, answer: submit, eliminate, revealHint, showChoices, next, surrender, isActive: () => hangman.active ? !hangman.currentDone && !!root._hgWord : !!session.mode && !session.answered, startHangman, guessLetter, nextWord, pickPair, nextAssociation, getSession: () => session, getHint: () => { if(hangman.active) return root._hgClue || hangman.words[hangman.index]?.dica || "Use a pista para descobrir o termo técnico."; const q=session.questions[session.index]; return session.currentHint || (q && (q.dica || q.limitacao_clinica || q.explicacao || "Revise o contexto da questão e a fonte exibida.")); } };
   root.miniLightning = () => begin('lightning');

@@ -164,3 +164,15 @@ test('cancelar mantém a etapa e só confirmar navega aos desafios', async () =>
   assert.equal(menu, 1);
   assert.equal(prompts, 2);
 });
+
+test('the arena opens Caça-palavras and Forca directly, and word games only return to the arena', () => {
+  const html = read('dpi-r18.1/ABRA-ESTA-PREVIA.html');
+  const arena = html.slice(html.indexOf('function challenges()'), html.indexOf('function miniNav()'));
+  assert.match(arena, /class="dpi-minigame-card" onclick="miniWordSearch\(\)"/);
+  assert.match(arena, /class="dpi-minigame-card" onclick="miniHangman\(\)"/);
+  assert.doesNotMatch(arena, /dpi-words-card|VOLTAR À CAPA/);
+  const footer = html.match(/<div class="dpi-wordgame-footer">.*?<\/div>/)[0];
+  assert.equal((footer.match(/<button/g) || []).length, 1);
+  assert.match(footer, /onclick="dpiExploreChallenges\(\)"/);
+  assert.doesNotMatch(html, /TROCAR MODALIDADE|ESCOLHER OUTRA MODALIDADE/);
+});

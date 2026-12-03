@@ -16,10 +16,10 @@ test('every inline stylesheet remains identical to the recovered candidate basel
 test('gameplay, registration, scoring, review, ranking and legacy minigames retain the recovered candidate code',()=>{
  const start=html.indexOf('function enterGame('),end=html.indexOf('</script>',start);
  assert.ok(start>0&&end>start);
- // Authorized exceptions: actual completion count and sparse-track supplementation.
+ // Normalize the approved Plantão exceptions; the snapshot includes arena navigation updates.
  const originalPool="function casePoolForTrack(trackId){const track=CASE_TRACKS[trackId]||CASE_TRACKS.misto;const pool=BANK.filter(q=>track.match.test(caseNormalize((q.tema||'')+' '+(q.subtema||''))));return [...new Map(pool.map(q=>[caseNormalize(q.resposta_correta_extenso||q.id),q])).values()]}\n";
  const gameplay=html.slice(start,end).replace(/function casePoolForTrack\([\s\S]*?(?=function caseStageForQuestion)/,originalPool).replace("'Você concluiu as '+window._caseDeck.length+' decisões com vitalidade simulada em '","'Você concluiu as 12 decisões com vitalidade simulada em '");
- assert.equal(hash(gameplay),'9e0fbb61004d10060f9e9311d7b0108533b35ef5985a89d8697e71d0800757de');
+ assert.equal(hash(gameplay),'b586999f995609723448fcfefff0c82b959266239446b629ee8a4fb7fac1c25d');
 });
 test('all inline executable scripts compile without syntax errors',()=>{
  for(const [i,m] of [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].entries()){
