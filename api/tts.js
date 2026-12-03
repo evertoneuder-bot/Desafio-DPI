@@ -3,6 +3,7 @@
 const MAX_TEXT_LENGTH = 1000;
 const MAX_AUDIO_BYTES = 6 * 1024 * 1024;
 const PROVIDER_URL = 'https://api.elevenlabs.io/v1/text-to-speech/';
+const HISTORY_URL = 'https://api.elevenlabs.io/v1/history';
 const SUBSCRIPTION_URL = 'https://api.elevenlabs.io/v1/user/subscription';
 
 function json(res, status, body) {
@@ -26,6 +27,33 @@ function readBody(req) {
     try { return JSON.parse(req.body); } catch { return null; }
   }
   return null;
+}
+
+async function reuseSpeech(text, voiceId, modelId, apiKey, signal) {
+  const query = new URLSearchParams({
+    search: text, voice_id: voiceId, model_id: modelId, source: 'TTS', page_size: '20'
+  });
+  const headers = { 'xi-api-key': apiKey, Accept: 'application/json' };
+  const items = await fetch(`${HISTORY_URL}?${query}`, { headers, signal });
+  if (!items.ok) return { result: 'unavailable' };
+  const body = await items.json();
+  const match = Array.isArray(body?.history) && body.history.find(item =>
+    item?.text === text && item.voice_id === voiceId && item.model_id === modelId &&
+    item.source === 'TTS' && /^[A-Za-z0-9_-]+$/.test(item.history_item_id || ''));
+  if (!match) return { result: 'miss' };
+
+  const response = await fetch(`${HISTORY_URL}/${match.history_item_id}/audio`, {
+    headers: { ...headers, Accept: 'audio/mpeg' }, signal
+  });
+  const mime = response.headers.get('content-type')?.split(';')[0].toLowerCase();
+  if (!response.ok || mime !== 'audio/mpeg' ||
+      Number(response.headers.get('content-length')) > MAX_AUDIO_BYTES) {
+    return { result: 'unavailable' };
+  }
+
+  const audio = Buffer.from(await response.arrayBuffer());
+  if (!audio.length || audio.length > MAX_AUDIO_BYTES) return { result: 'unavailable' };
+  return { result: 'hit', audio };
 }
 
 module.exports = async function tts(req, res) {
@@ -105,6 +133,19 @@ module.exports = async function tts(req, res) {
     const blockReason = !overagesDisabled ? 'billing-unconfirmed'
       : !confirmedBalance ? 'balance-unconfirmed'
       : characterCount + ttsText.length > characterLimit ? 'included-quota' : '';
+    if (blockReason === 'included-quota') {
+      const cached = await reuseSpeech(ttsText, voiceId, modelId, apiKey, controller.signal)
+        .catch(() => ({ result: 'unavailable' }));
+      if (cached.audio) {
+        res.setHeader('Server-Timing', `subscription;dur=${subscriptionMs}, history_hit;dur=0`);
+        res.setHeader('Cache-Control', 'no-store');
+        res.setHeader('Content-Type', 'audio/mpeg');
+        res.setHeader('Content-Length', String(cached.audio.length));
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        return res.status(200).send(cached.audio);
+      }
+      console.info(`[tts] speech history: ${cached.result}`);
+    }
     if (blockReason) {
       // Log only the category so Preview operators can resolve a 429 without exposing billing data.
       console.warn(`[tts] synthesis blocked: ${blockReason}`);
