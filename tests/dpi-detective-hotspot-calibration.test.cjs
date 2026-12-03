@@ -37,7 +37,9 @@ test('Tibial fracture hotspot is calibrated and a miss permits retry without rev
   assert.ok(item, 'the pelvic-limb tibial fracture mission exists');
   const [x, y, width, height] = item.target;
   const center = [x + width / 2, y + height / 2];
-  assert.match(item.question, /tíbia do membro pélvico/i);
+  assert.equal(item.question, 'Contorne o foco da fratura.');
+  assert.equal(item.hint, 'A fratura está na tíbia.');
+  assert.doesNotMatch(roundsSource.slice(roundsSource.indexOf('function renderHotspot()'), roundsSource.indexOf('function stagePoint(')), /q\.(?:hint|dica)/);
   assert.doesNotMatch(item.question, /antebraço|rádio|ulna/i);
   assert.equal(item.images?.[0]?.path, data.bank['Detetive da Imagem'].find(question => question.id === 'DET-471').images[0].path);
   assert.ok(Math.abs(center[0] - 0.5273) <= 0.03, `fracture focus center x=${center[0]}`);

@@ -2737,7 +2737,8 @@
       },
       {
         "id": "DET-RX-06",
-        "question": "Contorne o foco de fratura na tíbia do membro pélvico.",
+        "question": "Contorne o foco da fratura.",
+        "hint": "A fratura está na tíbia.",
         "correct_id": "A",
         "alternatives": [
           {

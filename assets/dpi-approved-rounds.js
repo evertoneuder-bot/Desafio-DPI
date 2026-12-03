@@ -52,7 +52,7 @@
       resposta_correta_extenso: correct?.text || '',
       respostas_aceitas_voz: [item.correct_id, `alternativa ${item.correct_id}`, correct?.text].filter(Boolean),
       explicacao: item.rationale || correct?.rationale || '',
-      dica: correct?.rationale || '',
+      dica: item.hint || correct?.rationale || '',
       fonte: refs.join('; '),
       referencia: refs.join('; '),
       pontuacao: 10,
@@ -97,7 +97,7 @@
     feedbackSpeechStarted = false;
     clearTimeout(feedbackFallbackTimer);
     const imagePath = q.imagens?.[0]?.path || '';
-    const body = `<p class="dpi-game-intro">Questão ${state.i + 1} de ${state.n} · Pontuação: ${state.score}</p><h2 class="question-text">${esc(q.pergunta)}</h2><p>Toque ou clique e desenhe livremente sobre a região do achado, percorrendo seu contorno.</p><div id="dpi-approved-hotspot-stage" style="position:relative;width:min(100%,800px);margin:12px auto 18px;line-height:0;touch-action:none;user-select:none;cursor:crosshair"><img id="dpi-approved-hotspot-image" src="${esc(imagePath)}" alt="${esc(q.imagens?.[0]?.alt || 'Imagem radiográfica para localização do achado')}" draggable="false" style="display:block;width:100%;height:auto;object-fit:initial;border-radius:12px;touch-action:none;pointer-events:none;user-select:none;-webkit-user-drag:none"><svg id="dpi-approved-hotspot-markers" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none"><path id="dpi-approved-hotspot-draft" d="" fill="#ff718035" stroke="#ff7180" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="display:none"></path></svg></div><p id="dpi-approved-hotspot-feedback" role="status" aria-live="polite">${esc(q.hint || 'Desenhe livremente a região do achado com o mouse ou o dedo.')}</p><p class="muted">Após marcar, confira a justificativa e a referência bibliográfica.</p><div class="navrow"><button type="button" id="dpi-approved-hotspot-next" class="btn" disabled>PRÓXIMA MISSÃO →</button><button type="button" class="btn secondary" onclick="dpiExploreChallenges()">← EXPLORAR OUTROS DESAFIOS</button></div>`;
+    const body = `<p class="dpi-game-intro">Questão ${state.i + 1} de ${state.n} · Pontuação: ${state.score}</p><h2 class="question-text">${esc(q.pergunta)}</h2><p>Toque ou clique e desenhe livremente sobre a região do achado, percorrendo seu contorno.</p><div id="dpi-approved-hotspot-stage" style="position:relative;width:min(100%,800px);margin:12px auto 18px;line-height:0;touch-action:none;user-select:none;cursor:crosshair"><img id="dpi-approved-hotspot-image" src="${esc(imagePath)}" alt="${esc(q.imagens?.[0]?.alt || 'Imagem radiográfica para localização do achado')}" draggable="false" style="display:block;width:100%;height:auto;object-fit:initial;border-radius:12px;touch-action:none;pointer-events:none;user-select:none;-webkit-user-drag:none"><svg id="dpi-approved-hotspot-markers" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none"><path id="dpi-approved-hotspot-draft" d="" fill="#ff718035" stroke="#ff7180" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="display:none"></path></svg></div><p id="dpi-approved-hotspot-feedback" role="status" aria-live="polite">${esc('Desenhe livremente a região do achado com o mouse ou o dedo.')}</p><p class="muted">Após marcar, confira a justificativa e a referência bibliográfica.</p><div class="navrow"><button type="button" id="dpi-approved-hotspot-next" class="btn" disabled>PRÓXIMA MISSÃO →</button><button type="button" class="btn secondary" onclick="dpiExploreChallenges()">← EXPLORAR OUTROS DESAFIOS</button></div>`;
     shell(`DETETIVE DA IMAGEM · ${state.i + 1} / ${state.n}`, body);
     const image = document.getElementById('dpi-approved-hotspot-image');
     const stage = document.getElementById('dpi-approved-hotspot-stage');
@@ -319,6 +319,14 @@
     nativeFinish = window.finish;
     nativeQuestionResultFlow = window.__dpiQuestionResultFlowInstalled;
     const nativeShowHome = window.showHome;
+    const nativeRequestHint = window.dpiRequestHint;
+    window.dpiRequestHint = function () {
+      if (!active || activeMode !== 'Detetive da Imagem' ||
+          !document.getElementById('dpi-approved-hotspot-stage')) return nativeRequestHint?.apply(this, arguments);
+      const hint = state.qs[state.i]?.dica || 'Observe toda a imagem e contorne o achado solicitado.';
+      window.dpiShowHintDialog(hint);
+      if (window.ELXAssistentes?.isEnabled?.()) window.ELXAssistentes.speak(hint);
+    };
     window.addEventListener('elx-speech-start', () => {
       if (active && activeMode === 'Detetive da Imagem' && awaitingFeedbackSpeech) feedbackSpeechStarted = true;
     });
