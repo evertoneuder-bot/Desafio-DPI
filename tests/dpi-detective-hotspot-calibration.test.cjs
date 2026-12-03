@@ -60,3 +60,13 @@ test('thoracic mission marks the expected apex and reserves projection lateralit
   assert.equal(contains({x:.218,y:.567},m.target), false);
   assert.match(m.rationale, /marcador R/);
 });
+
+test('the tibial fracture accepts marks along the shaft and rejects nearby unrelated anatomy', () => {
+  const containsTibialFracture = new Function(rules + ';return pointOnTibialFracture;')();
+  for (const point of [{x:.39,y:.77},{x:.474,y:.702},{x:.56,y:.61},{x:.62,y:.55}]) {
+    assert.equal(containsTibialFracture(point), true);
+  }
+  for (const point of [{x:.49,y:.38},{x:.65,y:.45},{x:.58,y:.74},{x:.28,y:.83}]) {
+    assert.equal(containsTibialFracture(point), false);
+  }
+});

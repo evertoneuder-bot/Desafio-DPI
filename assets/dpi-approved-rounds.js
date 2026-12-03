@@ -118,9 +118,20 @@
   }
 
   function pointInHotspot({x, y}, [left, top, width, height]) {
-    const margin = 0.012;
+    const margin = Math.min(0.022, Math.max(0.014, Math.min(width, height) * 0.25));
     return x >= left - margin && x <= left + width + margin &&
       y >= top - margin && y <= top + height + margin;
+  }
+
+  function pointOnTibialFracture({x, y}) {
+    // Follow the oblique tibial shaft on the radiograph shared by both missions.
+    const distal = {x: 0.36, y: 0.80};
+    const proximal = {x: 0.65, y: 0.52};
+    const dx = proximal.x - distal.x;
+    const dy = proximal.y - distal.y;
+    const fraction = ((x - distal.x) * dx + (y - distal.y) * dy) / (dx * dx + dy * dy);
+    const along = Math.max(0, Math.min(1, fraction));
+    return Math.hypot(x - distal.x - along * dx, y - distal.y - along * dy) <= 0.034;
   }
 
   function markHotspot(event) {
@@ -134,7 +145,10 @@
     if (x < 0 || x > 1 || y < 0 || y > 1) return;
     window.ELXAssistentes?.stop?.();
     const targets = [q.target, ...q.alternateTargets];
-    const targetIndex = targets.findIndex(target => pointInHotspot({x, y}, target));
+    const isTibialFracture = q.id === 'DET-471' || q.id === 'DET-RX-06';
+    const targetIndex = isTibialFracture
+      ? (pointOnTibialFracture({x, y}) ? 0 : -1)
+      : targets.findIndex(target => pointInHotspot({x, y}, target));
     const markedRegion = targetIndex !== -1;
     const mark = document.getElementById('dpi-approved-hotspot-draft');
     const cx = x * 1000, cy = y * 1000;
