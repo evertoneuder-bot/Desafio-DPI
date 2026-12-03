@@ -46,10 +46,23 @@ function render(){
  const key=game.value+'/'+q.id,row=reviews[key]||={};
  const context=q.clinical_context;if(context)el(card,'p',context);
  if(q.images?.[0]){const figure=el(card,'figure'),img=el(figure,'img');img.src=q.images[0].path;img.alt='Radiografia do caso';
- if(q.target){const mark=el(figure,'span');mark.hidden=!row.point;
- const place=()=>{mark.style.left=row.point[0]*100+'%';mark.style.top=row.point[1]*100+'%';mark.hidden=false};
- if(row.point)place();img.onclick=e=>{const r=img.getBoundingClientRect();row.point=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];place();delete row.correct;save()};
- el(card,'p','Toque no foco principal da alteração e registre sua descrição.');if(q.target_only){const feedback=el(card,'p');const check=el(card,'button','Conferir localização');check.type='button';check.onclick=()=>{if(!row.point){feedback.textContent='Marque primeiro um ponto na radiografia.';return}const [x,y,rx,ry]=q.target;row.correct=((row.point[0]-x)/rx)**2+((row.point[1]-y)/ry)**2<=1;feedback.textContent=row.correct?'Ponto dentro da região proposta.':'Ponto fora da região proposta.';save();details.open=true}}}}
+ if(q.target){
+ const ns='http://www.w3.org/2000/svg',overlay=document.createElementNS(ns,'svg'),outline=document.createElementNS(ns,'polygon');
+ overlay.setAttribute('viewBox','0 0 1000 1000');overlay.setAttribute('preserveAspectRatio','none');
+ Object.assign(overlay.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none'});
+ outline.setAttribute('fill','none');outline.setAttribute('stroke','#1462a6');outline.setAttribute('stroke-width','3');outline.setAttribute('vector-effect','non-scaling-stroke');overlay.append(outline);figure.append(overlay);
+ img.style.touchAction='none';img.style.userSelect='none';img.draggable=false;
+ let active=null,points=[],selection=null;
+ const paint=()=>outline.setAttribute('points',points.map(p=>p.map(v=>v*1000).join(',')).join(' '));
+ const coord=e=>{const r=img.getBoundingClientRect();return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]};
+ const inside=(p,poly)=>{let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [a,b]=poly[i],[c,d]=poly[j];if((b>p[1])!==(d>p[1])&&p[0]<(c-a)*(p[1]-b)/(d-b)+a)hit=!hit}return hit};
+ img.onpointerdown=e=>{if(active!==null||!e.isPrimary||e.button!==0)return;e.preventDefault();active=e.pointerId;selection=null;points=[coord(e)];paint();img.setPointerCapture(active)};
+ img.onpointermove=e=>{if(e.pointerId!==active)return;points.push(coord(e));paint()};
+ img.onpointercancel=img.onlostpointercapture=e=>{if(e.pointerId!==active)return;active=null;points=[];selection=null;paint()};
+ img.onpointerup=e=>{if(e.pointerId!==active)return;points.push(coord(e));active=null;const r=img.getBoundingClientRect(),first=points[0],last=points[points.length-1];const closed=Math.hypot((first[0]-last[0])*r.width,(first[1]-last[1])*r.height)<=30;const area=Math.abs(points.reduce((sum,p,i)=>{const n=points[(i+1)%points.length];return sum+p[0]*n[1]-n[0]*p[1]},0))/2;if(points.length<5||!closed||area<0.0001){points=[];paint();return}selection=points.slice();paint();row.region=selection;delete row.correct;save()};
+ el(card,'p','Contorne o foco da alteração com o mouse ou o dedo, fechando o desenho.');
+ if(q.target_only){const feedback=el(card,'p');feedback.setAttribute('role','status');const check=el(card,'button','Conferir localização');check.type='button';check.onclick=()=>{if(!selection){feedback.textContent='Desenhe primeiro um contorno fechado na radiografia.';return}const [x,y,rx,ry]=q.target;const area=Math.abs(selection.reduce((sum,p,i)=>{const n=selection[(i+1)%selection.length];return sum+p[0]*n[1]-n[0]*p[1]},0))/2;row.correct=inside([x,y],selection)&&area<=Math.min(1,Math.PI*rx*ry*4);feedback.textContent=row.correct?'Região identificada.':'Revise a localização e a extensão do contorno.';save();details.open=true}}
+ }}
  el(card,'h2',q.question);
  if(!q.target_only){
  const options=el(card,'fieldset');el(options,'legend','Sua resposta');
