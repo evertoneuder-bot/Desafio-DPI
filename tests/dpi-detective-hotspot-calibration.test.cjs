@@ -37,8 +37,11 @@ test('Fracture focus hotspot is calibrated and a miss permits retry without reve
   assert.ok(item, 'the forearm-fracture mission exists');
   const [x, y, width, height] = item.target;
   const center = [x + width / 2, y + height / 2];
-  assert.ok(Math.abs(center[0] - 0.515) <= 0.04, `fracture focus center x=${center[0]}`);
-  assert.ok(Math.abs(center[1] - 0.43) <= 0.05, `fracture focus center y=${center[1]}`);
+  assert.match(item.question, /tíbia do membro pélvico/i);
+  assert.doesNotMatch(item.question, /antebraço|rádio|ulna/i);
+  assert.equal(item.images?.[0]?.path, data.bank['Detetive da Imagem'].find(question => question.id === 'DET-471').images[0].path);
+  assert.ok(Math.abs(center[0] - 0.5273) <= 0.03, `fracture focus center x=${center[0]}`);
+  assert.ok(Math.abs(center[1] - 0.761) <= 0.04, `fracture focus center y=${center[1]}`);
   assert.match(roundsSource, /if \(lastHotspot\?\.hit \|\|/);
   assert.match(roundsSource, /lastHotspot = hit \? \{/);
   assert.match(roundsSource, /Contorno não reconhecido/);
