@@ -2737,33 +2737,33 @@
       },
       {
         "id": "DET-RX-06",
-        "question": "Marque a angulação no foco de fratura do antebraço.",
+        "question": "Contorne o foco de fratura na tíbia do membro pélvico.",
         "correct_id": "A",
         "alternatives": [
           {
             "id": "A",
-            "text": "Fratura de rádio e ulna.",
-            "rationale": "Há interrupção das corticais dos dois ossos do antebraço, próxima à angulação do segmento."
+            "text": "Fratura da tíbia com angulação.",
+            "rationale": "A angulação e a interrupção cortical estão no foco de fratura da tíbia."
           },
           {
             "id": "B",
-            "text": "Luxação isolada do cotovelo.",
-            "rationale": "A alteração indicada está nos ossos do antebraço, distal à articulação do cotovelo."
+            "text": "Fratura do fêmur.",
+            "rationale": "O foco não está no fêmur."
           },
           {
             "id": "C",
-            "text": "Fratura isolada do úmero.",
-            "rationale": "A perda de continuidade visível está distal ao úmero."
+            "text": "Alteração da articulação tíbio-társica.",
+            "rationale": "O foco está na diáfise da tíbia, proximal ao tarso."
           },
           {
             "id": "D",
-            "text": "Fratura restrita aos metacarpos.",
-            "rationale": "O foco está proximal ao carpo."
+            "text": "Fratura isolada da fíbula.",
+            "rationale": "A interrupção e a angulação destacadas estão na tíbia."
           }
         ],
         "images": [
           {
-            "path": "../assets/rodadas-70/a1a22d215ce2801fc379f530.png"
+            "path": "../assets/rodadas-70/0a187c835752ab74e37d8538.png"
           }
         ],
         "references": [
@@ -2773,12 +2773,12 @@
             "url": "https://www.acvs.org/small-animal/fractured-limbs/"
           }
         ],
-        "rationale": "Há interrupção das corticais dos dois ossos do antebraço, próxima à angulação do segmento.",
+        "rationale": "A angulação e a interrupção cortical estão no foco de fratura da tíbia.",
         "target": [
-          0.455,
-          0.355,
-          0.12,
-          0.15
+          0.4623004642635321,
+          0.6810149295265262,
+          0.13,
+          0.16
         ],
         "target_only": true
       },
