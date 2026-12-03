@@ -333,3 +333,27 @@
     box-shadow:0 0 0 8px #8be8ee0b,0 0 0 16px #8be8ee08;
   }
 }
+
+/* Fit the radiograph to the desktop window while keeping the marker overlay
+   the same size as the image. */
+@media (min-width: 901px) {
+  #internal .dpi-play-layout:has(#dpi-approved-hotspot-stage) {
+    grid-template-columns: minmax(250px, 1fr) minmax(0, 3fr);
+    gap: clamp(16px, 2vw, 28px);
+  }
+
+  #internal .dpi-play-layout:has(#dpi-approved-hotspot-stage) .dpi-play-coach.has-elx-rig {
+    grid-template-rows: auto clamp(256px, 22vw, 360px) auto !important;
+  }
+
+  #internal #dpi-approved-hotspot-stage {
+    width: max-content !important;
+    max-width: 100%;
+  }
+
+  #internal #dpi-approved-hotspot-image {
+    width: auto !important;
+    max-width: 100%;
+    max-height: clamp(300px, 51vh, 640px);
+  }
+}
