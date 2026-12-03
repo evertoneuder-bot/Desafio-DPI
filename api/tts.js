@@ -56,7 +56,7 @@ module.exports = async function tts(req, res) {
     return json(res, 503, { error: 'tts-key-not-configured' });
   }
 
-  const modelId = process.env.ELEVENLABS_TTS_MODEL || 'eleven_flash_v2_5';
+  const modelId = process.env.ELEVENLABS_TTS_MODEL || 'eleven_multilingual_v2';
     const supportsSsmlBreaks = /^(eleven_multilingual_v2|eleven_flash_v2|eleven_flash_v2_5)$/i.test(modelId);
     const ttsText = supportsSsmlBreaks
       ? text.replace(/__ELX_PAUSE_1200__/g, '<break time="1.2s" />')

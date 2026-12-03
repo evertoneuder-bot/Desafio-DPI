@@ -118,7 +118,9 @@
       const who=hotspot.dataset.persona;
       window.dpiChoosePersona?.(who);
       if(!window.ELXAssistentes?.isEnabled?.())window.ELXAssistentes?.setEnabled?.(true);
-      window.dpiPlayApproved?.();react('greeting',who);
+      if(who==='female')window.dpiApprovedFernanda?.();
+      else window.dpiApprovedTom?.();
+      react('greeting',who);
     }
   },true);
 })();
