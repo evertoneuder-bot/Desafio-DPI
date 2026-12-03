@@ -7,7 +7,7 @@
     challenges: 'challenges',
     plantao: 'launchPlantao',
     profile: 'profile',
-    settings: 'settings',
+    settings: 'profile',
     ranking: 'ranking',
     bank: 'bankView',
     achievements: 'achievements',
@@ -81,14 +81,9 @@
       if (key !== 'voice') return originalSetOpt?.call(this, key, ...args);
     };
 
-    const originalSettings = root.settings;
-    root.settings = function (...args) {
-      const result = originalSettings?.apply(this, args);
-      const voiceOption = doc.querySelector('#internal input[onchange*="setOpt(\'voice\'"]')?.closest('label');
-      if (voiceOption?.nextElementSibling?.tagName === 'BR') voiceOption.nextElementSibling.remove();
-      voiceOption?.remove();
-      return result;
-    };
+    root.settings = (...args) => root.profile?.(...args);
+    const artwork = root.DPI2DArtwork;
+    if (artwork?.getMotion() === 'off') artwork.setMotion('auto');
 
     root.dpiVoiceSettings = () => {
       if (conversation) conversation.open = true;

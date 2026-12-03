@@ -399,3 +399,13 @@
     display: none !important;
   }
 }
+
+/* Profile editing remains available from Meu perfil. */
+.utility:has(> button[onclick="settings()"]) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.utility > button[onclick="settings()"],
+.dpi-wordgame-gear[onclick="settings()"] {
+  display: none !important;
+}
