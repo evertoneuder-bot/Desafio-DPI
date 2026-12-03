@@ -2643,7 +2643,7 @@
     "Detetive da Imagem": [
       {
         "id": "DET-471",
-        "question": "Localize a alteração no corpo da tíbia.",
+        "question": "Marque um X na alteração no corpo da tíbia.",
         "alternatives": [
           {
             "id": "A",
@@ -2690,7 +2690,7 @@
       },
       {
         "id": "DET-454",
-        "question": "Avalie somente o membro pélvico esquerdo e contorne o foco da alteração.",
+        "question": "Avalie somente o membro pélvico esquerdo e marque um X na região da alteração.",
         "alternatives": [
           {
             "id": "A",
@@ -2737,7 +2737,7 @@
       },
       {
         "id": "DET-RX-06",
-        "question": "Contorne o foco da fratura.",
+        "question": "Marque um X na região da fratura.",
         "hint": "A fratura está na tíbia.",
         "correct_id": "A",
         "alternatives": [
@@ -2785,7 +2785,7 @@
       },
       {
         "id": "DET-RX-35",
-        "question": "Contorne a placa metálica.",
+        "question": "Marque um X na região da placa metálica.",
         "correct_id": "A",
         "alternatives": [
           {
@@ -2832,7 +2832,7 @@
       },
       {
         "id": "DET-RX-42",
-        "question": "Marque a articulação alterada no membro que aparece à direita da imagem.",
+        "question": "Marque um X na articulação alterada do membro à direita da imagem.",
         "correct_id": "A",
         "alternatives": [
           {
@@ -2879,7 +2879,7 @@
       },
       {
         "id": "DET-RX-47",
-        "question": "Toque na linha de fratura do rádio, proximal ao carpo.",
+        "question": "Marque um X na região da fratura do rádio, proximal ao carpo.",
         "correct_id": "A",
         "alternatives": [
           {
@@ -2926,7 +2926,7 @@
       },
       {
         "id": "DET-FEMUR",
-        "question": "Localize o foco de fratura cominutiva no fêmur.",
+        "question": "Marque um X no foco da fratura cominutiva no fêmur.",
         "alternatives": [
           {
             "id": "A",
@@ -2974,7 +2974,7 @@
       },
       {
         "id": "DET-RENAL",
-        "question": "Na projeção laterolateral direita (painel A), localize a silhueta renal oval no abdome dorsal.",
+        "question": "Na projeção laterolateral direita (painel A), marque um X na silhueta renal oval.",
         "alternatives": [
           {
             "id": "A",
@@ -3026,7 +3026,7 @@
         "difficulty": "intermediario",
         "clinical_context": "Radiografias torácicas publicadas, apresentadas lado a lado.",
         "imaging_modality": "RX",
-        "question": "Na projeção laterolateral direita (LLD), localize a silhueta cardíaca.",
+        "question": "Na projeção laterolateral direita (LLD), marque um X na silhueta cardíaca.",
         "alternatives": [
           {
             "id": "A",
@@ -3084,7 +3084,7 @@
       },
       {
         "id": "DET-PELVE",
-        "question": "Considerando o posicionamento ventrodorsal, localize a articulação coxofemoral esquerda do paciente.",
+        "question": "Na projeção ventrodorsal, marque um X na articulação coxofemoral esquerda do paciente.",
         "alternatives": [
           {
             "id": "A",
