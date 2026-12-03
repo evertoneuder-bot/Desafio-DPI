@@ -2785,7 +2785,7 @@
       },
       {
         "id": "DET-RX-35",
-        "question": "Marque o centro da placa de osteossíntese.",
+        "question": "Contorne a placa metálica.",
         "correct_id": "A",
         "alternatives": [
           {
@@ -2823,10 +2823,10 @@
         ],
         "rationale": "O conjunto apresenta placa longitudinal e parafusos transversais ancorados ao osso.",
         "target": [
-          0.4,
-          0.27,
-          0.12,
-          0.14
+          0.415,
+          0.345,
+          0.09,
+          0.195
         ],
         "target_only": true
       },
