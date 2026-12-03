@@ -60,6 +60,42 @@
     root.ELXMascotDirector?.react?.('guide-right');
   };
 
+  function keepVoiceActive() {
+    const voice = root.ELXAssistentes;
+    if (!voice) return;
+
+    voice.setEnabled(true);
+    voice.setEnabled = () => true;
+    root.dpiToggleCasual = voice.setEnabled;
+    root.dpiSetVoiceVolume?.(100);
+
+    const doc = root.document;
+    const conversation = doc.getElementById('elx-conversation');
+    conversation?.querySelector('[data-elx-voice-toggle]')?.remove();
+    // Keep the controls attached for the conversation panel's state sync.
+    const audioControls = conversation?.querySelector('.elx-conversation-controls');
+    audioControls?.style.setProperty('display', 'none', 'important');
+
+    const originalSetOpt = root.setOpt;
+    root.setOpt = function (key, ...args) {
+      if (key !== 'voice') return originalSetOpt?.call(this, key, ...args);
+    };
+
+    const originalSettings = root.settings;
+    root.settings = function (...args) {
+      const result = originalSettings?.apply(this, args);
+      const voiceOption = doc.querySelector('#internal input[onchange*="setOpt(\'voice\'"]')?.closest('label');
+      if (voiceOption?.nextElementSibling?.tagName === 'BR') voiceOption.nextElementSibling.remove();
+      voiceOption?.remove();
+      return result;
+    };
+
+    root.dpiVoiceSettings = () => {
+      if (conversation) conversation.open = true;
+    };
+  }
+  keepVoiceActive();
+
   // Keep the approved bibliography label visible in the legacy game shell
   // while the main cover and game are being converged on the shared design.
   function applyApprovedMobileShell() {
