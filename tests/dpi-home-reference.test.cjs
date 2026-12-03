@@ -176,3 +176,9 @@ test('the arena opens Caça-palavras and Forca directly, and word games only ret
   assert.match(footer, /onclick="dpiExploreChallenges\(\)"/);
   assert.doesNotMatch(html, /TROCAR MODALIDADE|ESCOLHER OUTRA MODALIDADE/);
 });
+
+test('asking how to play routes to game instructions instead of the question bank', () => {
+  const html = read('dpi-r18.1/ABRA-ESTA-PREVIA.html');
+  assert.match(html, /como \(\?:jogo\|jogar\|funciona\|se joga\).*return'game-rules'/);
+  assert.match(html, /case'game-rules':reply\(dpiGameInstructions\(\)\);return/);
+});
