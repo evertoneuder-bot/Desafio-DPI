@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
 const data = JSON.parse(fs.readFileSync('dados/rodadas-aprovadas/desafio-dpi-70.json', 'utf8'));
+const roundsSource = fs.readFileSync('assets/dpi-approved-rounds.js', 'utf8');
 
 test('Detetive plate hotspot remains centered over the visible osteosynthesis plate', () => {
   const item = data.bank['Detetive da Imagem'].find(question => question.id === 'DET-RX-35');
@@ -11,4 +12,21 @@ test('Detetive plate hotspot remains centered over the visible osteosynthesis pl
   const center = [x + width / 2, y + height / 2];
   assert.ok(Math.abs(center[0] - 0.455) <= 0.03, `plate center x=${center[0]}`);
   assert.ok(Math.abs(center[1] - 0.34) <= 0.035, `plate center y=${center[1]}`);
+});
+
+test('Detetive uses one responsive SVG path for freehand mouse and touch tracing', () => {
+  const start = roundsSource.indexOf('function renderHotspot()');
+  const end = roundsSource.indexOf('function stagePoint(');
+  assert.ok(start >= 0 && end > start, 'the hotspot renderer and pointer helpers exist');
+  const renderer = roundsSource.slice(start, end);
+  assert.equal((renderer.match(/id="dpi-approved-hotspot-draft"/g) || []).length, 1, 'one draft path is rendered');
+  assert.equal((renderer.match(/<circle\\b|<ellipse\\b|<span[^>]+hotspot-draft/g) || []).length, 0, 'no duplicate circle or ellipse overlay is rendered');
+  for (const event of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) {
+    assert.ok(renderer.includes(`addEventListener('${event}'`), `pointer ${event} is handled`);
+  }
+  assert.match(renderer, /touch-action:none/);
+  assert.match(renderer, /preserveAspectRatio="none"/);
+  assert.match(roundsSource, /function scoreFreehandRegion\\(points, target\\)/);
+  assert.match(roundsSource, /function pointInPolygon\\(point, points\\)/);
+  assert.match(roundsSource, /points.length < 8/);
 });
