@@ -2970,12 +2970,13 @@
       },
       {
         "id": "DET-RENAL",
-        "question": "Na projeção laterolateral direita (painel A), marque um X na silhueta renal oval.",
+        "question": "Identifique as silhuetas renais. Marque um X na projeção laterolateral (painel A) e outro na ventrodorsal (painel B).",
+        "hint": "Na projeção ventrodorsal, a silhueta renal esquerda do paciente, à direita da tela, é mais evidente. A direita do paciente é pouco definida.",
         "alternatives": [
           {
             "id": "A",
-            "text": "Contorno renal oval no abdome dorsal.",
-            "rationale": "Corresponde à região clicável do painel A."
+            "text": "Silhueta renal mais dorsal no painel A e silhueta renal esquerda do paciente no painel B.",
+            "rationale": "As duas marcações correspondem à silhueta mais dorsal na lateral e à silhueta mais evidente na ventrodorsal."
           },
           {
             "id": "B",
@@ -3006,14 +3007,11 @@
             "url": "https://doi.org/10.3389/fvets.2022.1013230"
           }
         ],
-        "target": [
-          0.19,
-          0.48,
-          0.059,
-          0.052
-        ],
+        "target": [0.151, 0.421, 0.079, 0.047],
+        "alternate_targets": [[0.827, 0.326, 0.052, 0.125]],
+        "requires_all_targets": true,
         "target_only": true,
-        "rationale": "O alvo está no abdome dorsal da projeção laterolateral direita (painel A). O painel B é ventrodorsal. A missão avalia a localização da estrutura no painel A, sem atribuir lateralidade renal pela imagem.",
+        "rationale": "No painel A, a marcação corresponde à silhueta renal mais dorsal. No painel B, a silhueta mais evidente é a do rim esquerdo do paciente, à direita da tela. A silhueta renal direita do paciente é pouco definida.",
         "wrong_target": "A pelve, a coluna e as alças intestinais ficam fora do contorno renal solicitado."
       },
       {

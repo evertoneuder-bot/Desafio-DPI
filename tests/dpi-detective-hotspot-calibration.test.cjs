@@ -49,5 +49,5 @@ test('the two projections of the same limb accept the carpal region independentl
     assert.equal(views.filter(view => contains(point, view)).length, 1);
   }
   assert.equal(views.some(view => contains({x:.51,y:.56},view)), false);
-  assert.match(source, /\[q\.target, \.\.\.q\.alternateTargets\]\.some/);
+  assert.match(source, /!q\.requiresAllTargets \|\| hotspotMarks\.size === targets\.length/);
 });

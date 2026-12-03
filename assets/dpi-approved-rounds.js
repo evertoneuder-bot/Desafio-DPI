@@ -14,6 +14,7 @@
   let activeMode = '';
   let voiceTimer = 0;
   let lastHotspot = null;
+  const hotspotMarks = new Map();
   let awaitingFeedbackSpeech = false;
   let feedbackSpeechStarted = false;
   let feedbackFallbackTimer = 0;
@@ -59,6 +60,7 @@
       imagens: visual ? (item.images || []).map(image => ({ ...image, path: image.path.replace(/^\.\.\//, '/') })) : [],
       target: item.target || null,
       alternateTargets: item.alternate_targets || [],
+      requiresAllTargets: item.requires_all_targets === true,
       target_only: item.target_only === true,
       wrong_target: item.wrong_target || ''
     };
@@ -92,6 +94,7 @@
     if (!q) return finish();
     window.ELXAssistentes?.stop?.();
     lastHotspot = null;
+    hotspotMarks.clear();
     awaitingFeedbackSpeech = false;
     feedbackSpeechStarted = false;
     clearTimeout(feedbackFallbackTimer);
@@ -130,17 +133,26 @@
     const y = (event.clientY - rect.top) / rect.height;
     if (x < 0 || x > 1 || y < 0 || y > 1) return;
     window.ELXAssistentes?.stop?.();
-    const hit = [q.target, ...q.alternateTargets].some(target => pointInHotspot({x, y}, target));
-    lastHotspot = hit ? { hit } : null;
+    const targets = [q.target, ...q.alternateTargets];
+    const targetIndex = targets.findIndex(target => pointInHotspot({x, y}, target));
+    const markedRegion = targetIndex !== -1;
     const mark = document.getElementById('dpi-approved-hotspot-draft');
     const cx = x * 1000, cy = y * 1000;
     const dx = 8000 / rect.width, dy = 8000 / rect.height;
-    mark?.setAttribute('d',
-      `M ${cx-dx} ${cy-dy} L ${cx+dx} ${cy+dy} M ${cx+dx} ${cy-dy} L ${cx-dx} ${cy+dy}`);
-    mark?.setAttribute('stroke', hit ? '#a8ed4d' : '#ff7180');
+    const cross = `M ${cx-dx} ${cy-dy} L ${cx+dx} ${cy+dy} M ${cx+dx} ${cy-dy} L ${cx-dx} ${cy+dy}`;
+    if (markedRegion) hotspotMarks.set(targetIndex, cross);
+    const hit = markedRegion && (!q.requiresAllTargets || hotspotMarks.size === targets.length);
+    lastHotspot = hit ? { hit } : null;
+    const visibleMarks = hotspotMarks.size ? [...hotspotMarks.values()].join(' ') : cross;
+    mark?.setAttribute('d', visibleMarks);
+    mark?.setAttribute('stroke', hotspotMarks.size ? '#a8ed4d' : '#ff7180');
     if (mark) mark.style.display = 'block';
-    if (hit) state.score += q.pontuacao || 10;
     const feedback = document.getElementById('dpi-approved-hotspot-feedback');
+    if (q.requiresAllTargets && !hit && hotspotMarks.size) {
+      if (feedback) feedback.textContent = '1 de 2 marcações corretas. Marque a outra projeção.';
+      return;
+    }
+    if (hit) state.score += q.pontuacao || 10;
     const explanation = q.explicacao || q.dica || 'Confira a justificativa da resposta.';
     const references = (q.fonte || q.referencia) ? `<br><br><b>Referência bibliográfica:</b> ${esc(q.fonte || q.referencia)}` : '';
     if (feedback) feedback.innerHTML = hit
