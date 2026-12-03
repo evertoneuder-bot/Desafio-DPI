@@ -56,7 +56,7 @@ test('TTS accepts Portuguese voice aliases and synthesizes only after quota pref
     assert.equal(calls.length, 2); assert.match(calls[1].url, /female-id/);
   } finally { global.fetch = originalFetch; }
 }));
-test('TTS refuses exhausted quota without calling synthesis', () => withEnv({
+test('TTS refuses unconfirmed billing settings without calling synthesis', () => withEnv({
   ELX_TTS_ATIVADO: 'true', ELEVENLABS_API_KEY: 'test-key', ELEVENLABS_VOZ_MASCULINA: 'male-id'
 }, async () => {
   const originalFetch = global.fetch, calls = [];
@@ -66,7 +66,7 @@ test('TTS refuses exhausted quota without calling synthesis', () => withEnv({
     await tts({ method: 'POST', headers: {}, body: { text: 'Pergunta curta', gender: 'male' } }, res);
     assert.equal(res.statusCode, 429);
     assert.deepEqual(res.body, { error: 'provider-quota-or-rate-limit' }); assert.equal(calls.length, 1);
-    assert.match(res.headers['Server-Timing'], /^subscription;dur=\d+$/);
+    assert.match(res.headers['Server-Timing'], /^subscription;dur=\d+, billing-unconfirmed;dur=0$/);
   } finally { global.fetch = originalFetch; }
 }));
 

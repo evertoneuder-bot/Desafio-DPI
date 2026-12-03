@@ -5,25 +5,22 @@ export function mountWordgameStage(doc, artwork) {
   const image=coach.querySelector('img');if(!image)return false;
   const wordSearch=Boolean(doc.querySelector('.dpi-ws-grid'));
   const crossword=Boolean(doc.querySelector('.dpi-crossword-board'));
-  const interactive=wordSearch || crossword;
   const view=doc.defaultView;
   const stage=doc.createElement('span');stage.className='dpi-wordgame-duo';
-  stage.setAttribute('role',interactive?'group':'img');stage.setAttribute('aria-label','Tom e Fernanda, assistentes animados da missão');
+  stage.setAttribute('role','group');stage.setAttribute('aria-label','Tom e Fernanda, assistentes animados da missão');
   stage.style.cssText='position:absolute;display:grid;grid-template-columns:1fr 1fr;pointer-events:none;z-index:1';
   for (const persona of ['male', 'female']) {
-    const slot = doc.createElement(interactive ? 'button' : 'span');
+    const slot = doc.createElement('button');
     slot.style.cssText = 'display:block;position:relative;min-width:0;width:100%;height:100%';
     slot.innerHTML = artwork.create('', persona);
-    if (interactive) {
-      const name = persona === 'male' ? 'Tom' : 'Fernanda';
-      slot.type = 'button';
-      slot.style.cssText += ';pointer-events:auto;background:none;border:0;padding:0;cursor:pointer';
-      slot.setAttribute('aria-label', 'Ouvir ' + name);
-      slot.addEventListener('click', () => {
-        if (persona === 'male') view.dpiApprovedTom?.();
-        else view.dpiApprovedFernanda?.();
-      });
-    }
+    const name = persona === 'male' ? 'Tom' : 'Fernanda';
+    slot.type = 'button';
+    slot.style.cssText += ';pointer-events:auto;background:none;border:0;padding:0;cursor:pointer';
+    slot.setAttribute('aria-label', 'Ouvir ' + name);
+    slot.addEventListener('click', () => {
+      if (persona === 'male') view.dpiApprovedTom?.();
+      else view.dpiApprovedFernanda?.();
+    });
     stage.appendChild(slot);
   }
   // A imagem original mantém todas as dimensões e regras responsivas da interface.
@@ -49,6 +46,6 @@ export function mountWordgameStage(doc, artwork) {
       view.speak?.('Pista ' + clue.textContent.trim().replace(/\s+/g, ' '));
     });
   }
-  if (interactive) view.dpiReadQuestion?.();
+  if (wordSearch || crossword || doc.querySelector('.dpi-hg-game')) view.dpiReadQuestion?.();
   return true;
 }

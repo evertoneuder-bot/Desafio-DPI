@@ -96,12 +96,17 @@ module.exports = async function tts(req, res) {
     const characterCount = Number(rawCount);
     const characterLimit = Number(rawLimit);
     // Missing or null balances must not silently become zero via Number(null).
-    if (overageLimit === null || overageLimit === undefined || String(overageLimit).trim() === '' ||
-        rawCount === null || rawCount === undefined || String(rawCount).trim() === '' ||
-        rawLimit === null || rawLimit === undefined || String(rawLimit).trim() === '' ||
-        Number(overageLimit) !== 0 || !Number.isFinite(characterCount) ||
-        characterCount < 0 || !Number.isFinite(characterLimit) || characterLimit <= 0 ||
-        characterCount + ttsText.length > characterLimit) {
+    const overagesDisabled = overageLimit !== null && overageLimit !== undefined &&
+      String(overageLimit).trim() !== '' && Number(overageLimit) === 0;
+    const confirmedBalance = rawCount !== null && rawCount !== undefined && String(rawCount).trim() !== '' &&
+      rawLimit !== null && rawLimit !== undefined && String(rawLimit).trim() !== '' &&
+      Number.isFinite(characterCount) && characterCount >= 0 &&
+      Number.isFinite(characterLimit) && characterLimit > 0;
+    const blockReason = !overagesDisabled ? 'billing-unconfirmed'
+      : !confirmedBalance ? 'balance-unconfirmed'
+      : characterCount + ttsText.length > characterLimit ? 'included-quota' : '';
+    if (blockReason) {
+      res.setHeader('Server-Timing', `subscription;dur=${subscriptionMs}, ${blockReason};dur=0`);
       return json(res, 429, { error: 'provider-quota-or-rate-limit' });
     }
 
