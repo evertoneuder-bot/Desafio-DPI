@@ -4,15 +4,17 @@ export function mountWordgameStage(doc, artwork) {
   if(!coach||coach.querySelector('.dpi-wordgame-duo')||!artwork)return false;
   const image=coach.querySelector('img');if(!image)return false;
   const wordSearch=Boolean(doc.querySelector('.dpi-ws-grid'));
+  const crossword=Boolean(doc.querySelector('.dpi-crossword-board'));
+  const interactive=wordSearch || crossword;
   const view=doc.defaultView;
   const stage=doc.createElement('span');stage.className='dpi-wordgame-duo';
-  stage.setAttribute('role',wordSearch?'group':'img');stage.setAttribute('aria-label','Tom e Fernanda, assistentes animados da missão');
+  stage.setAttribute('role',interactive?'group':'img');stage.setAttribute('aria-label','Tom e Fernanda, assistentes animados da missão');
   stage.style.cssText='position:absolute;display:grid;grid-template-columns:1fr 1fr;pointer-events:none;z-index:1';
   for (const persona of ['male', 'female']) {
-    const slot = doc.createElement(wordSearch ? 'button' : 'span');
+    const slot = doc.createElement(interactive ? 'button' : 'span');
     slot.style.cssText = 'display:block;position:relative;min-width:0;width:100%;height:100%';
     slot.innerHTML = artwork.create('', persona);
-    if (wordSearch) {
+    if (interactive) {
       const name = persona === 'male' ? 'Tom' : 'Fernanda';
       slot.type = 'button';
       slot.style.cssText += ';pointer-events:auto;background:none;border:0;padding:0;cursor:pointer';
@@ -39,6 +41,14 @@ export function mountWordgameStage(doc, artwork) {
   };
   const observer=new ResizeObserver(align);observer.observe(image);observer.observe(coach);align();
   const label=coach.querySelector('.dpi-wordgame-speech b');if(label)label.textContent='Tom e Fernanda';
-  if (wordSearch) view.dpiReadQuestion?.();
+  if (crossword) {
+    const page = coach.closest('.dpi-wordgame-page');
+    page?.querySelector('.dpi-crossword-clues')?.addEventListener('click', event => {
+      const clue = event.target.closest('.dpi-cw-clue');
+      if (!clue) return;
+      view.speak?.('Pista ' + clue.textContent.trim().replace(/\s+/g, ' '));
+    });
+  }
+  if (interactive) view.dpiReadQuestion?.();
   return true;
 }

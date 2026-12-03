@@ -357,3 +357,45 @@
     max-height: clamp(300px, 51vh, 640px);
   }
 }
+
+@media (min-width: 761px) {
+  #internal .dpi-wordgame-layout:has(.dpi-crossword-board) .dpi-wordgame-coach {
+    align-self: start;
+    min-height: 0;
+    justify-content: center;
+    padding-top: 38px;
+  }
+
+  #internal .dpi-wordgame-layout:has(.dpi-crossword-board) .dpi-wordgame-coach:has(.dpi-wordgame-duo)::before {
+    content: none;
+  }
+
+  #internal .dpi-wordgame-layout:has(.dpi-crossword-board) .dpi-wordgame-duo {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    width: 100% !important;
+    height: clamp(250px, 24vw, 340px) !important;
+    flex: none;
+    isolation: isolate;
+    order: -1;
+  }
+
+  #internal .dpi-wordgame-layout:has(.dpi-crossword-board) .dpi-wordgame-duo::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    left: 50%;
+    width: 87%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border: 1px solid #44e6d755;
+    border-radius: 50%;
+    box-shadow: 0 0 36px #28d9cc22;
+  }
+
+  #internal .dpi-wordgame-layout:has(.dpi-crossword-board) .dpi-wordgame-coach > img[aria-hidden="true"] {
+    display: none !important;
+  }
+}
