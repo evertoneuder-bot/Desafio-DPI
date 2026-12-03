@@ -37,7 +37,7 @@ test('roulette waits for the whole introduction and draws a topic with a second 
     id: String(i + 1), subtema, pergunta: 'Pergunta sobre ' + subtema, letra_correta: 'A'
   }));
   vm.runInNewContext(fs.readFileSync('dpi-r18.1/voz-e-mascotes/dpi-game-rounds.js', 'utf8'), {
-    window, BANK, miniNav: () => '', Math, clearInterval() {}, setInterval() {},
+    window, BANK, miniNav: () => '<button>DESAFIOS</button>', Math, clearInterval() {}, setInterval() {},
     setTimeout(callback, delay) { timers.set(delay, callback); return delay; },
     clearTimeout: timer => timers.delete(timer),
     shell(title, body) {
@@ -51,7 +51,7 @@ test('roulette waits for the whole introduction and draws a topic with a second 
   });
   window.DpiGameRounds.start('target');
   assert.match(markup, /<button[^>]+id="dpiRouletteWheel"/);
-  assert.doesNotMatch(markup, /dpiRouletteGenerate|dpiRouletteStop/);
+  assert.doesNotMatch(markup, /dpiRouletteGenerate|dpiRouletteStop|>DESAFIOS</);
   assert.equal(wheel.disabled, true);
   assert.equal(controls[0].disabled, true);
   wheel.click();

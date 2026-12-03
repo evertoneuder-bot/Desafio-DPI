@@ -3,15 +3,42 @@ export function mountWordgameStage(doc, artwork) {
   const coach=doc.querySelector('.dpi-wordgame-coach');
   if(!coach||coach.querySelector('.dpi-wordgame-duo')||!artwork)return false;
   const image=coach.querySelector('img');if(!image)return false;
+  const wordSearch=Boolean(doc.querySelector('.dpi-ws-grid'));
+  const view=doc.defaultView;
   const stage=doc.createElement('span');stage.className='dpi-wordgame-duo';
-  stage.setAttribute('role','img');stage.setAttribute('aria-label','Tom e Fernanda, assistentes animados da missão');
+  stage.setAttribute('role',wordSearch?'group':'img');stage.setAttribute('aria-label','Tom e Fernanda, assistentes animados da missão');
   stage.style.cssText='position:absolute;display:grid;grid-template-columns:1fr 1fr;pointer-events:none;z-index:1';
-  for(const persona of ['male','female']){const slot=doc.createElement('span');slot.style.cssText='display:block;position:relative;min-width:0;height:100%';slot.innerHTML=artwork.create('',persona);stage.appendChild(slot)}
+  for (const persona of ['male', 'female']) {
+    const slot = doc.createElement(wordSearch ? 'button' : 'span');
+    slot.style.cssText = 'display:block;position:relative;min-width:0;width:100%;height:100%';
+    slot.innerHTML = artwork.create('', persona);
+    if (wordSearch) {
+      const name = persona === 'male' ? 'Tom' : 'Fernanda';
+      slot.type = 'button';
+      slot.style.cssText += ';pointer-events:auto;background:none;border:0;padding:0;cursor:pointer';
+      slot.setAttribute('aria-label', 'Ouvir ' + name);
+      slot.addEventListener('click', () => {
+        if (persona === 'male') view.dpiApprovedTom?.();
+        else view.dpiApprovedFernanda?.();
+      });
+    }
+    stage.appendChild(slot);
+  }
   // A imagem original mantém todas as dimensões e regras responsivas da interface.
   image.style.visibility='hidden';image.style.animation='none';image.setAttribute('aria-hidden','true');
   coach.appendChild(stage);
-  const align=()=>{if(!stage.isConnected){observer.disconnect();return}stage.style.left=image.offsetLeft+'px';stage.style.top=image.offsetTop+'px';stage.style.width=image.offsetWidth+'px';stage.style.height=image.offsetHeight+'px'};
+  const align = () => {
+    if (!stage.isConnected) { observer.disconnect(); return; }
+    const enlarged = wordSearch && coach.clientWidth >= 200;
+    const width = enlarged ? Math.min(coach.clientWidth - 12, image.offsetWidth * 1.28) : image.offsetWidth;
+    const height = enlarged ? image.offsetHeight * 1.28 : image.offsetHeight;
+    stage.style.left = image.offsetLeft + (image.offsetWidth - width) / 2 + 'px';
+    stage.style.top = image.offsetTop + image.offsetHeight - height + 'px';
+    stage.style.width = width + 'px';
+    stage.style.height = height + 'px';
+  };
   const observer=new ResizeObserver(align);observer.observe(image);observer.observe(coach);align();
   const label=coach.querySelector('.dpi-wordgame-speech b');if(label)label.textContent='Tom e Fernanda';
+  if (wordSearch) view.dpiReadQuestion?.();
   return true;
 }

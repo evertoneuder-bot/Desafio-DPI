@@ -220,7 +220,7 @@
       stage = '<p class="dpi-round-instruction">Escolha a conduta mais adequada dentro do tempo.</p><div class="dpi-round-timer">⏱ <b id="dpiRoundClock">60</b> s</div><div class="dpi-round-options">' + choices.map((v, i) => '<button class="dpi-round-option" onclick="DpiGameRounds.answer(' + i + ')"><b>' + letters[i] + '</b><span>' + esc(v) + '</span></button>').join('') + '</div>';
     }
     const sourceLine = session.mode === 'target' ? '' : '<p class="dpi-round-source">Conteúdo para estudo · Fonte: ' + esc(q.fonte || q.referencia || 'registro do banco') + '</p>';
-    shell(modeNames[session.mode], '<section class="dpi-round-session">' + progress() + '<h3 class="dpi-round-question">' + esc(q.pergunta) + '</h3>' + stage + '<div id="dpiRoundFeedback" aria-live="polite"></div>' + sourceLine + miniNav() + '</section>');
+    shell(modeNames[session.mode], '<section class="dpi-round-session">' + progress() + '<h3 class="dpi-round-question">' + esc(q.pergunta) + '</h3>' + stage + '<div id="dpiRoundFeedback" aria-live="polite"></div>' + sourceLine + (session.mode === 'target' ? '' : miniNav()) + '</section>');
     if (session.mode === 'target') {
       const heading = root.document.querySelector('#internal .dpi-game-panel h2');
       if (heading) heading.textContent = '🎡 ROLETA DPI';
@@ -302,7 +302,7 @@
       + '<p class="dpi-round-instruction dpi-round-question">' + esc(rouletteInstruction) + '</p>'
       + '<div class="dpi-roulette-area">' + wheelMarkup(roulette.topics) + '</div>'
       + '<p class="dpi-round-source" id="dpiRouletteStatus" role="status" aria-live="polite">'
-      + (intro ? 'Aguarde o fim da explicação.' : '') + '</p>' + miniNav() + '</section>';
+      + (intro ? 'Aguarde o fim da explicação.' : '') + '</p></section>';
     shell(modeNames.target, body);
     const heading = root.document.querySelector('#internal .dpi-game-panel h2');
     if (heading) heading.textContent = '🎡 ROLETA DPI';
@@ -545,7 +545,7 @@
     clearInterval(session.timer);
     const misses = session.reviewed.map(q => '<li><b>' + esc(q.tema) + ' · ' + esc(q.subtema) + '</b><p>' + esc(q.pergunta) + '</p><p><strong>Resposta:</strong> ' + esc(q.resposta_correta_extenso) + '</p><p>' + esc(q.explicacao || q.dica) + '</p><small>Fonte: ' + esc(q.fonte || q.referencia) + '</small></li>').join('');
     const recap = misses ? '<h4>REVISÃO DO QUE ERROU</h4><ol>' + misses + '</ol>' : session.wrongAttempts ? '<p>Você completou os dez pares depois de ' + session.wrongAttempts + ' associações incorretas.</p>' : '<p>Rodada perfeita. Você acertou todas as decisões.</p>';
-    shell('RODADA CONCLUÍDA', '<div class="dpi-round-summary"><p class="dpi-round-kicker">' + (session.mode === 'target' ? '🎡 ROLETA DPI' : modeNames[session.mode]) + ' · 10 ' + (session.mode === 'association' ? 'PARES' : 'QUESTÕES') + '</p><h3>' + session.correct + ' / ' + session.questions.length + (session.mode === 'association' ? ' pares' : ' acertos') + '</h3><p>' + session.score + ' pontos · ' + session.wrongAttempts + ' tentativas incorretas</p><div class="dpi-round-track"><i style="width:' + Math.round(session.correct / session.questions.length * 100) + '%"></i></div>' + recap + '<button class="btn" onclick="DpiGameRounds.start(\'' + session.mode + '\')">JOGAR OUTRA RODADA</button><button class="btn secondary" onclick="challenges()">VOLTAR AOS MINIJOGOS</button></div>');
+    shell('RODADA CONCLUÍDA', '<div class="dpi-round-summary"><p class="dpi-round-kicker">' + (session.mode === 'target' ? '🎡 ROLETA DPI' : modeNames[session.mode]) + ' · 10 ' + (session.mode === 'association' ? 'PARES' : 'QUESTÕES') + '</p><h3>' + session.correct + ' / ' + session.questions.length + (session.mode === 'association' ? ' pares' : ' acertos') + '</h3><p>' + session.score + ' pontos · ' + session.wrongAttempts + ' tentativas incorretas</p><div class="dpi-round-track"><i style="width:' + Math.round(session.correct / session.questions.length * 100) + '%"></i></div>' + recap + '<button class="btn" onclick="DpiGameRounds.start(\'' + session.mode + '\')">JOGAR OUTRA RODADA</button>' + (session.mode === 'target' ? '' : '<button class="btn secondary" onclick="challenges()">VOLTAR AOS MINIJOGOS</button>') + '</div>');
   }
   function startHangman() {
     const words = engine.createWordRound(BANK, { size: 10 });
