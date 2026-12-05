@@ -6,9 +6,12 @@ const source=fs.readFileSync('api/tts.js','utf8');
 function fixture(options={}){
  const calls=[],headers={};let now=0,cleared=false;
  const env={ELX_TTS_ENABLED:'true',ELEVENLABS_API_KEY:'fake-key',ELEVENLABS_VOICE_MALE:'fake-tom',ELEVENLABS_VOICE_FEMALE:'fake-fernanda',...options.env};
- const context={module:{exports:{}},process:{env},URL,AbortController,Buffer,Date:{now:()=>now},setTimeout:()=>1,clearTimeout:()=>{cleared=true},fetch:async(url,init)=>{
+ const context={module:{exports:{}},process:{env},URL,URLSearchParams,AbortController,Buffer,console:{info(){},warn(){}},Date:{now:()=>now},setTimeout:()=>1,clearTimeout:()=>{cleared=true},fetch:async(url,init)=>{
   calls.push({url,init});
   if(calls.length===1){now+=13;return{ok:!options.subscriptionStatus,status:options.subscriptionStatus||200,json:async()=>options.quota??{max_credit_limit_extension:0,character_count:100,character_limit:1000}};}
+  const path=new URL(url).pathname;
+  if(path==='/v1/history')return{ok:true,json:async()=>({history:options.history||[]})};
+  if(path==='/v1/history/recording/audio')return{ok:true,headers:{get:name=>name==='content-type'?'audio/mpeg':null},arrayBuffer:async()=>Buffer.from([4,5,6])};
   now+=17;
   return{ok:!options.synthesisStatus,status:options.synthesisStatus||200,headers:{get:name=>name==='content-type'?(options.contentType||'audio/mpeg'):String(options.declaredBytes||3)},arrayBuffer:async()=>{now+=19;return Buffer.from([1,2,3]);}};
  }};
@@ -45,7 +48,27 @@ for(const quota of [
  {max_credit_limit_extension:1,character_count:100,character_limit:1000},
  {max_credit_limit_extension:0,character_count:999,character_limit:1000},
  {max_credit_limit_extension:0,character_count:null,character_limit:1000}
-])test('unconfirmed included balance or enabled overage blocks synthesis: '+JSON.stringify(quota),async()=>{const f=fixture({quota});await f.run();assert.equal(f.res.code,429);assert.equal(f.calls.length,1);assert.equal(f.cleared(),true)});
+])test('unconfirmed included balance or enabled overage blocks synthesis: '+JSON.stringify(quota),async()=>{const f=fixture({quota});await f.run();assert.equal(f.res.code,429);assert.equal(f.calls.length,quota.character_count===999?2:1);assert.equal(f.cleared(),true)});
 test('subscription permission error is categorized before synthesis',async()=>{const f=fixture({subscriptionStatus:403});await f.run();assert.equal(f.res.code,502);assert.deepEqual(f.res.body,{error:'provider-permission-denied',providerStatus:403});assert.equal(f.calls.length,1)});
 test('invalid voice response is categorized without leaking provider data',async()=>{const f=fixture({synthesisStatus:422});await f.run();assert.equal(f.res.code,502);assert.deepEqual(f.res.body,{error:'provider-model-or-voice-invalid',providerStatus:422});assert.equal(f.cleared(),true)});
 test('non audio provider response is not delivered as speech',async()=>{const f=fixture({contentType:'application/json'});await f.run();assert.equal(f.res.code,502);assert.deepEqual(f.res.body,{error:'invalid-provider-response'})});
+
+const approvedRecording = {text:'Pergunta',voice_id:'fake-tom',model_id:'eleven_multilingual_v2',source:'TTS',history_item_id:'recording'};
+for(const [scenario,options] of [
+ ['included quota exhausted',{quota:{max_credit_limit_extension:0,character_count:999,character_limit:1000}}],
+ ['provider reports quota after the balance check',{synthesisStatus:429}]
+])test('TTS serves an exact recording when '+scenario,async()=>{
+ const f=fixture({...options,history:[{...approvedRecording,voice_id:'fake-fernanda'},approvedRecording]});
+ await f.run();
+ assert.equal(f.res.code,200);
+ assert.deepEqual(f.res.body,Buffer.from([4,5,6]));
+ assert.match(f.headers['Server-Timing'],/history_hit/);
+ assert.equal(f.calls.filter(call=>call.init.method==='POST').length,options.synthesisStatus?1:0);
+});
+test('TTS never substitutes a different line from history',async()=>{
+ const f=fixture({synthesisStatus:429,history:[{...approvedRecording,text:'Outra pergunta'}]});
+ await f.run();
+ assert.equal(f.res.code,502);
+ assert.deepEqual(f.res.body,{error:'provider-quota-or-rate-limit',providerStatus:429});
+ assert.equal(f.calls.length,3);
+});

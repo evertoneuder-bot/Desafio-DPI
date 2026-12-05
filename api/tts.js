@@ -56,6 +56,23 @@ async function reuseSpeech(text, voiceId, modelId, apiKey, signal) {
   return { result: 'hit', audio };
 }
 
+async function sendRecordedSpeech(res, text, voiceId, modelId, apiKey, signal, timing) {
+  const cached = await reuseSpeech(text, voiceId, modelId, apiKey, signal)
+    .catch(() => ({ result: 'unavailable' }));
+  if (!cached.audio) {
+    console.info(`[tts] speech history: ${cached.result}`);
+    return false;
+  }
+
+  res.setHeader('Server-Timing', `${timing}, history_hit;dur=0`);
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Content-Type', 'audio/mpeg');
+  res.setHeader('Content-Length', String(cached.audio.length));
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.status(200).send(cached.audio);
+  return true;
+}
+
 module.exports = async function tts(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -133,19 +150,9 @@ module.exports = async function tts(req, res) {
     const blockReason = !overagesDisabled ? 'billing-unconfirmed'
       : !confirmedBalance ? 'balance-unconfirmed'
       : characterCount + ttsText.length > characterLimit ? 'included-quota' : '';
-    if (blockReason === 'included-quota') {
-      const cached = await reuseSpeech(ttsText, voiceId, modelId, apiKey, controller.signal)
-        .catch(() => ({ result: 'unavailable' }));
-      if (cached.audio) {
-        res.setHeader('Server-Timing', `subscription;dur=${subscriptionMs}, history_hit;dur=0`);
-        res.setHeader('Cache-Control', 'no-store');
-        res.setHeader('Content-Type', 'audio/mpeg');
-        res.setHeader('Content-Length', String(cached.audio.length));
-        res.setHeader('X-Content-Type-Options', 'nosniff');
-        return res.status(200).send(cached.audio);
-      }
-      console.info(`[tts] speech history: ${cached.result}`);
-    }
+    if (blockReason === 'included-quota' && await sendRecordedSpeech(
+      res, ttsText, voiceId, modelId, apiKey, controller.signal, `subscription;dur=${subscriptionMs}`
+    )) return;
     if (blockReason) {
       // Log only the category so Preview operators can resolve a 429 without exposing billing data.
       console.warn(`[tts] synthesis blocked: ${blockReason}`);
@@ -175,6 +182,11 @@ module.exports = async function tts(req, res) {
     res.setHeader('Server-Timing', `subscription;dur=${subscriptionMs}, synthesis_headers;dur=${synthesisHeadersMs}`);
     if (!upstream.ok) {
       const providerStatus = Number(upstream.status) || 0;
+      // Concurrent requests can exhaust the included balance after the check above.
+      if ((providerStatus === 402 || providerStatus === 429) && await sendRecordedSpeech(
+        res, ttsText, voiceId, modelId, apiKey, controller.signal,
+        `subscription;dur=${subscriptionMs}, synthesis_headers;dur=${synthesisHeadersMs}`
+      )) return;
       const error = providerStatus === 401 ? 'provider-auth-failed'
         : providerStatus === 403 ? 'provider-permission-denied'
         : providerStatus === 402 || providerStatus === 429 ? 'provider-quota-or-rate-limit'

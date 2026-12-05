@@ -89,7 +89,7 @@ test('TTS reports provider failure timings without private data', () => withEnv(
     assert.deepEqual(res.body, { error: 'provider-quota-or-rate-limit', providerStatus: 429 });
     assert.match(res.headers['Server-Timing'], /^subscription;dur=\d+, synthesis_headers;dur=\d+$/);
     assert.doesNotMatch(res.headers['Server-Timing'], /test-key|male-id|Olá/);
-    assert.equal(calls, 2);
+    assert.equal(calls, 3);
   } finally { global.fetch = originalFetch; }
 }));
 test('TTS reports subscription preflight failures without synthesis', () => withEnv({
