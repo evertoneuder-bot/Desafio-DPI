@@ -111,6 +111,11 @@
   if (typeof MutationObserver === 'function' && document.body && document.querySelectorAll) new MutationObserver(()=>{if(!queued){queued=true;queueMicrotask(scanResults)}}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});
   document.addEventListener?.('visibilitychange',()=>{stage.dataset.motionPaused=String(document.hidden);if(document.hidden){speaking=false;listening=false;attention=false;reaction='';clearTimeout(reactionTimer);delete stage.dataset.reaction;sync()}});
   persona(window.ELXAssistentes?.getPersona?.()||'male');sync();
+  stage.addEventListener('keydown', event => {
+    if ((event.key === 'Enter' || event.key === ' ') && event.target.closest('.elx-mascot-hotspot[data-persona]')) {
+      event.stopImmediatePropagation();
+    }
+  }, true);
   stage.addEventListener('click', event => {
     const hotspot = event.target.closest('.elx-mascot-hotspot[data-persona]');
     if(hotspot){
@@ -118,6 +123,7 @@
       const who=hotspot.dataset.persona;
       window.dpiChoosePersona?.(who);
       if(!window.ELXAssistentes?.isEnabled?.())window.ELXAssistentes?.setEnabled?.(true);
+      window.ELXConversation?.open?.();
       if(who==='female')window.dpiApprovedFernanda?.();
       else window.dpiApprovedTom?.();
       react('greeting',who);

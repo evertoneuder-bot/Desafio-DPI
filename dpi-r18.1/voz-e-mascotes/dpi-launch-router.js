@@ -91,31 +91,6 @@
   }
   keepVoiceActive();
 
-  // The cover already ships the approved welcome recordings. Use them on
-  // the existing mascot buttons without spending synthesis credits.
-  const cover = root.document.getElementById('home');
-  function playCoverGreeting(event) {
-    const actor = event.target.closest?.('.elx-mascot-hotspot[data-persona]');
-    if (!actor || !cover?.classList.contains('on')) return;
-
-    const isTom = actor.dataset.persona === 'male';
-    const play = isTom ? root.dpiApprovedTom : root.dpiApprovedFernanda;
-    if (typeof play !== 'function') return;
-
-    if (event.type === 'keydown') {
-      // Let the native button synthesize a click for Enter and Space.
-      if (event.key === 'Enter' || event.key === ' ') event.stopPropagation();
-      return;
-    }
-
-    event.stopPropagation();
-    play();
-    const recording = root.document.getElementById(isTom ? 'voiceEverton' : 'voiceFernanda');
-    if (recording) recording.volume = isTom ? 1 : 0.88;
-  }
-  root.document.addEventListener('click', playCoverGreeting, true);
-  root.document.addEventListener('keydown', playCoverGreeting, true);
-
   // Keep the approved bibliography label visible in the legacy game shell
   // while the main cover and game are being converged on the shared design.
   function applyApprovedMobileShell() {
