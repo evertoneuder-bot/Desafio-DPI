@@ -28,29 +28,12 @@
   stage.classList.add('elx-motion-active');
 
   const style=document.createElement('style');
-  style.id='dpi-articulated-2d-motion';stage.dataset.animationVersion='puppet-2d-v8';
+  style.id='dpi-articulated-2d-motion';stage.dataset.animationVersion='puppet-2d-v9';
   style.textContent=`
 #elx-character-stage .elx-mascot-motion-persona[data-persona="male"]{left:0;right:auto;width:50%;clip-path:none!important}
 #elx-character-stage .elx-mascot-motion-persona[data-persona="female"]{left:50%;right:auto;width:50%;clip-path:none!important}
 #elx-character-stage .elx-mascot-hotspot{pointer-events:auto!important;cursor:pointer}
-#elx-character-stage.elx-motion-active .elx-mascot-motion-persona{animation:dpi2DIdle 4.8s ease-in-out infinite!important;transform-origin:25% 92%}
-#elx-character-stage.elx-motion-active .elx-mascot-motion-persona[data-persona="female"]{transform-origin:75% 92%;animation-delay:-1.7s!important}
-#elx-character-stage[data-active-persona="male"] .elx-mascot-motion-persona[data-persona="male"],#elx-character-stage[data-active-persona="female"] .elx-mascot-motion-persona[data-persona="female"]{animation-delay:0s!important}
-`;
-  for(const [state,keyframes,timing] of [['speaking','dpi2DSpeak','1.1s ease-in-out infinite'],['listening','dpi2DListen','2s ease-in-out infinite'],['greeting','dpi2DGreet','1.4s ease-in-out 1'],['celebrate','dpi2DCheer','1.4s ease-in-out 1'],['incorrect','dpi2DComfort','1.4s ease-in-out 1'],['hover','dpi2DListen','2s ease-in-out infinite']]){
-    for(const who of ['male','female'])style.textContent+=`#elx-character-stage.elx-motion-active[data-active-persona="${who}"][data-motion-state="${state}"] .elx-mascot-motion-persona[data-persona="${who}"]{animation:${keyframes} ${timing}!important}`;
-  }
-  style.textContent+=`
-@keyframes dpi2DIdle{0%,100%{transform:translateY(0) scale(var(--elx-persona-scale))}50%{transform:translateY(-8px) scale(var(--elx-persona-scale))}}
-@keyframes dpi2DSpeak{0%,100%{transform:translateY(0) rotate(0) scale(var(--elx-persona-scale))}40%{transform:translateY(-2px) rotate(.18deg) scale(var(--elx-persona-scale))}70%{transform:translateY(-.8px) rotate(-.12deg) scale(var(--elx-persona-scale))}}
-@keyframes dpi2DListen{0%,100%{transform:rotate(0) scale(var(--elx-persona-scale))}50%{transform:rotate(.35deg) scale(var(--elx-persona-scale))}}
-@keyframes dpi2DGreet{0%,100%{transform:translateY(0) rotate(0) scale(var(--elx-persona-scale))}35%{transform:translateY(-3px) rotate(-.45deg) scale(var(--elx-persona-scale))}70%{transform:translateY(-1px) rotate(.2deg) scale(var(--elx-persona-scale))}}
-@keyframes dpi2DCheer{0%,100%{transform:translateY(0) rotate(0) scale(var(--elx-persona-scale))}30%{transform:translateY(-12px) rotate(1deg) scale(var(--elx-persona-scale))}65%{transform:translateY(-2px) rotate(-.2deg) scale(var(--elx-persona-scale))}}
-@keyframes dpi2DComfort{0%,100%{transform:translateY(0) rotate(0) scale(var(--elx-persona-scale))}45%{transform:translateY(1px) rotate(-.4deg) scale(var(--elx-persona-scale))}}
-#elx-character-stage[data-motion-paused="true"] .elx-mascot-motion-persona{animation-play-state:paused!important}
-@media(prefers-reduced-motion:reduce){html:not([data-dpi-mascot-motion="full"]) #elx-character-stage.elx-motion-active[data-active-persona][data-motion-state] .elx-mascot-motion-persona[data-persona]{animation:none!important}}
-`;
-  style.textContent+=`
+#elx-character-stage.elx-motion-active[data-active-persona][data-motion-state] .elx-mascot-motion-persona[data-persona]{animation:none!important;transform:scale(var(--elx-persona-scale))}
 #elx-character-stage .dpi-2d-rig{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
 #elx-character-stage .dpi-2d-head{transform-box:view-box;animation:dpiHeadIdle 4s ease-in-out infinite}
 #elx-character-stage .dpi-2d-eye{transform-box:view-box;animation:dpiBlink 4.7s linear infinite}
@@ -70,7 +53,7 @@
 #elx-character-stage[data-motion-paused="true"] .dpi-2d-head,#elx-character-stage[data-motion-paused="true"] .dpi-2d-eye{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){html:not([data-dpi-mascot-motion="full"]) #elx-character-stage .dpi-2d-head,html:not([data-dpi-mascot-motion="full"]) #elx-character-stage .dpi-2d-eye{animation:none!important}}
 `;
-  style.textContent+='html[data-dpi-mascot-motion="off"] #elx-character-stage.elx-motion-active[data-active-persona][data-motion-state] .elx-mascot-motion-persona[data-persona]{animation:none!important}';
+  style.textContent+='html[data-dpi-mascot-motion="off"] #elx-character-stage .dpi-2d-head,html[data-dpi-mascot-motion="off"] #elx-character-stage .dpi-2d-eye{animation:none!important}';
 
   document.head?.append?.(style);
   let reactionTimer,reaction='',speaking=false,listening=false,attention=false,speakingPersona=null;
