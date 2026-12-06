@@ -41,7 +41,7 @@
     for(const who of ['male','female'])style.textContent+=`#elx-character-stage.elx-motion-active[data-active-persona="${who}"][data-motion-state="${state}"] .elx-mascot-motion-persona[data-persona="${who}"]{animation:${keyframes} ${timing}!important}`;
   }
   style.textContent+=`
-@keyframes dpi2DIdle{0%,100%{transform:translateY(0) scale(var(--elx-persona-scale))}50%{transform:translateY(-8px) scale(var(--elx-persona-scale))}}
+@keyframes dpi2DIdle{0%,100%{transform:translateY(0) scale(var(--elx-persona-scale))}50%{transform:scale(var(--elx-persona-scale))}}
 @keyframes dpi2DSpeak{0%,100%{transform:translateY(0) rotate(0) scale(var(--elx-persona-scale))}40%{transform:translateY(-2px) rotate(.18deg) scale(var(--elx-persona-scale))}70%{transform:translateY(-.8px) rotate(-.12deg) scale(var(--elx-persona-scale))}}
 @keyframes dpi2DListen{0%,100%{transform:rotate(0) scale(var(--elx-persona-scale))}50%{transform:rotate(.35deg) scale(var(--elx-persona-scale))}}
 @keyframes dpi2DGreet{0%,100%{transform:translateY(0) rotate(0) scale(var(--elx-persona-scale))}35%{transform:translateY(-3px) rotate(-.45deg) scale(var(--elx-persona-scale))}70%{transform:translateY(-1px) rotate(.2deg) scale(var(--elx-persona-scale))}}
