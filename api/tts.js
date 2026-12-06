@@ -2,7 +2,7 @@
 
 const MAX_TEXT_LENGTH = 1000;
 const MAX_AUDIO_BYTES = 6 * 1024 * 1024;
-const PROVIDER_URL = 'https://api.elevenlabs.io/v1/text-to-speech/';
+const PROVIDER_URL = 'https://api.elevenlabs.io/v1/';
 const HISTORY_URL = 'https://api.elevenlabs.io/v1/history';
 const SUBSCRIPTION_URL = 'https://api.elevenlabs.io/v1/user/subscription';
 
@@ -30,16 +30,22 @@ function readBody(req) {
 }
 
 async function reuseSpeech(text, voiceId, modelId, apiKey, signal) {
-  const query = new URLSearchParams({
-    search: text, voice_id: voiceId, model_id: modelId, source: 'TTS', page_size: '20'
-  });
+  const dialogue = /^eleven_v4(?:_turbo)?$/i.test(modelId);
+  const query = new URLSearchParams({ search: text, model_id: modelId, page_size: '20' });
+  if (!dialogue) {
+    query.set('voice_id', voiceId);
+    query.set('source', 'TTS');
+  }
   const headers = { 'xi-api-key': apiKey, Accept: 'application/json' };
   const items = await fetch(`${HISTORY_URL}?${query}`, { headers, signal });
   if (!items.ok) return { result: `list-http-${items.status}` };
   const body = await items.json();
-  const match = Array.isArray(body?.history) && body.history.find(item =>
-    item?.text === text && item.voice_id === voiceId && item.model_id === modelId &&
-    item.source === 'TTS' && /^[A-Za-z0-9_-]+$/.test(item.history_item_id || ''));
+  const match = Array.isArray(body?.history) && body.history.find(item => {
+    if (item?.model_id !== modelId || !/^[A-Za-z0-9_-]+$/.test(item.history_item_id || '')) return false;
+    if (!dialogue) return item.text === text && item.voice_id === voiceId && item.source === 'TTS';
+    const turns = item.dialogue;
+    return Array.isArray(turns) && turns.length === 1 && turns[0]?.text === text && turns[0]?.voice_id === voiceId;
+  });
   if (!match) return { result: 'miss' };
 
   const response = await fetch(`${HISTORY_URL}/${match.history_item_id}/audio`, {
@@ -101,12 +107,27 @@ module.exports = async function tts(req, res) {
     return json(res, 503, { error: 'tts-key-not-configured' });
   }
 
-  const modelId = process.env.ELEVENLABS_TTS_MODEL || 'eleven_multilingual_v2';
-    const supportsSsmlBreaks = /^(eleven_multilingual_v2|eleven_flash_v2|eleven_flash_v2_5)$/i.test(modelId);
-    const ttsText = supportsSsmlBreaks
-      ? text.replace(/__ELX_PAUSE_1200__/g, '<break time="1.2s" />')
-      : text.replace(/__ELX_PAUSE_1200__/g, '...');
-  const url = `${PROVIDER_URL}${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`;
+  // Restore the two independently approved synthesis profiles from the October backup.
+  const isTom = gender === 'male';
+  const modelId = String(process.env[isTom ? 'ELEVENLABS_TTS_MODEL_MALE' : 'ELEVENLABS_TTS_MODEL_FEMALE'] || '').trim() ||
+    (isTom ? 'eleven_v4' : 'eleven_multilingual_v2');
+  const dialogue = /^eleven_v4(?:_turbo)?$/i.test(modelId);
+  const supportsSsmlBreaks = /^(eleven_multilingual_v2|eleven_flash_v2|eleven_flash_v2_5)$/i.test(modelId);
+  const ttsText = supportsSsmlBreaks
+    ? text.replace(/__ELX_PAUSE_1200__/g, '<break time="1.2s" />')
+    : text.replace(/__ELX_PAUSE_1200__/g, '...');
+  const endpoint = dialogue ? 'text-to-dialogue' : `text-to-speech/${encodeURIComponent(voiceId)}`;
+  const url = `${PROVIDER_URL}${endpoint}?output_format=mp3_44100_128`;
+  const synthesisBody = dialogue
+    ? { inputs: [{ text: ttsText, voice_id: voiceId }], model_id: modelId, language_code: 'pt' }
+    : {
+        text: ttsText,
+        model_id: modelId,
+        ...(/^eleven_(?:flash_v2_5|turbo_v2_5)$/i.test(modelId) ? { language_code: 'pt' } : {}),
+        voice_settings: !isTom && modelId === 'eleven_multilingual_v2'
+          ? { stability: 0.5, similarity_boost: 0.78, speed: 1.03 }
+          : { stability: 0.5, similarity_boost: 0.75 }
+      };
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 20000);
   try {
@@ -149,7 +170,7 @@ module.exports = async function tts(req, res) {
       Number.isFinite(characterLimit) && characterLimit > 0;
     const blockReason = !overagesDisabled ? 'billing-unconfirmed'
       : !confirmedBalance ? 'balance-unconfirmed'
-      : characterCount + ttsText.length > characterLimit ? 'included-quota' : '';
+      : characterCount + ttsText.length * (dialogue ? 2 : 1) > characterLimit ? 'included-quota' : '';
     if (blockReason === 'included-quota' && await sendRecordedSpeech(
       res, ttsText, voiceId, modelId, apiKey, controller.signal, `subscription;dur=${subscriptionMs}`
     )) return;
@@ -168,13 +189,7 @@ module.exports = async function tts(req, res) {
         'Content-Type': 'application/json',
         'Accept': 'audio/mpeg'
       },
-      body: JSON.stringify({
-        text: ttsText,
-        model_id: modelId,
-        // Multilingual v2 does not accept a language override.
-        ...(/^eleven_(?:flash_v2_5|turbo_v2_5|v4(?:_turbo)?)$/i.test(modelId) ? { language_code: 'pt' } : {}),
-        voice_settings: { stability: 0.5, similarity_boost: 0.75 }
-      }),
+      body: JSON.stringify(synthesisBody),
       signal: controller.signal
     });
 

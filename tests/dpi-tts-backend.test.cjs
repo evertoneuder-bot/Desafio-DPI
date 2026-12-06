@@ -22,16 +22,19 @@ function fixture(options={}){
 for(const gender of ['male','female'])test('TTS backend selects '+gender+' and exposes stage timings without secrets',async()=>{
  const f=fixture();await f.run({text:'Pergunta',gender});
  assert.equal(f.res.code,200);assert.deepEqual(f.res.body,Buffer.from([1,2,3]));assert.equal(f.calls.length,2);
- assert.match(f.calls[1].url,new RegExp(gender==='male'?'fake-tom':'fake-fernanda'));
  const payload=JSON.parse(f.calls[1].init.body);
- assert.equal(payload.model_id,'eleven_multilingual_v2');
- assert.equal(payload.language_code,undefined);
+ assert.equal(new URL(f.calls[1].url).pathname,gender==='male'?'/v1/text-to-dialogue':'/v1/text-to-speech/fake-fernanda');
+ if(gender==='male') {
+  assert.deepEqual(payload,{inputs:[{text:'Pergunta',voice_id:'fake-tom'}],model_id:'eleven_v4',language_code:'pt'});
+ } else {
+  assert.deepEqual(payload,{text:'Pergunta',model_id:'eleven_multilingual_v2',voice_settings:{stability:0.5,similarity_boost:0.78,speed:1.03}});
+ }
  assert.equal(f.headers['Server-Timing'],'subscription;dur=13, synthesis_headers;dur=17, buffer;dur=19');
  assert.equal(f.headers['Cache-Control'],'no-store');assert.equal(f.cleared(),true);
  assert.doesNotMatch(JSON.stringify(f.headers),/fake-key|fake-tom|fake-fernanda|Pergunta/);
 });
 test('Eleven v4 synthesis pins the game language to Portuguese',async()=>{
- const f=fixture({env:{ELEVENLABS_TTS_MODEL:'eleven_v4'}});
+ const f=fixture({env:{ELEVENLABS_TTS_MODEL_FEMALE:'eleven_v4'}});
  await f.run({text:'Marque a região indicada.',gender:'female'});
  assert.equal(f.res.code,200);
  assert.equal(JSON.parse(f.calls[1].init.body).language_code,'pt');
@@ -53,12 +56,12 @@ test('subscription permission error is categorized before synthesis',async()=>{c
 test('invalid voice response is categorized without leaking provider data',async()=>{const f=fixture({synthesisStatus:422});await f.run();assert.equal(f.res.code,502);assert.deepEqual(f.res.body,{error:'provider-model-or-voice-invalid',providerStatus:422});assert.equal(f.cleared(),true)});
 test('non audio provider response is not delivered as speech',async()=>{const f=fixture({contentType:'application/json'});await f.run();assert.equal(f.res.code,502);assert.deepEqual(f.res.body,{error:'invalid-provider-response'})});
 
-const approvedRecording = {text:'Pergunta',voice_id:'fake-tom',model_id:'eleven_multilingual_v2',source:'TTS',history_item_id:'recording'};
+const approvedRecording = {dialogue:[{text:'Pergunta',voice_id:'fake-tom'}],model_id:'eleven_v4',history_item_id:'recording'};
 for(const [scenario,options] of [
  ['included quota exhausted',{quota:{max_credit_limit_extension:0,character_count:999,character_limit:1000}}],
  ['provider reports quota after the balance check',{synthesisStatus:429}]
 ])test('TTS serves an exact recording when '+scenario,async()=>{
- const f=fixture({...options,history:[{...approvedRecording,voice_id:'fake-fernanda'},approvedRecording]});
+ const f=fixture({...options,history:[{...approvedRecording,dialogue:[{text:'Pergunta',voice_id:'fake-fernanda'}]},approvedRecording]});
  await f.run();
  assert.equal(f.res.code,200);
  assert.deepEqual(f.res.body,Buffer.from([4,5,6]));
@@ -66,9 +69,19 @@ for(const [scenario,options] of [
  assert.equal(f.calls.filter(call=>call.init.method==='POST').length,options.synthesisStatus?1:0);
 });
 test('TTS never substitutes a different line from history',async()=>{
- const f=fixture({synthesisStatus:429,history:[{...approvedRecording,text:'Outra pergunta'}]});
+ const f=fixture({synthesisStatus:429,history:[{...approvedRecording,dialogue:[{text:'Outra pergunta',voice_id:'fake-tom'}]}]});
  await f.run();
  assert.equal(f.res.code,502);
  assert.deepEqual(f.res.body,{error:'provider-quota-or-rate-limit',providerStatus:429});
  assert.equal(f.calls.length,3);
+});
+
+
+test('Fernanda reuses matching Text to Speech history at the quota limit',async()=>{
+ const recording={text:'Pergunta',voice_id:'fake-fernanda',model_id:'eleven_multilingual_v2',source:'TTS',history_item_id:'recording'};
+ const f=fixture({quota:{max_credit_limit_extension:0,character_count:999,character_limit:1000},history:[recording]});
+ await f.run({text:'Pergunta',gender:'female'});
+ assert.equal(f.res.code,200);
+ assert.deepEqual(f.res.body,Buffer.from([4,5,6]));
+ assert.ok(f.calls.every(call=>call.init.method!=='POST'));
 });
