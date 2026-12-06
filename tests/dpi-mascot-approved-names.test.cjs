@@ -9,7 +9,7 @@ const router = fs.readFileSync(path.join(directory, 'dpi-launch-router.js'), 'ut
 const motion = fs.readFileSync(path.join(directory, 'dpi-mascot-motion.js'), 'utf8');
 
 test('speech captions name the approved Tom and Fernanda personas', () => {
-  assert.match(router, /event\.detail\?\.persona === 'female' \? 'Fernanda' : 'Tom'/);
+  assert.match(router, /captionPersona === 'female' \? 'Fernanda' : 'Tom'/);
   assert.doesNotMatch(router, /'Everton'/);
 });
 

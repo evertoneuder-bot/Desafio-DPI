@@ -173,14 +173,29 @@
     let captionTimer = 0;
     let captionHideTimer = 0;
     let captionPersona = null;
-    root.addEventListener('elx-speech-start', event => {
+    let requestedCaption = null;
+    let replacingSpeech = false;
+    const assistant = root.ELXAssistentes;
+    const originalSpeak = assistant?.speak;
+    if (typeof originalSpeak === 'function') {
+      assistant.speak = function (text, persona, ...options) {
+        requestedCaption = assistant.isEnabled() && text ? { text, persona: persona || assistant.getPersona() } : null;
+        replacingSpeech = true;
+        try {
+          return originalSpeak.call(this, text, persona, ...options);
+        } finally {
+          replacingSpeech = false;
+        }
+      };
+    }
+    const showCaption = detail => {
       const bubble = doc.querySelector('#internal .dpi-play-speech');
       if (!bubble) return;
       root.clearInterval(captionTimer);
       root.clearTimeout(captionHideTimer);
-      captionPersona = event.detail?.persona || null;
-      const name = event.detail?.persona === 'female' ? 'Fernanda' : 'Tom';
-      const text = String(event.detail?.text || '').trim();
+      captionPersona = detail?.persona || null;
+      const name = captionPersona === 'female' ? 'Fernanda' : 'Tom';
+      const text = String(detail?.text || '').trim();
       const speaker = doc.createElement('b');
       const caption = doc.createElement('p');
       speaker.textContent = name;
@@ -188,7 +203,8 @@
       bubble.replaceChildren(speaker, caption);
       bubble.classList.add('is-speaking');
       caption.textContent = text;
-    });
+    };
+    root.addEventListener('elx-speech-start', event => showCaption(event.detail));
     const closeCaption = event => {
       const endedPersona = event?.detail?.persona;
       if (endedPersona && captionPersona && endedPersona !== captionPersona) return;
@@ -198,8 +214,16 @@
         doc.querySelectorAll?.('#internal .dpi-play-speech.is-speaking').forEach(node => node.classList.remove('is-speaking'));
       }, 700);
     };
-    root.addEventListener('elx-speech-end', closeCaption);
-    root.addEventListener('elx-voice-unavailable', closeCaption);
+    root.addEventListener('elx-speech-end', event => {
+      if (!replacingSpeech) requestedCaption = null;
+      closeCaption(event);
+    });
+    root.addEventListener('elx-voice-unavailable', event => {
+      const caption = requestedCaption;
+      requestedCaption = null;
+      if (caption) showCaption(caption);
+      else closeCaption(event);
+    });
 
     // Reveal the complete workflow only in the explicit instruction dialog.
     const originalInstructions = root.dpiRequestInstructions;
