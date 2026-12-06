@@ -38,13 +38,16 @@ test('motion is slower and eased rather than a mechanically looping bounce', () 
   assert.match(css, /animation:elxMascotSpeak 2\.1s ease-in-out infinite/);
   assert.doesNotMatch(css, /animation:elxMascotSpeak \.48s ease-in-out infinite alternate/);
 });
-test('speech animates the selected persona while both bodies stay anchored', () => {
+test('speech only animates the selected persona; both retain rest animation', () => {
   assert.match(css, /data-active-persona="male"\]\.is-speaking/);
   assert.match(css, /data-active-persona="female"\]\.is-speaking/);
   assert.match(motion, /event\.detail\?\.persona/);
   assert.match(motion, /elx-speech-end/);
-  assert.match(motion, /\.elx-mascot-motion-persona\[data-persona\]\{animation:none!important;transform:scale\(var\(--elx-persona-scale\)\)/);
-  assert.doesNotMatch(motion, /@keyframes dpi2DIdle|@keyframes dpi2DSpeak/);
+  for (const state of ['dpi2DIdle','dpi2DSpeak','dpi2DListen','dpi2DGreet','dpi2DCheer','dpi2DComfort']) {
+    const keyframe = motion.split('@keyframes '+state+'{')[1]?.split('}')[0];
+    assert.ok(keyframe, 'Missing articulated motion '+state);
+    assert.ok(keyframe.includes('scale(var(--elx-persona-scale))'), 'Scale must survive '+state);
+  }
 });
 
 
@@ -69,7 +72,7 @@ test('one persona reacts at a time, while the other keeps natural idle animation
   assert.match(motion, /data-active-persona=\"\$\{who\}\"/);
 });
 
-test('idle head motion and blinking survive with the bodies anchored', () => {
-  assert.match(motion, /animation:dpiHeadIdle 4s ease-in-out infinite/);
-  assert.match(motion, /animation:dpiBlink 4.7s linear infinite/);
+test('idle puppet motion is not globally overridden by an unconditional animation reset', () => {
+  assert.ok(motion.includes('animation:dpi2DIdle 4.8s ease-in-out infinite!important'));
+  assert.ok(!motion.includes('#elx-character-stage.elx-motion-active[data-active-persona][data-motion-state] .elx-mascot-motion-persona[data-persona],#elx-character-stage.elx-motion-active .elx-mascot-motion-persona{animation:none!important;transform:none!important}'));
 });
