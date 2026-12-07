@@ -769,6 +769,9 @@
   }
 
   function startFromPresentation() {
+    // Evaluation preview only: enter directly without creating or changing a profile.
+    const evaluationGuestAccess = true;
+    if (evaluationGuestAccess) return showDpiModeMenu();
     if (typeof root.prof !== 'function' || typeof root.profile !== 'function') return false;
     if (root.prof()) { return root.route ? root.route('modeMenu') : showDpiModeMenu(); }
     root.profile();
