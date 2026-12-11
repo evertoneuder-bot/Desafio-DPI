@@ -23,7 +23,14 @@
     return
    }
   }
-  const profile={name,cat,email:'',whatsapp:'',phone:'',crmv,uf,updatedAt:new Date().toISOString(),storageScope:'local-browser-only',temporaryEvaluationProfile:true};
+  const phone=document.getElementById('rphone')?.value.trim()||'';
+  const whatsapp=document.getElementById('rwhatsapp')?.value.trim()||'';
+  const validContact=root.validContactNumber;
+  if((phone&&!validContact(phone))||(whatsapp&&!validContact(whatsapp))){
+   if(error)error.textContent='Confira o celular e o WhatsApp. Inclua o DDD nos números informados.';
+   return
+  }
+  const profile={name,cat,email:'',whatsapp,phone,crmv,uf,updatedAt:new Date().toISOString(),storageScope:'local-browser-only',temporaryEvaluationProfile:true};
   try{root.localStorage.setItem('dpiProfileV8',JSON.stringify(profile));root._dpiMatchedProfile=null;store.save()}catch{if(error)error.textContent='Não foi possível salvar o perfil neste navegador.';return}
   if(error)error.textContent='';
   root.continueAsGuest?.();
@@ -37,6 +44,8 @@
   return null
  }
  function configureEvaluationForm(){
+  const title=form.querySelector('h2');
+  if(title)title.textContent='Cadastro';
   const role=document.getElementById('rc');
   if(role)for(const option of role.options){
    if(option.value==='client'){option.hidden=true;option.disabled=true}
@@ -45,17 +54,24 @@
   const email=document.getElementById('remail');
   if(email){email.value='';email.required=false;email.hidden=true;email.style.display='none';email.setAttribute('aria-hidden','true')}
   const contacts=document.getElementById('contactfields');
-  if(contacts){contacts.hidden=true;contacts.setAttribute('aria-hidden','true')}
+  if(contacts){contacts.hidden=false;contacts.style.display='block';contacts.removeAttribute('aria-hidden')}
   const phone=document.getElementById('rphone'),whatsapp=document.getElementById('rwhatsapp');
-  if(phone)phone.value='';if(whatsapp)whatsapp.value='';
+  if(phone){
+   phone.hidden=false;phone.required=false;phone.removeAttribute('aria-hidden');
+   phone.placeholder='Celular (opcional)';phone.setAttribute('aria-label','Celular (opcional)');
+   phone.autocomplete='tel'
+  }
+  if(whatsapp){
+   whatsapp.setAttribute('aria-label','WhatsApp (opcional)');whatsapp.autocomplete='off'
+  }
   const name=document.getElementById('rn');
   if(name){name.placeholder='Apelido';name.setAttribute('aria-label','Apelido');name.required=true;name.autocomplete='nickname'}
   const consent=document.getElementById('rconsent')?.closest('label');
   if(consent){consent.hidden=true;consent.style.display='none';consent.setAttribute('aria-hidden','true')}
   const intro=form.querySelector('p.muted');
   if(intro){intro.id='dpi-evaluation-profile-intro';intro.textContent='Cadastro temporário para avaliação. Preencha apelido e perfil. Médicos-veterinários devem informar o CRMV e a UF do registro.'}
-  const oldNotice=[...form.querySelectorAll('p.muted')].find(node=>node.textContent.includes('e-mail')||node.textContent.includes('contatos'));
-  if(oldNotice){oldNotice.id='dpi-evaluation-profile-note';oldNotice.textContent='Apelido, perfil e CRMV (quando aplicável) ficam salvos somente neste navegador.'}
+  const oldNotice=[...form.querySelectorAll('p.muted')].find(node=>node.id==='dpi-evaluation-profile-note'||node.textContent.includes('e-mail')||node.textContent.includes('contatos'));
+  if(oldNotice){oldNotice.id='dpi-evaluation-profile-note';oldNotice.textContent='Os dados preenchidos ficam salvos somente neste navegador.'}
   const vetFields=document.getElementById('vetfields'),crmv=document.getElementById('rcrmv'),uf=document.getElementById('ruf');
   const isVet=role?.value==='dpi'||role?.value==='vet';
   if(vetFields)vetFields.style.display=isVet?'block':'none';
@@ -74,7 +90,7 @@
  configureEvaluationForm();
  for(const key of ['profile','editProfile']){
   const original=root[key];if(typeof original!=='function')continue;
-  root[key]=function(){const value=original.apply(this,arguments);if(form.classList.contains('on')){store.restore();configureEvaluationForm()}else if(key==='profile')trimProfileDetails();return value}
+  root[key]=function(){const value=original.apply(this,arguments);if(form.classList.contains('on')){if(key==='profile')store.restore();configureEvaluationForm()}else if(key==='profile')trimProfileDetails();return value}
  }
  function trimProfileDetails(){
   const current=(()=>{try{return JSON.parse(root.localStorage.getItem('dpiProfileV8')||'null')}catch{return null}})();
@@ -82,7 +98,10 @@
   const detail=[...document.querySelectorAll('#internal .panel p')].find(node=>node.textContent.includes('E-mail:'));
   if(!detail)return;
   const label=roles[current.cat]||current.cat;
-  detail.textContent=label+(current.crmv?' · CRMV-'+current.uf+' '+current.crmv:'')
+  detail.textContent=label+(current.crmv?' · CRMV-'+current.uf+' '+current.crmv:'');
+  for(const [label,value] of [['Celular',current.phone],['WhatsApp',current.whatsapp]]){
+   if(value)detail.append(document.createElement('br'),label+': '+value)
+  }
  }
  root.addEventListener('pagehide',()=>{if(form.classList.contains('on'))store.save()});
  if(form.classList.contains('on')){store.restore();configureEvaluationForm()}
