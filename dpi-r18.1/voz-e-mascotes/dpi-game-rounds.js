@@ -319,16 +319,19 @@
         button.dataset.rouletteIntroLock = 'true';
       }
     });
-    if (!root.ELXAssistentes?.speak?.(rouletteInstruction, undefined, false, enableRouletteGenerate)) {
-      enableRouletteGenerate();
-      return;
-    }
+    // A paused or interrupted introduction may never call its completion callback.
+    scheduleRouletteIntroRelease(10000);
+    if (!root.ELXAssistentes?.speak?.(rouletteInstruction, undefined, false, () => {
+      if (root.document.getElementById('dpiRouletteWheel') === wheel) enableRouletteGenerate();
+    })) enableRouletteGenerate();
+  }
+  function scheduleRouletteIntroRelease(delay) {
     clearTimeout(roulette.fallbackTimer);
     roulette.fallbackTimer = setTimeout(() => {
-      if (!activeRouletteView() || roulette.phase !== 'intro' || roulette.voiceStarted) return;
+      if (!activeRouletteView() || roulette.phase !== 'intro') return;
       root.ELXAssistentes?.stop?.();
       enableRouletteGenerate();
-    }, 10000);
+    }, delay);
   }
   function enableRouletteGenerate() {
     if (!activeRouletteView() || roulette.phase !== 'intro') return;
@@ -414,8 +417,10 @@
     session.timer = setInterval(tick, 1000);
   }
   root.addEventListener('elx-speech-start', () => {
-    if (activeRouletteView() && ['intro','narrating'].includes(roulette.phase)) roulette.voiceStarted = true;
-    if (activeRouletteView()) duckRouletteMusic(true);
+    if (!activeRouletteView()) return;
+    if (roulette.phase === 'intro' && !roulette.voiceStarted) scheduleRouletteIntroRelease(20000);
+    if (['intro','narrating'].includes(roulette.phase)) roulette.voiceStarted = true;
+    duckRouletteMusic(true);
   });
   root.addEventListener('elx-speech-end', () => {
     if (activeRouletteView()) duckRouletteMusic(false);

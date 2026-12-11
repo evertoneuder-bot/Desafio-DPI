@@ -71,4 +71,17 @@ test('roulette waits for the whole introduction and draws a topic with a second 
   assert.equal(wheel.style.transform, 'rotate(90deg)');
   timers.get(450)();
   assert.equal(window.DpiGameRounds.getSession().questions[0].subtema, topics[1]);
+  controls[0] = { disabled: false, dataset: {} };
+  controls[1] = { disabled: true, dataset: {} };
+
+  window.DpiGameRounds.start('target');
+  window.dispatchEvent(new Event('elx-speech-start'));
+  assert.equal(wheel.disabled, true);
+  assert.equal(timers.has(10000), false);
+  timers.get(20000)();
+  assert.equal(wheel.disabled, false);
+  assert.equal(controls[0].disabled, false);
+  assert.equal(controls[1].disabled, true);
+  wheel.click();
+  assert.equal(wheel.classList.has('is-spinning'), true);
 });
