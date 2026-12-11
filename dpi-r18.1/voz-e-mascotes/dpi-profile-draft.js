@@ -6,18 +6,22 @@
  const form=document.getElementById('register');if(!form)return;
  const store=api.createStore({getItem:key=>root.localStorage.getItem(key),setItem:(key,value)=>root.localStorage.setItem(key,value)},id=>document.getElementById(id));
  form.addEventListener('input',()=>store.save());form.addEventListener('change',()=>{store.save();configureEvaluationForm()});
- const originalSave=root.saveProfile;
+ const roles={academic:'Acadêmico(a) de Medicina Veterinária',dpi:'Médico(a)-veterinário(a) — Diagnóstico por Imagem',vet:'Médico(a)-veterinário(a) — Clínica e demais áreas'};
+ const states=new Set('AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' '));
  root.saveProfile=function(){
   const name=document.getElementById('rn')?.value.trim()||'';
   const cat=document.getElementById('rc')?.value||'';
   const error=document.getElementById('regerr');
   if(!name){if(error)error.textContent='Informe um apelido para continuar.';return}
-  if(!['dpi','academic'].includes(cat)){if(error)error.textContent='Escolha Médico-veterinário — Diagnóstico por Imagem ou Acadêmico de Medicina Veterinária.';return}
+  if(!Object.hasOwn(roles,cat)){if(error)error.textContent='Escolha seu perfil para continuar.';return}
   let crmv='',uf='';
-  if(cat==='dpi'){
-   const parsed=parseCrmv(document.getElementById('rcrmv')?.value||'');
-   if(!parsed){if(error)error.textContent='Informe o CRMV com a UF, por exemplo: CRMV-CE 12345.';return}
-   ({number:crmv,state:uf}=parsed)
+  if(cat!=='academic'){
+   crmv=document.getElementById('rcrmv')?.value.trim()||'';
+   uf=document.getElementById('ruf')?.value.trim().toUpperCase()||'';
+   if(!/^\d+$/.test(crmv)||!states.has(uf)){
+    if(error)error.textContent='Informe o número do CRMV e a UF do registro, por exemplo: CRMV-CE 12345.';
+    return
+   }
   }
   const profile={name,cat,email:'',whatsapp:'',phone:'',crmv,uf,updatedAt:new Date().toISOString(),storageScope:'local-browser-only',temporaryEvaluationProfile:true};
   try{root.localStorage.setItem('dpiProfileV8',JSON.stringify(profile));root._dpiMatchedProfile=null;store.save()}catch{if(error)error.textContent='Não foi possível salvar o perfil neste navegador.';return}
@@ -34,7 +38,10 @@
  }
  function configureEvaluationForm(){
   const role=document.getElementById('rc');
-  if(role)for(const option of role.options){if(option.value==='client'||option.value==='vet'){option.hidden=true;option.disabled=true}}
+  if(role)for(const option of role.options){
+   if(option.value==='client'){option.hidden=true;option.disabled=true}
+   if(Object.hasOwn(roles,option.value)){option.hidden=false;option.disabled=false;option.textContent=roles[option.value]}
+  }
   const email=document.getElementById('remail');
   if(email){email.value='';email.required=false;email.hidden=true;email.style.display='none';email.setAttribute('aria-hidden','true')}
   const contacts=document.getElementById('contactfields');
@@ -46,14 +53,23 @@
   const consent=document.getElementById('rconsent')?.closest('label');
   if(consent){consent.hidden=true;consent.style.display='none';consent.setAttribute('aria-hidden','true')}
   const intro=form.querySelector('p.muted');
-  if(intro){intro.id='dpi-evaluation-profile-intro';intro.textContent='Cadastro temporário para avaliação. Preencha apelido e perfil; o CRMV aparece para médico-veterinários do DPI.'}
+  if(intro){intro.id='dpi-evaluation-profile-intro';intro.textContent='Cadastro temporário para avaliação. Preencha apelido e perfil. Médicos-veterinários devem informar o CRMV e a UF do registro.'}
   const oldNotice=[...form.querySelectorAll('p.muted')].find(node=>node.textContent.includes('e-mail')||node.textContent.includes('contatos'));
   if(oldNotice){oldNotice.id='dpi-evaluation-profile-note';oldNotice.textContent='Apelido, perfil e CRMV (quando aplicável) ficam salvos somente neste navegador.'}
   const vetFields=document.getElementById('vetfields'),crmv=document.getElementById('rcrmv'),uf=document.getElementById('ruf');
-  const isDpi=role?.value==='dpi';
-  if(vetFields)vetFields.style.display=isDpi?'block':'none';
-  if(crmv){crmv.hidden=!isDpi;crmv.required=isDpi;crmv.placeholder='CRMV-UF e número (ex.: CRMV-CE 12345)';crmv.setAttribute('aria-label','CRMV-UF e número')}
-  if(uf){uf.value='';uf.required=false;uf.hidden=true;uf.setAttribute('aria-hidden','true')}
+  const isVet=role?.value==='dpi'||role?.value==='vet';
+  if(vetFields)vetFields.style.display=isVet?'block':'none';
+  if(crmv){
+   const previous=parseCrmv(crmv.value);
+   if(previous&&uf&&!uf.value){crmv.value=previous.number;uf.value=previous.state}
+   crmv.hidden=!isVet;crmv.required=isVet;crmv.placeholder='Número do CRMV';
+   crmv.inputMode='numeric';crmv.removeAttribute('maxlength');
+   crmv.setAttribute('aria-label','Número do CRMV');
+  }
+  if(uf){
+   uf.required=isVet;uf.hidden=!isVet;uf.placeholder='UF do registro (ex.: CE)';
+   uf.setAttribute('aria-label','UF do registro');uf.setAttribute('aria-hidden',String(!isVet));
+  }
  }
  configureEvaluationForm();
  for(const key of ['profile','editProfile']){
@@ -65,8 +81,8 @@
   if(!current)return;
   const detail=[...document.querySelectorAll('#internal .panel p')].find(node=>node.textContent.includes('E-mail:'));
   if(!detail)return;
-  const label=current.cat==='dpi'?'Médico-veterinário — Diagnóstico por Imagem':'Acadêmico de Medicina Veterinária';
-  detail.textContent=label+(current.crmv?' · CRMV '+current.uf+' '+current.crmv:'')
+  const label=roles[current.cat]||current.cat;
+  detail.textContent=label+(current.crmv?' · CRMV-'+current.uf+' '+current.crmv:'')
  }
  root.addEventListener('pagehide',()=>{if(form.classList.contains('on'))store.save()});
  if(form.classList.contains('on')){store.restore();configureEvaluationForm()}
