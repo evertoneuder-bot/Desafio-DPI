@@ -409,3 +409,19 @@
 .dpi-wordgame-gear[onclick="settings()"] {
   display: none !important;
 }
+
+@media (min-width: 761px) {
+  .dpi-minigame-grid {
+    reading-flow: grid-rows;
+  }
+  .dpi-minigame-grid > [aria-label^="DETETIVE DA IMAGEM,"] {
+    order: 1;
+  }
+  .dpi-minigame-grid > [aria-label^="OLHAR DIAGNÓSTICO,"],
+  .dpi-minigame-grid > [aria-label^="DPI INTEGRADO,"] {
+    order: 2;
+  }
+  .dpi-minigame-grid > .dpi-diag-card {
+    order: 3;
+  }
+}
