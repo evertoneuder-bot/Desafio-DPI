@@ -150,6 +150,8 @@
           #internal .dpi-play-coach.is-speaking{min-height:200px!important;height:auto!important}
           #internal .dpi-play-coach:not(.is-speaking){min-height:120px!important;height:auto!important}
         }
+        #internal .dpi-play-footer{position:relative!important;z-index:100!important;isolation:isolate;pointer-events:auto!important}
+        #internal .dpi-play-footer>button{position:relative!important;z-index:101!important;pointer-events:auto!important;touch-action:manipulation!important}
       `;
       doc.head.append(style);
     }
