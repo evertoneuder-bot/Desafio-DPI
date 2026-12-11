@@ -23,14 +23,20 @@
     return
    }
   }
-  const phone=document.getElementById('rphone')?.value.trim()||'';
-  const whatsapp=document.getElementById('rwhatsapp')?.value.trim()||'';
-  const validContact=root.validContactNumber;
-  if((phone&&!validContact(phone))||(whatsapp&&!validContact(whatsapp))){
-   if(error)error.textContent='Confira o celular e o WhatsApp. Inclua o DDD nos números informados.';
+  const emailField=document.getElementById('remail');
+  const email=emailField?.value.trim()||'';
+  if(!email||!emailField.validity.valid||!/^\S+@\S+\.\S+$/.test(email)){
+   if(error)error.textContent='Informe um e-mail válido para continuar.';
+   emailField?.focus();
    return
   }
-  const profile={name,cat,email:'',whatsapp,phone,crmv,uf,updatedAt:new Date().toISOString(),storageScope:'local-browser-only',temporaryEvaluationProfile:true};
+  const whatsapp=document.getElementById('rwhatsapp')?.value.trim()||'';
+  if(whatsapp&&!root.validContactNumber(whatsapp)){
+   if(error)error.textContent='Confira o WhatsApp informado e inclua o DDD.';
+   return
+  }
+  const phone=root.prof?.()?.phone||'';
+  const profile={name,cat,email,whatsapp,phone,crmv,uf,updatedAt:new Date().toISOString(),storageScope:'local-browser-only',temporaryEvaluationProfile:true};
   try{root.localStorage.setItem('dpiProfileV8',JSON.stringify(profile));root._dpiMatchedProfile=null;store.save()}catch{if(error)error.textContent='Não foi possível salvar o perfil neste navegador.';return}
   if(error)error.textContent='';
   root.continueAsGuest?.();
@@ -52,24 +58,22 @@
    if(Object.hasOwn(roles,option.value)){option.hidden=false;option.disabled=false;option.textContent=roles[option.value]}
   }
   const email=document.getElementById('remail');
-  if(email){email.value='';email.required=false;email.hidden=true;email.style.display='none';email.setAttribute('aria-hidden','true')}
+  if(email){
+   email.required=true;email.hidden=false;email.style.removeProperty('display');
+   email.removeAttribute('aria-hidden');email.removeAttribute('onblur');
+   email.placeholder='E-mail (obrigatório)';email.setAttribute('aria-label','E-mail (obrigatório)')
+  }
   const contacts=document.getElementById('contactfields');
   if(contacts){contacts.hidden=false;contacts.style.display='block';contacts.removeAttribute('aria-hidden')}
   const phone=document.getElementById('rphone'),whatsapp=document.getElementById('rwhatsapp');
-  if(phone){
-   phone.hidden=false;phone.required=false;phone.removeAttribute('aria-hidden');
-   phone.placeholder='Celular (opcional)';phone.setAttribute('aria-label','Celular (opcional)');
-   phone.autocomplete='tel'
-  }
-  if(whatsapp){
-   whatsapp.setAttribute('aria-label','WhatsApp (opcional)');whatsapp.autocomplete='off'
-  }
+  if(phone){phone.hidden=true;phone.disabled=true;phone.style.display='none';phone.setAttribute('aria-hidden','true')}
+  if(whatsapp){whatsapp.setAttribute('aria-label','WhatsApp (opcional)');whatsapp.autocomplete='tel'}
   const name=document.getElementById('rn');
   if(name){name.placeholder='Apelido';name.setAttribute('aria-label','Apelido');name.required=true;name.autocomplete='nickname'}
   const consent=document.getElementById('rconsent')?.closest('label');
   if(consent){consent.hidden=true;consent.style.display='none';consent.setAttribute('aria-hidden','true')}
   const intro=form.querySelector('p.muted');
-  if(intro){intro.id='dpi-evaluation-profile-intro';intro.textContent='Cadastro temporário para avaliação. Preencha apelido e perfil. Médicos-veterinários devem informar o CRMV e a UF do registro.'}
+  if(intro){intro.id='dpi-evaluation-profile-intro';intro.textContent='Cadastro temporário para avaliação. Preencha e-mail, apelido e perfil. Médicos-veterinários devem informar o CRMV e a UF do registro.'}
   const oldNotice=[...form.querySelectorAll('p.muted')].find(node=>node.id==='dpi-evaluation-profile-note'||node.textContent.includes('e-mail')||node.textContent.includes('contatos'));
   if(oldNotice){oldNotice.id='dpi-evaluation-profile-note';oldNotice.textContent='Os dados preenchidos ficam salvos somente neste navegador.'}
   const vetFields=document.getElementById('vetfields'),crmv=document.getElementById('rcrmv'),uf=document.getElementById('ruf');
@@ -99,7 +103,7 @@
   if(!detail)return;
   const label=roles[current.cat]||current.cat;
   detail.textContent=label+(current.crmv?' · CRMV-'+current.uf+' '+current.crmv:'');
-  for(const [label,value] of [['Celular',current.phone],['WhatsApp',current.whatsapp]]){
+  for(const [label,value] of [['E-mail',current.email],['WhatsApp',current.whatsapp]]){
    if(value)detail.append(document.createElement('br'),label+': '+value)
   }
  }
