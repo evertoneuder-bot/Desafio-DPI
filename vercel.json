@@ -1,4 +1,16 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "cleanUrls": true
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/expansao-dpi/rodadas-70",
+      "destination": "/dpi-home",
+      "permanent": false
+    },
+    {
+      "source": "/expansao-dpi/detetive-da-imagem",
+      "destination": "/dpi-home",
+      "permanent": false
+    }
+  ]
 }
