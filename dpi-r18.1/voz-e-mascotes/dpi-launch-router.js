@@ -724,6 +724,20 @@
   extendMenu('quizMenu', '<div class="navrow">', `
     <button class="btn secondary" onclick="location.assign('/expansao-dpi?secao=quiz')">MÓDULOS DO QUIZ</button>`);
 
+  // From the minigame arena, "explore other challenges" returns to the
+  // mode chooser instead of rendering the same arena again.
+  const originalExploreChallenges = root.dpiExploreChallenges;
+  if (typeof originalExploreChallenges === 'function') {
+    root.dpiExploreChallenges = function () {
+      if (/^Arena de minijogos$/i.test(String(root._dpiCurrentGameTitle || '').trim())) {
+        if (typeof root.dpiModeMenu === 'function') return root.dpiModeMenu();
+        if (typeof root.route === 'function') return root.route('modeMenu');
+        return false;
+      }
+      return originalExploreChallenges.apply(this, arguments);
+    };
+  }
+
   if (!mode || !Object.prototype.hasOwnProperty.call(actions, mode)) return;
   root.document.documentElement.classList.add('dpi-route-pending');
 
