@@ -198,10 +198,10 @@
       active = true;
       setQuestionReadOwnership(true);
       activeMode = mode;
-      state.n = items.length;
+      state.n = window.dpiGuestRoundSize?.(items.length) ?? items.length;
       state.i = 0;
       state.score = 0;
-      state.qs = items.map(item => toGameQuestion(item, mode !== 'DPI Integrado'));
+      state.qs = items.slice(0,state.n).map(item => toGameQuestion(item, mode !== 'DPI Integrado'));
       if (mode === 'Detetive da Imagem') renderHotspot();
       else window.renderQ();
     } catch (error) {
@@ -259,6 +259,7 @@
       active = false;
       setQuestionReadOwnership(false);
       clearTimeout(voiceTimer);
+      if (state.i >= state.qs.length && window.dpiGuestLimitReached?.()) return;
       nativeFinish.apply(this, arguments);
       if (wasActive) {
         const panel = document.querySelector('#internal .panel');

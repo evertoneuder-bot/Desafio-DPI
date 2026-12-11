@@ -110,7 +110,8 @@
       restoreRouletteNarrationOwner();
       root.ELXAssistentes?.stop?.();
     }
-    Object.assign(session, { mode, seconds: 60, questions: mode === 'target' ? Array(10).fill(null) : engine.createFreshRound(BANK, { size: 10, historyKey: 'elx-session' }), index: 0, score: 0, correct: 0, reviewed: [], hint: 0, currentHint: '', eliminated: new Set(), answered: false, wrongAttempts: 0 });
+    const roundSize = root.dpiGuestRoundSize?.(10) ?? 10;
+    Object.assign(session, { mode, seconds: 60, questions: mode === 'target' ? Array(roundSize).fill(null) : engine.createFreshRound(BANK, { size: roundSize, historyKey: 'elx-session' }), index: 0, score: 0, correct: 0, reviewed: [], hint: 0, currentHint: '', eliminated: new Set(), answered: false, wrongAttempts: 0 });
     if (mode === 'target') {
       roulette.previousNarrationOwner = root.__dpiQuestionResultFlowInstalled;
       roulette.ownsNarration = true;
@@ -518,12 +519,13 @@
   function finish() {
     stopRouletteMusic();
     clearInterval(session.timer);
+    if (session.index >= session.questions.length && root.dpiGuestLimitReached?.()) return;
     const misses = session.reviewed.map(q => '<li><b>' + esc(q.tema) + ' · ' + esc(q.subtema) + '</b><p>' + esc(q.pergunta) + '</p><p><strong>Resposta:</strong> ' + esc(q.resposta_correta_extenso) + '</p><p>' + esc(q.explicacao || q.dica) + '</p><small>Fonte: ' + esc(q.fonte || q.referencia) + '</small></li>').join('');
     const recap = misses ? '<h4>REVISÃO DO QUE ERROU</h4><ol>' + misses + '</ol>' : session.wrongAttempts ? '<p>Você completou os dez pares depois de ' + session.wrongAttempts + ' associações incorretas.</p>' : '<p>Rodada perfeita. Você acertou todas as decisões.</p>';
-    shell('RODADA CONCLUÍDA', '<div class="dpi-round-summary"><p class="dpi-round-kicker">' + (session.mode === 'target' ? '🎡 ROLETA DPI' : modeNames[session.mode]) + ' · 10 ' + (session.mode === 'association' ? 'PARES' : 'QUESTÕES') + '</p><h3>' + session.correct + ' / ' + session.questions.length + (session.mode === 'association' ? ' pares' : ' acertos') + '</h3><p>' + session.score + ' pontos · ' + session.wrongAttempts + ' tentativas incorretas</p><div class="dpi-round-track"><i style="width:' + Math.round(session.correct / session.questions.length * 100) + '%"></i></div>' + recap + '<button class="btn" onclick="DpiGameRounds.start(\'' + session.mode + '\')">JOGAR OUTRA RODADA</button>' + (session.mode === 'target' ? '' : '<button class="btn secondary" onclick="challenges()">VOLTAR AOS MINIJOGOS</button>') + '</div>');
+    shell('RODADA CONCLUÍDA', '<div class="dpi-round-summary"><p class="dpi-round-kicker">' + (session.mode === 'target' ? '🎡 ROLETA DPI' : modeNames[session.mode]) + ' · ' + session.questions.length + ' ' + (session.mode === 'association' ? 'PARES' : 'QUESTÕES') + '</p><h3>' + session.correct + ' / ' + session.questions.length + (session.mode === 'association' ? ' pares' : ' acertos') + '</h3><p>' + session.score + ' pontos · ' + session.wrongAttempts + ' tentativas incorretas</p><div class="dpi-round-track"><i style="width:' + Math.round(session.correct / session.questions.length * 100) + '%"></i></div>' + recap + '<button class="btn" onclick="DpiGameRounds.start(\'' + session.mode + '\')">JOGAR OUTRA RODADA</button>' + (session.mode === 'target' ? '' : '<button class="btn secondary" onclick="challenges()">VOLTAR AOS MINIJOGOS</button>') + '</div>');
   }
   function startHangman() {
-    const words = engine.createWordRound(BANK, { size: 10 });
+    const words = engine.createWordRound(BANK, { size: root.dpiGuestRoundSize?.(10) ?? 10 });
     if (words.length < 10) { wordShell('FORCA CLÍNICA', '<p>O banco ainda não tem dez termos válidos para esta rodada.</p>', 'Não há dez termos únicos para esta partida.'); return; }
     Object.assign(hangman, { words, index: 0, wins: 0, missed: [], active: true });
     Object.assign(session, { score: 0, wrongAttempts: 0 });
@@ -573,6 +575,7 @@
   }
   function nextWord() { hangman.index++; if (hangman.index >= hangman.words.length) finishHangman(); else renderHangman(); }
   function finishHangman() {
+    if (root.dpiGuestLimitReached?.()) return;
     const items = hangman.missed.map(entry => '<li><b>' + esc(entry.gameWord) + ':</b> ' + esc(entry.dica || entry.resposta_correta_extenso) + '</li>').join('');
     const pct = Math.round(hangman.wins / hangman.words.length * 100);
     wordShell('RODADA DE FORCA CONCLUÍDA', '<div class="dpi-round-summary"><p class="dpi-round-kicker">FORCA · 10 TERMOS</p><h3>' + hangman.wins + ' / 10 descobertos</h3><p>' + session.score + ' pontos</p><div class="dpi-round-track"><i style="width:' + pct + '%"></i></div>' + (items ? '<h4>REVISÃO DOS TERMOS</h4><ol>' + items + '</ol>' : '<p>Você descobriu os dez termos!</p>') + '<button class="btn" onclick="DpiGameRounds.startHangman()">JOGAR OUTRA RODADA</button></div>', 'Rodada finalizada: ' + hangman.wins + ' de 10 termos descobertos.');

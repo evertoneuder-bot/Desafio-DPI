@@ -7,6 +7,44 @@
  const store=api.createStore({getItem:key=>root.localStorage.getItem(key),setItem:(key,value)=>root.localStorage.setItem(key,value)},id=>document.getElementById(id));
  form.addEventListener('input',()=>store.save());form.addEventListener('change',()=>{store.save();configureEvaluationForm()});
  const roles={academic:'Acadêmico(a) de Medicina Veterinária',dpi:'Médico(a)-veterinário(a) — Diagnóstico por Imagem',vet:'Médico(a)-veterinário(a) — Clínica e demais áreas'};
+ const guestLimit=3;
+ const isGuest=()=>!root.prof?.();
+ root.dpiGuestRoundSize=size=>isGuest()?Math.min(size,guestLimit):size;
+ root.dpiGuestLimitReached=()=>{
+  if(!isGuest())return false;
+  root.shell('Fim da demonstração', `<p>Você chegou ao limite de 3 questões ou termos como visitante neste modo. Faça seu cadastro para continuar jogando.</p><button class="btn" onclick="profile()">FAZER CADASTRO</button><button class="btn secondary" onclick="route('modeMenu')">VOLTAR AO MENU</button>`);
+  return true
+ };
+ const startQuiz=root.startQuiz;
+ root.startQuiz=function(size){return startQuiz.call(this,isGuest()?root.dpiGuestRoundSize(Number(size)||10):size)};
+ const caseRender=root.caseRender;
+ root.caseRender=function(){
+  if(isGuest()&&root._caseDeck?.length>guestLimit)root._caseDeck=root._caseDeck.slice(0,guestLimit);
+  return caseRender.apply(this,arguments)
+ };
+ const caseFinish=root.caseFinish;
+ root.caseFinish=function(){
+  if(root._caseIndex>=guestLimit&&root.dpiGuestLimitReached())return;
+  return caseFinish.apply(this,arguments)
+ };
+ const wordSearch=root.miniWordSearch;
+ root.miniWordSearch=function(level){
+  if(level>1&&root.dpiGuestLimitReached())return;
+  return wordSearch.apply(this,arguments)
+ };
+ const crosswordBuild=root.crosswordBuild;
+ root.crosswordBuild=function(words,size,targetCount){return crosswordBuild.call(this,words,size,root.dpiGuestRoundSize(targetCount))};
+ const checkCrossword=root.cwCheck;
+ root.cwCheck=function(){
+  checkCrossword.apply(this,arguments);
+  const feedback=document.getElementById('cwFeedback');
+  if(!feedback||!root._cw?.locked||!isGuest()||feedback.querySelector('[data-dpi-guest-signup]'))return;
+  const signup=document.createElement('button');
+  signup.type='button';signup.className='btn';signup.dataset.dpiGuestSignup='true';
+  signup.textContent='FAÇA SEU CADASTRO PARA CONTINUAR';
+  signup.addEventListener('click',()=>root.profile());
+  feedback.append(signup)
+ };
  const states=new Set('AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' '));
  root.saveProfile=function(){
   const name=document.getElementById('rn')?.value.trim()||'';
