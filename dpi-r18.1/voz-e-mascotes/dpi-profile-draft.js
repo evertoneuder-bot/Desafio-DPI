@@ -7,6 +7,17 @@
  const store=api.createStore({getItem:key=>root.localStorage.getItem(key),setItem:(key,value)=>root.localStorage.setItem(key,value)},id=>document.getElementById(id));
  form.addEventListener('input',()=>store.save());form.addEventListener('change',()=>{store.save();configureEvaluationForm()});
  const roles={academic:'Acadêmico(a) de Medicina Veterinária',dpi:'Médico(a)-veterinário(a) — Diagnóstico por Imagem',vet:'Médico(a)-veterinário(a) — Clínica e demais áreas'};
+ const guestSessionKey='dpiVisitorTestV1';
+ const query=new URLSearchParams(root.location.search);
+ let visitorTest=query.get('visitante')==='1';
+ if(visitorTest){
+  try{root.sessionStorage.setItem(guestSessionKey,'1')}catch{}
+  try{query.delete('visitante');root.history.replaceState(null,'',root.location.pathname+'?'+query.toString()+root.location.hash)}catch{}
+ }
+ else{try{visitorTest=root.sessionStorage.getItem(guestSessionKey)==='1'}catch{}}
+ const savedProfile=root.prof;
+ root.prof=function(){return visitorTest?null:savedProfile.apply(this,arguments)};
+ root.dpiIsVisitorTest=()=>visitorTest;
  const guestLimit=3;
  const isGuest=()=>!root.prof?.();
  root.dpiGuestRoundSize=size=>isGuest()?Math.min(size,guestLimit):size;
@@ -73,9 +84,9 @@
    if(error)error.textContent='Confira o WhatsApp informado e inclua o DDD.';
    return
   }
-  const phone=root.prof?.()?.phone||'';
+  const phone=savedProfile()?.phone||'';
   const profile={name,cat,email,whatsapp,phone,crmv,uf,updatedAt:new Date().toISOString(),storageScope:'local-browser-only',temporaryEvaluationProfile:true};
-  try{root.localStorage.setItem('dpiProfileV8',JSON.stringify(profile));root._dpiMatchedProfile=null;store.save()}catch{if(error)error.textContent='Não foi possível salvar o perfil neste navegador.';return}
+  try{root.localStorage.setItem('dpiProfileV8',JSON.stringify(profile));visitorTest=false;try{root.sessionStorage.removeItem(guestSessionKey)}catch{}root._dpiMatchedProfile=null;store.save()}catch{if(error)error.textContent='Não foi possível salvar o perfil neste navegador.';return}
   if(error)error.textContent='';
   root.continueAsGuest?.();
  };
@@ -132,7 +143,7 @@
  configureEvaluationForm();
  for(const key of ['profile','editProfile']){
   const original=root[key];if(typeof original!=='function')continue;
-  root[key]=function(){const value=original.apply(this,arguments);if(form.classList.contains('on')){if(key==='profile')store.restore();configureEvaluationForm()}else if(key==='profile')trimProfileDetails();return value}
+  root[key]=function(){const value=original.apply(this,arguments);if(form.classList.contains('on')){if(key==='profile'&&!visitorTest)store.restore();configureEvaluationForm()}else if(key==='profile')trimProfileDetails();return value}
  }
  function trimProfileDetails(){
   const current=(()=>{try{return JSON.parse(root.localStorage.getItem('dpiProfileV8')||'null')}catch{return null}})();
@@ -146,7 +157,7 @@
   }
  }
  root.addEventListener('pagehide',()=>{if(form.classList.contains('on'))store.save()});
- if(form.classList.contains('on')){store.restore();configureEvaluationForm()}
+ if(form.classList.contains('on')){if(!visitorTest)store.restore();configureEvaluationForm()}
 })(typeof window!=='undefined'?window:this,function(){
  'use strict';
  const ids=['rn','rc','remail','rwhatsapp','rphone','rcrmv','ruf','rconsent'],key='dpiProfileDraftV1';

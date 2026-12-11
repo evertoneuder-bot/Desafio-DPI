@@ -92,9 +92,12 @@
       catch(error){if(current!==revision)return false;recordTiming('failedMs',currentTiming);if(error?.name==='NotAllowedError'){pending=true;emit('blocked');return false;}pending=false;emit('error');throw error;}
     }
     function activate(){
+      const target=element();
+      // The browser can suspend an already prepared audio output after navigation or tab switches.
+      ensureAudioGraph(target);
       if(pending)return attempt();
       if(prepared)return Promise.resolve(true);
-      const target=element();ensureAudioGraph(target);prepared=true;target.src=silence;
+      prepared=true;target.src=silence;
       const current=revision;
       // play() is invoked synchronously inside the trusted click handler.
       return Promise.resolve(target.play()).then(()=>{if(current===revision&&target.src===silence)target.pause();return true;},()=>{prepared=false;return false;});

@@ -68,3 +68,26 @@ test('correlates safe TTS Server-Timing metrics with browser playback turn',asyn
   assert(!('src' in turn)&&!('text' in turn)&&!('url' in turn.api));
   assert.equal(JSON.parse(fakeWindow.document.body.dataset.dpiAudioTiming)[0].api.serverTiming.synthesis_headers,850);
 });
+test('a new trusted interaction resumes a suspended prepared audio output', async()=>{
+  let context;
+  let resumes=0;
+  class FakeContext {
+    constructor(){context=this;this.state='suspended';this.destination={};}
+    createMediaElementSource(){return {connect(){}};}
+    createGain(){return {gain:{setTargetAtTime(){}},connect(){}};}
+    createDynamicsCompressor(){return {threshold:{},knee:{},ratio:{},attack:{},release:{},connect(){}};}
+    resume(){resumes++;this.state='running';return Promise.resolve();}
+  }
+  const window={
+    Audio:FakeAudio,AudioContext:FakeContext,
+    document:{getElementById:()=>null,addEventListener(){}},addEventListener(){}
+  };
+  const source=fs.readFileSync(require.resolve('../dpi-r18.1/voz-e-mascotes/dpi-audio-playback.js'),'utf8');
+  vm.runInNewContext(source,{window});
+  await window.ELXVoicePlayback.activate();
+  assert.equal(resumes,1);
+  context.state='suspended';
+  await window.ELXVoicePlayback.activate();
+  assert.equal(context.state,'running');
+  assert.equal(resumes,2);
+});

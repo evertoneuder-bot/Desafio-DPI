@@ -5,7 +5,7 @@ const modules=[
 {title:'Telerradiologia clínica',path:'../dados/novos-desafios/telerradiologia-clinica.json'},
 {title:'Olhar Diagnóstico',path:'../dados/novos-desafios/desafio-do-olhar.json',visual:true}
 ];
-function hasLocalProfile(){try{return Boolean(JSON.parse(localStorage.getItem('dpiProfileV8')||'null'))}catch{return false}}
+function hasLocalProfile(){try{return sessionStorage.getItem('dpiVisitorTestV1')!=='1'&&Boolean(JSON.parse(localStorage.getItem('dpiProfileV8')||'null'))}catch{return false}}
 const root=document.getElementById('modules');
 const sectionFilter=new URLSearchParams(location.search).get('secao')||'quiz';
 const status=document.getElementById('error');

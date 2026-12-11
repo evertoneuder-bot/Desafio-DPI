@@ -12,7 +12,7 @@ const bank={"Olhar Diagnóstico": [{"id": "466", "question": "Qual padrão de fr
 const byId=id=>document.getElementById(id);
 const game=byId('game'),item=byId('item'),card=byId('card');
 let guest=true;
-try{guest=!JSON.parse(localStorage.getItem('dpiProfileV8')||'null')}catch{}
+try{guest=sessionStorage.getItem('dpiVisitorTestV1')==='1'||!JSON.parse(localStorage.getItem('dpiProfileV8')||'null')}catch{}
 if(guest){
  for(const name of Object.keys(bank))bank[name]=bank[name].slice(0,3);
  const signup=document.createElement('a');

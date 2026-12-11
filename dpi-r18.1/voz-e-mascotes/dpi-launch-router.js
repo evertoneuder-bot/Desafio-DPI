@@ -778,6 +778,7 @@
   }
 
   function startFromPresentation() {
+    if (root.dpiIsVisitorTest?.()) return showDpiModeMenu();
     if (typeof root.prof !== 'function' || typeof root.profile !== 'function') return false;
     if (root.prof()) { return root.route ? root.route('modeMenu') : showDpiModeMenu(); }
     root.profile();
