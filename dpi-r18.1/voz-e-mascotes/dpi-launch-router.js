@@ -760,6 +760,18 @@
       return result;
     };
   }
+  const exploreChallenges = root.dpiExploreChallenges;
+  if (typeof exploreChallenges === 'function') {
+    root.dpiExploreChallenges = async function () {
+      await exploreChallenges.apply(this, arguments);
+      const heading = root.document.querySelector('#internal .dpi-play-content h2');
+      if (!heading || heading.textContent.trim() !== 'Arena de minijogos') return;
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: 'start' });
+    };
+  }
+
   const originalRoute = root.route;
   if (typeof originalRoute === 'function') {
     root.route = function (destination) {
