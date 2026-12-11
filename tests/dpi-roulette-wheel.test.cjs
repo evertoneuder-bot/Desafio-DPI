@@ -3,12 +3,11 @@ const fs = require('node:fs');
 const test = require('node:test');
 const vm = require('node:vm');
 
-test('roulette waits for the whole introduction and draws a topic with a second wheel click', () => {
+test('roulette interrupts its introduction on the first click and draws a topic on the second', () => {
   const timers = new Map();
-  const controls = [{ disabled: false, dataset: {} }, { disabled: true, dataset: {} }];
   const heading = { textContent: '' };
   const status = { textContent: '' };
-  let done, markup, wheel;
+  let speaking = false, markup, wheel;
   class Wheel extends EventTarget {
     classList = new Set();
     style = {};
@@ -21,15 +20,16 @@ test('roulette waits for the whole introduction and draws a topic with a second 
   window.document = {
     getElementById: id => ({ dpiRouletteWheel: wheel, dpiRouletteStatus: status })[id] || null,
     querySelector: selector => selector.includes('h2') ? heading : null,
-    querySelectorAll: selector => selector.includes('intro-lock') ? controls.filter(item => item.dataset.rouletteIntroLock) : controls
+    querySelectorAll: () => []
   };
   window.DpiRoundEngine = {};
   window.ELXAssistentes = {
-    speak(text, persona, scientific, onDone) {
+    speak(text) {
       assert.match(text, /Toque na roleta para girar/);
-      done = onDone;
+      speaking = true;
       return true;
     },
+    stop() { speaking = false; },
     isEnabled: () => false
   };
   window.getComputedStyle = () => ({ transform: 'matrix(0, 1, -1, 0, 0, 0)' });
@@ -52,18 +52,11 @@ test('roulette waits for the whole introduction and draws a topic with a second 
   window.DpiGameRounds.start('target');
   assert.match(markup, /<button[^>]+id="dpiRouletteWheel"/);
   assert.doesNotMatch(markup, /dpiRouletteGenerate|dpiRouletteStop|>DESAFIOS</);
-  assert.equal(wheel.disabled, true);
-  assert.equal(controls[0].disabled, true);
-  wheel.click();
-  assert.equal(wheel.classList.has('is-spinning'), false);
-  window.dispatchEvent(new Event('elx-speech-start'));
-  window.dispatchEvent(new Event('elx-speech-end'));
-  assert.equal(wheel.disabled, true);
-  done();
-  assert.equal(controls[0].disabled, false);
-  assert.equal(controls[1].disabled, true);
+  assert.equal(wheel.disabled, false);
+  assert.equal(speaking, true);
   const topics = [...markup.matchAll(/class="dpi-roulette-label"[^>]*>([^<]+)/g)].map(match => match[1]);
   wheel.click();
+  assert.equal(speaking, false);
   assert.equal(wheel.classList.has('is-spinning'), true);
   assert.equal(wheel.ariaLabel, 'Parar roleta');
   wheel.click();
@@ -71,17 +64,4 @@ test('roulette waits for the whole introduction and draws a topic with a second 
   assert.equal(wheel.style.transform, 'rotate(90deg)');
   timers.get(450)();
   assert.equal(window.DpiGameRounds.getSession().questions[0].subtema, topics[1]);
-  controls[0] = { disabled: false, dataset: {} };
-  controls[1] = { disabled: true, dataset: {} };
-
-  window.DpiGameRounds.start('target');
-  window.dispatchEvent(new Event('elx-speech-start'));
-  assert.equal(wheel.disabled, true);
-  assert.equal(timers.has(10000), false);
-  timers.get(20000)();
-  assert.equal(wheel.disabled, false);
-  assert.equal(controls[0].disabled, false);
-  assert.equal(controls[1].disabled, true);
-  wheel.click();
-  assert.equal(wheel.classList.has('is-spinning'), true);
 });

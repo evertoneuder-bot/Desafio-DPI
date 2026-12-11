@@ -405,10 +405,13 @@
       Object.assign(close.style, { position:'sticky', float:'right', top:'0', zIndex:'2', width:'42px', height:'42px', margin:'-10px -8px 6px 10px', border:'1px solid #8cb8c5', borderRadius:'50%', background:'#fff', color:'#17364d', font:'700 26px/1 Arial,sans-serif', cursor:'pointer' });
       const isHotspot = node.hasAttribute('data-dpi-hotspot-result');
       const next = node.querySelector('#dpi-approved-hotspot-next,button[onclick*="nextQuestion"],button[onclick*="caseRender"],button[onclick*="DpiGameRounds.next"],button[onclick*="nextAssociation"]');
+      let stopExplanation = () => {};
       const removeResult = () => {
+        stopExplanation();
         overlay.remove();
         if (node.isConnected) node.remove();
       };
+      next?.addEventListener('click', () => stopExplanation(), { capture:true, once:true });
       next?.addEventListener('click', removeResult, { once:true });
       let exit = [...node.querySelectorAll('button')].find(button => /\bSAIR\b/i.test(button.textContent));
       if (!isHotspot && !exit && next && typeof root.showHome === 'function') {
@@ -419,6 +422,7 @@
         exit.addEventListener('click', () => root.showHome());
         next.insertAdjacentElement('afterend', exit);
       }
+      exit?.addEventListener('click', () => stopExplanation(), { capture:true, once:true });
       exit?.addEventListener('click', removeResult, { once:true });
       const dismiss = () => {
         try { if (next && !next.disabled) next.click(); }
@@ -451,25 +455,9 @@
       const voice = assistant();
       if (!voice?.isEnabled?.() || !explanation) return;
 
-      const controls = [close, ...node.querySelectorAll('button, a[href]')];
-      const visibility = controls.map(control => ({
-        control,
-        hidden: control.hidden,
-        display: control.style.getPropertyValue('display'),
-        priority: control.style.getPropertyPriority('display')
-      }));
-      const enabled = controls.filter(control => 'disabled' in control && !control.disabled);
-      enabled.forEach(control => { control.disabled = true; });
-      visibility.forEach(({control}) => {
-        control.hidden = true;
-        control.style.setProperty('display', 'none', 'important');
-      });
       const status = doc.createElement('p');
       status.setAttribute('role', 'status');
-      status.textContent = 'Aguarde o final da explicação para prosseguir.';
       card.append(status);
-      card.tabIndex = -1;
-      card.focus({ preventScroll:true });
       const background = [...doc.body.children].filter(element => element !== overlay && !element.inert);
       background.forEach(element => { element.inert = true; });
       let unlocked = false;
@@ -484,14 +472,13 @@
         root.removeEventListener('elx-voice-unavailable', unavailable);
         root.removeEventListener('elx-speech-start', recordExplanationStart);
         background.forEach(element => { element.inert = false; });
-        enabled.forEach(control => { control.disabled = false; });
-        visibility.forEach(({control, hidden, display, priority}) => {
-          control.hidden = hidden;
-          control.style.setProperty('display', display, priority);
-        });
         status.textContent = message;
-        (next || close).focus({ preventScroll:true });
       }
+      stopExplanation = () => {
+        if (unlocked) return;
+        unlock('');
+        voice.stop();
+      };
       function unavailable() {
         unlock('Áudio indisponível. Leia a explicação na tela para continuar.');
       }
@@ -617,6 +604,12 @@
 
     // The legacy inline handler points at a function scoped inside its script.
     // Route the visible case/question button through the public question reader.
+    doc.addEventListener('click', event => {
+      const answer = event.target?.closest?.('#internal button.option, #internal button.dpi-case-option, #internal button.dpi-round-option, #dpi-approved-hotspot-stage');
+      if (!answer || answer.disabled) return;
+      ++narrationGeneration;
+      assistant()?.stop?.();
+    }, true);
     doc.addEventListener('click', event => {
       const trigger = event.target?.closest?.('#internal .dpi-case-trigger');
       if (!trigger) return;
@@ -785,9 +778,6 @@
   }
 
   function startFromPresentation() {
-    // Evaluation preview only: enter directly without creating or changing a profile.
-    const evaluationGuestAccess = true;
-    if (evaluationGuestAccess) return showDpiModeMenu();
     if (typeof root.prof !== 'function' || typeof root.profile !== 'function') return false;
     if (root.prof()) { return root.route ? root.route('modeMenu') : showDpiModeMenu(); }
     root.profile();

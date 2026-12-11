@@ -115,7 +115,7 @@
       roulette.previousNarrationOwner = root.__dpiQuestionResultFlowInstalled;
       roulette.ownsNarration = true;
       root.__dpiQuestionResultFlowInstalled = true;
-      Object.assign(roulette, { pool: (Array.isArray(BANK) ? BANK : []).filter(q => q && q.id && q.subtema && q.pergunta && ['A','B','C','D'].includes(String(q.letra_correta || '').toUpperCase())), topics: [], usedIds: new Set(), usedTopics: new Set(), selectedTopic: '', phase: 'intro', voiceStarted: false, seconds: 20, rotation: 0 });
+      Object.assign(roulette, { pool: (Array.isArray(BANK) ? BANK : []).filter(q => q && q.id && q.subtema && q.pergunta && ['A','B','C','D'].includes(String(q.letra_correta || '').toUpperCase())), topics: [], usedIds: new Set(), usedTopics: new Set(), selectedTopic: '', phase: 'ready', voiceStarted: false, seconds: 20, rotation: 0 });
       watchRouletteExit();
     }
     if (!session.questions.length) {
@@ -211,7 +211,7 @@
     const choices = [q.alternativa_a, q.alternativa_b, q.alternativa_c, q.alternativa_d];
     let stage = '';
     if (session.mode === 'target') {
-      stage = '<div class="dpi-roulette-picked"><span>TEMA SORTEADO</span><b>' + esc(roulette.selectedTopic) + '</b></div><p class="dpi-round-instruction">Responda à pergunta sobre o tema sorteado.</p><div class="dpi-roulette-clock" id="dpiRouletteClock" hidden><span>⏱</span><b id="dpiRouletteSeconds">20</b><span>s</span></div><div class="dpi-roulette-time-track" id="dpiRouletteTrack" role="progressbar" aria-label="Tempo para responder" aria-valuemin="0" aria-valuemax="20" aria-valuenow="20" hidden><i id="dpiRouletteBar"></i></div><div class="dpi-round-options">' + choices.map((v, i) => '<button class="dpi-round-option dpi-target-dot dpi-roulette-answer" data-choice="' + i + '" onclick="DpiGameRounds.answer(' + i + ')" disabled><b>' + letters[i] + '</b><span>' + esc(v) + '</span></button>').join('') + '</div>';
+      stage = '<div class="dpi-roulette-picked"><span>TEMA SORTEADO</span><b>' + esc(roulette.selectedTopic) + '</b></div><p class="dpi-round-instruction">Responda à pergunta sobre o tema sorteado.</p><div class="dpi-roulette-clock" id="dpiRouletteClock" hidden><span>⏱</span><b id="dpiRouletteSeconds">20</b><span>s</span></div><div class="dpi-roulette-time-track" id="dpiRouletteTrack" role="progressbar" aria-label="Tempo para responder" aria-valuemin="0" aria-valuemax="20" aria-valuenow="20" hidden><i id="dpiRouletteBar"></i></div><div class="dpi-round-options">' + choices.map((v, i) => '<button class="dpi-round-option dpi-target-dot dpi-roulette-answer" data-choice="' + i + '" onclick="DpiGameRounds.answer(' + i + ')"><b>' + letters[i] + '</b><span>' + esc(v) + '</span></button>').join('') + '</div>';
     } else if (session.mode === 'elimination') {
       stage = '<p class="dpi-round-instruction">Elimine as alternativas incorretas. Se eliminar a resposta correta, esta questão termina.</p><div class="dpi-round-options">' + choices.map((v, i) => '<button class="dpi-round-option" data-choice="' + i + '" onclick="DpiGameRounds.eliminate(' + i + ')"><b>' + letters[i] + '</b><span>' + esc(v) + '</span></button>').join('') + '</div>';
     } else if (session.mode === 'diagnosis') {
@@ -232,9 +232,10 @@
         root.dpiReadQuestion?.();
         clearTimeout(roulette.fallbackTimer);
         roulette.fallbackTimer = setTimeout(() => {
-          if (roulette.phase !== 'narrating' || roulette.voiceStarted) return;
+          if (roulette.phase !== 'narrating') return;
+          root.ELXAssistentes?.stop?.();
           startRouletteTimer();
-        }, 10000);
+        }, 25000);
       } else startRouletteTimer();
     }
     if (session.mode === 'lightning') {
@@ -291,18 +292,17 @@
       const left = 50 + Math.sin(rad) * 32, top = 50 - Math.cos(rad) * 32;
       return '<span class="dpi-roulette-label" style="left:' + left.toFixed(2) + '%;top:' + top.toFixed(2) + '%">' + esc(topic.label) + '</span>';
     }).join('');
-    return '<div class="dpi-roulette-pointer" aria-hidden="true"></div><button type="button" class="dpi-roulette-wheel" id="dpiRouletteWheel" style="--wheel-step:' + step + 'deg;background:conic-gradient(' + stops + ')" ' + (roulette.phase === 'intro' ? 'disabled ' : '') + 'aria-label="Girar roleta. Temas: ' + esc(topics.map(topic => topic.label).join(', ')) + '">' + labels + '<span class="dpi-roulette-hub" aria-hidden="true"></span></button><p class="dpi-round-source">Temas desta rodada: ' + esc(topics.map(topic => topic.label).join(' · ')) + '</p>';
+    return '<div class="dpi-roulette-pointer" aria-hidden="true"></div><button type="button" class="dpi-roulette-wheel" id="dpiRouletteWheel" style="--wheel-step:' + step + 'deg;background:conic-gradient(' + stops + ')" aria-label="Girar roleta. Temas: ' + esc(topics.map(topic => topic.label).join(', ')) + '">' + labels + '<span class="dpi-roulette-hub" aria-hidden="true"></span></button><p class="dpi-round-source">Temas desta rodada: ' + esc(topics.map(topic => topic.label).join(' · ')) + '</p>';
   }
   function renderRoulette() {
     clearInterval(session.timer);
     roulette.topics = getRouletteTopics();
     if (!roulette.topics.length) return finish();
-    const intro = roulette.phase === 'intro';
     const body = '<section class="dpi-round-session">' + progress()
       + '<p class="dpi-round-instruction dpi-round-question">' + esc(rouletteInstruction) + '</p>'
       + '<div class="dpi-roulette-area">' + wheelMarkup(roulette.topics) + '</div>'
       + '<p class="dpi-round-source" id="dpiRouletteStatus" role="status" aria-live="polite">'
-      + (intro ? 'Aguarde o fim da explicação.' : '') + '</p></section>';
+      + '</p></section>';
     shell(modeNames.target, body);
     const heading = root.document.querySelector('#internal .dpi-game-panel h2');
     if (heading) heading.textContent = '🎡 ROLETA DPI';
@@ -311,40 +311,7 @@
       if (roulette.phase === 'spinning') stopRoulette();
       else generateRoulette();
     });
-    if (!intro) return;
-    const lockedControls = root.document.querySelectorAll('#internal .dpi-play-tools button, #internal .navrow button, #internal .dpi-surrender-footer button, #internal .dpi-play-footer button');
-    lockedControls.forEach(button => {
-      if (!button.disabled) {
-        button.disabled = true;
-        button.dataset.rouletteIntroLock = 'true';
-      }
-    });
-    // A paused or interrupted introduction may never call its completion callback.
-    scheduleRouletteIntroRelease(10000);
-    if (!root.ELXAssistentes?.speak?.(rouletteInstruction, undefined, false, () => {
-      if (root.document.getElementById('dpiRouletteWheel') === wheel) enableRouletteGenerate();
-    })) enableRouletteGenerate();
-  }
-  function scheduleRouletteIntroRelease(delay) {
-    clearTimeout(roulette.fallbackTimer);
-    roulette.fallbackTimer = setTimeout(() => {
-      if (!activeRouletteView() || roulette.phase !== 'intro') return;
-      root.ELXAssistentes?.stop?.();
-      enableRouletteGenerate();
-    }, delay);
-  }
-  function enableRouletteGenerate() {
-    if (!activeRouletteView() || roulette.phase !== 'intro') return;
-    clearTimeout(roulette.fallbackTimer);
-    roulette.phase = 'ready';
-    const wheel = root.document.getElementById('dpiRouletteWheel');
-    const status = root.document.getElementById('dpiRouletteStatus');
-    if (wheel) wheel.disabled = false;
-    if (status) status.textContent = '';
-    root.document.querySelectorAll('#internal [data-roulette-intro-lock]').forEach(button => {
-      delete button.dataset.rouletteIntroLock;
-      button.disabled = false;
-    });
+    if (session.index === 0) root.ELXAssistentes?.speak?.(rouletteInstruction);
   }
   function generateRoulette() {
     if (!activeRouletteView() || roulette.phase !== 'ready') return;
@@ -352,6 +319,7 @@
     const status = root.document.getElementById('dpiRouletteStatus');
     if (!wheel || !roulette.topics.length) return;
     roulette.phase = 'spinning';
+    root.ELXAssistentes?.stop?.();
     wheel.setAttribute('aria-label', 'Parar roleta');
     if (status) status.textContent = 'Toque na roleta para parar.';
     startRouletteMusic();
@@ -418,8 +386,7 @@
   }
   root.addEventListener('elx-speech-start', () => {
     if (!activeRouletteView()) return;
-    if (roulette.phase === 'intro' && !roulette.voiceStarted) scheduleRouletteIntroRelease(20000);
-    if (['intro','narrating'].includes(roulette.phase)) roulette.voiceStarted = true;
+    if (roulette.phase === 'narrating') roulette.voiceStarted = true;
     duckRouletteMusic(true);
   });
   root.addEventListener('elx-speech-end', () => {
@@ -429,8 +396,7 @@
   });
   root.addEventListener('elx-voice-unavailable', () => {
     if (!activeRouletteView()) return;
-    if (roulette.phase === 'intro') enableRouletteGenerate();
-    else if (roulette.phase === 'narrating') startRouletteTimer();
+    if (roulette.phase === 'narrating') startRouletteTimer();
   });
   function showChoices() {
     const q = session.questions[session.index];
@@ -450,6 +416,10 @@
   }
   async function submit(index, title, resultOverride, alreadyConfirmed = false) {
     if (session.answered || session.confirming) return;
+    if (session.mode === 'target' && roulette.phase === 'narrating' && index >= 0) {
+      root.ELXAssistentes?.stop?.();
+      startRouletteTimer();
+    }
     if (session.mode === 'target' && roulette.phase !== 'answering' && index >= 0 && resultOverride === undefined) return;
     if (session.mode !== 'lightning' && resultOverride === undefined && index >= 0 && !alreadyConfirmed) {
       const q = session.questions[session.index];

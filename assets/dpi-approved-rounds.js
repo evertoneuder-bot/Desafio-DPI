@@ -15,9 +15,6 @@
   let voiceTimer = 0;
   let lastHotspot = null;
   const hotspotMarks = new Map();
-  let awaitingFeedbackSpeech = false;
-  let feedbackSpeechStarted = false;
-  let feedbackFallbackTimer = 0;
   let nativeRenderQ;
   let nativeReadQuestion;
   let nativeChallenges;
@@ -95,9 +92,6 @@
     window.ELXAssistentes?.stop?.();
     lastHotspot = null;
     hotspotMarks.clear();
-    awaitingFeedbackSpeech = false;
-    feedbackSpeechStarted = false;
-    clearTimeout(feedbackFallbackTimer);
     const imagePath = q.imagens?.[0]?.path || '';
     const body = `<p class="dpi-game-intro">Questão ${state.i + 1} de ${state.n} · Pontuação: ${state.score}</p><h2 class="question-text">${esc(q.pergunta)}</h2><p>Toque ou clique na imagem para colocar um X.</p><div id="dpi-approved-hotspot-stage" style="position:relative;width:min(100%,800px);margin:12px auto 18px;line-height:0;touch-action:manipulation;user-select:none;cursor:crosshair"><img id="dpi-approved-hotspot-image" src="${esc(imagePath)}" alt="${esc(q.imagens?.[0]?.alt || 'Imagem radiográfica para localização do achado')}" draggable="false" style="display:block;width:100%;height:auto;object-fit:initial;border-radius:12px;touch-action:manipulation;pointer-events:none;user-select:none;-webkit-user-drag:none"><svg id="dpi-approved-hotspot-markers" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none"><path id="dpi-approved-hotspot-draft" d="" fill="none" stroke="#ff7180" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="display:none"></path></svg></div><p id="dpi-approved-hotspot-feedback" role="status" aria-live="polite"></p><div class="navrow"><button type="button" id="dpi-approved-hotspot-next" class="btn" disabled>PRÓXIMA MISSÃO →</button></div>`;
     shell(`DETETIVE DA IMAGEM · ${state.i + 1} / ${state.n}`, body);
@@ -180,22 +174,11 @@
       if (hit && next) result.append(next);
       feedback.replaceChildren(result);
     }
-    const voiceOn = hit && state.voice && window.ELXAssistentes?.isEnabled?.() !== false;
-    awaitingFeedbackSpeech = voiceOn;
-    feedbackSpeechStarted = false;
-    if (next) next.disabled = voiceOn || !hit;
-    clearTimeout(feedbackFallbackTimer);
-    if (voiceOn) feedbackFallbackTimer = setTimeout(() => {
-      awaitingFeedbackSpeech = false;
-      const control = document.getElementById('dpi-approved-hotspot-next');
-      if (control) control.disabled = !lastHotspot?.hit;
-    }, 15000);
+    if (next) next.disabled = !hit;
     if (hit) {
       clearTimeout(voiceTimer);
-      if (voiceOn && !window.ELXAssistentes?.speak?.(explanation)) {
-        awaitingFeedbackSpeech = false;
-        clearTimeout(feedbackFallbackTimer);
-        if (next) next.disabled = false;
+      if (state.voice && window.ELXAssistentes?.isEnabled?.() !== false) {
+        window.ELXAssistentes?.speak?.(explanation);
       }
     }
     if (state.fx) window.partyFx?.(hit);
@@ -255,24 +238,6 @@
       window.dpiShowHintDialog(hint);
       if (window.ELXAssistentes?.isEnabled?.()) window.ELXAssistentes.speak(hint);
     };
-    window.addEventListener('elx-speech-start', () => {
-      if (active && activeMode === 'Detetive da Imagem' && awaitingFeedbackSpeech) feedbackSpeechStarted = true;
-    });
-    window.addEventListener('elx-speech-end', () => {
-      if (!active || activeMode !== 'Detetive da Imagem' || !awaitingFeedbackSpeech || !feedbackSpeechStarted) return;
-      awaitingFeedbackSpeech = false;
-      clearTimeout(feedbackFallbackTimer);
-      const next = document.getElementById('dpi-approved-hotspot-next');
-      if (next) next.disabled = !lastHotspot?.hit;
-    });
-    window.addEventListener('elx-voice-unavailable', () => {
-      if (!active || activeMode !== 'Detetive da Imagem' || !awaitingFeedbackSpeech) return;
-      awaitingFeedbackSpeech = false;
-      clearTimeout(feedbackFallbackTimer);
-      const next = document.getElementById('dpi-approved-hotspot-next');
-      if (next) next.disabled = !lastHotspot?.hit;
-    });
-
     window.dpiReadQuestion = function () {
       if (!active) return nativeReadQuestion?.();
       clearTimeout(voiceTimer);
@@ -309,7 +274,6 @@
     };
     window.dpiApprovedRoundActive = () => active;
     window.challenges = function () {
-      clearTimeout(feedbackFallbackTimer);
       active = false;
       setQuestionReadOwnership(false);
       clearTimeout(voiceTimer);

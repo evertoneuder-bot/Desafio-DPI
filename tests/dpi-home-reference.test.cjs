@@ -101,6 +101,7 @@ test('a rota start configura a identificação e a rota de recurso abre a funç�
     return { root, classes, assigned, get menuOpened() { return menuOpened; }, get registrationOpen() { return registrationOpen; }, get homeOpened() { return homeOpened; }, get featureOpened() { return featureOpened; } };
   }
   const start = contextFor('?mode=start&return=dpi');
+  assert.equal(start.registrationOpen, true);
   assert.equal(start.root.afterReg, 'modeMenu');
   assert.equal(start.homeOpened, false);
   assert.equal(start.classes.has('dpi-route-pending'), false);
