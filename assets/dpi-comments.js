@@ -22,10 +22,10 @@
   const dialog=document.createElement('dialog');
   dialog.id='dpi-comments';
   dialog.setAttribute('aria-labelledby','dpi-comment-title');
-  dialog.innerHTML=`<h2 id="dpi-comment-title">Comentários</h2>
-  <p>Seu comentário ajuda a identificar possíveis erros e aprimorar o Desafio DPI. Conte em qual etapa você estava, o que aconteceu e o que esperava que acontecesse.</p>
-  <p>Se tiver uma referência, cole o link na mensagem ou anexe um PDF. Não inclua dados pessoais, de tutores ou de pacientes.</p>
-  <small>As respostas são privadas e vão para Euder. Escolha como comentar. O formulário abre em outra aba.</small>
+  dialog.innerHTML=`<h2 id="dpi-comment-title">Ajude a aprimorar o Desafio DPI!</h2>
+  <p><strong>Faça parte da construção deste projeto!</strong> Seu conhecimento, sua experiência e seu aprendizado podem contribuir para identificar possíveis erros e aprimorar o jogo. Conte em qual etapa você estava, o que aconteceu, o que esperava que acontecesse e, se possível, apresente sua sugestão de melhoria.</p>
+  <p>Compartilhe referências científicas, links ou documentos em PDF, quando aplicável. Não inclua dados pessoais, de tutores ou de pacientes.</p><p>Nosso objetivo é construir, de forma colaborativa, uma ferramenta de aprendizado e disseminação do conhecimento, disponibilizada gratuitamente a todos nesta fase do projeto.</p>
+  <p><strong>Importante:</strong> este é um canal exclusivamente colaborativo. As contribuições serão destinadas à análise, à correção e ao desenvolvimento do jogo, sem respostas individuais ou atendimento personalizado.</p><p>Aprenda, compartilhe e participe dessa construção com a gente!</p><small>As contribuições são destinadas ao responsável pelo projeto. Escolha como colaborar. O formulário abre em outra aba.</small>
   <a href="https://docs.google.com/forms/d/e/1FAIpQLSfclx3_U0IZd9tDclW6gM7L1C2sylG2O0vrkS7AMYBhLD0b_Q/viewform" target="_blank" rel="noopener noreferrer">Comentar com texto ou links</a>
   <a href="https://docs.google.com/forms/d/e/1FAIpQLSfdtkwxymtF-yoTCx6RYC6OdhYBEQ7GFio-6EhFhjyP9px1dA/viewform" target="_blank" rel="noopener noreferrer" aria-describedby="dpi-pdf-info">Comentar e anexar PDF</a>
   <small id="dpi-pdf-info">Um PDF de até 10 MB. O anexo exige login no Google e pode identificar sua conta. Envie apenas arquivos que você pode compartilhar.</small>
@@ -51,7 +51,7 @@
       if(footer.nextElementSibling?.classList.contains('dpi-comment-row'))continue;
       const row=document.createElement('div');
       row.className='dpi-comment-row';
-      row.innerHTML=`<button class="dpi-comment-trigger" type="button" aria-haspopup="dialog" aria-controls="dpi-comments"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 2h10a3 3 0 013 3v7a3 3 0 01-3 3H9l-5 3v-3a3 3 0 01-2-3V5a3 3 0 013-3Z"/><path d="M6 7h8M6 10h5"/></svg>Comentários</button>`;
+      row.innerHTML=`<button class="dpi-comment-trigger" type="button" aria-haspopup="dialog" aria-controls="dpi-comments"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 2h10a3 3 0 013 3v7a3 3 0 01-3 3H9l-5 3v-3a3 3 0 01-2-3V5a3 3 0 013-3Z"/><path d="M6 7h8M6 10h5"/></svg>Colabore com o Desafio DPI</button>`;
       row.firstElementChild.onclick=()=>dialog.showModal();
       footer.after(row);
       if(footer.matches('.dpi-play-footer,.dpi-wordgame-footer')){
