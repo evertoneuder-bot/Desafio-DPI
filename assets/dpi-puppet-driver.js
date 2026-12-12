@@ -9,7 +9,7 @@ const desktop=matchMedia('(hover:hover) and (pointer:fine)');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 // Explicit opt-in for the current page only. Do not write to localStorage.
 const motionPreview = new URLSearchParams(window.location?.search || '').get('movimentos') === 'ativados';
-if (motionPreview) doc.documentElement.dataset.dpiMascotMotion = 'full';
+if (motionPreview || desktop.matches) doc.documentElement.dataset.dpiMascotMotion = 'full';
 let last=0,screenKey='',phase='',speech=false,persona='male',audio=null,envelope=null,clip='',epoch=0,speechTime=0,level=0,hoverAt=-100;
 const pendingEnvelopes=new Map(),actions=new Map();
 const visualPoses=new Set(['POINT_UP','POINT_UP_RIGHT','POINT_RIGHT','POINT_LEFT','CROSSED','PRESENT','ARM_RIGHT','ARM_UP','FACE']);
