@@ -63,7 +63,15 @@
   const intro=[
   {
     "persona": "male",
-    "text": "Faça parte da evolução do Desafio DPI! O Desafio DPI foi desenvolvido com fundamentação científica, referências bibliográficas e conhecimentos técnicos da medicina veterinária, com o propósito de transformar o treinamento em diagnóstico por imagem em uma experiência interativa, educativa e divertida. As referências científicas utilizadas na elaboração das questões e respostas estão disponíveis para consulta de todos no Banco Bibliográfico, acessível pela página principal do Desafio DPI. A medicina é uma ciência em constante evolução, na qual diferentes interpretações, abordagens diagnósticas, protocolos e perspectivas científicas podem coexistir e se complementar."
+    "text": "Faça parte da evolução do Desafio DPI!"
+  },
+  {
+    "persona": "female",
+    "text": "O Desafio DPI foi desenvolvido com fundamentação científica, referências bibliográficas e conhecimentos técnicos da medicina veterinária, com o propósito de transformar o treinamento em diagnóstico por imagem em uma experiência interativa, educativa e divertida."
+  },
+  {
+    "persona": "male",
+    "text": "As referências científicas utilizadas na elaboração das questões e respostas estão disponíveis para consulta de todos no Banco Bibliográfico, acessível pela página principal do Desafio DPI. A medicina é uma ciência em constante evolução, na qual diferentes interpretações, abordagens diagnósticas, protocolos e perspectivas científicas podem coexistir e se complementar."
   },
   {
     "persona": "female",
@@ -99,6 +107,8 @@
     const assistant=window.ELXAssistentes;
     if(assistant?.speak){
       assistant.stop?.();
+      // Prepare the existing media output synchronously during the opening click.
+      window.ELXVoicePlayback?.activate?.()?.catch?.(()=>{});
       const done=()=>{if(run!==voiceRun)return;voiceActive=false;listen.textContent='Ouvir Tom e Fernanda';voiceStatus.textContent='';};
       const accepted=assistant.speak(intro.map(t=>(t.persona==='male'?'Tom: ':'Fernanda: ')+t.text).join('\n'),'male',true,done);
       if(accepted===false){stopIntro();voiceStatus.textContent='Narração indisponível. Tente novamente.';}
@@ -106,16 +116,21 @@
     }
     voiceController=new AbortController();
     const signal=voiceController.signal;
+    // Unlock a single reusable audio element during the trusted click, before fetching.
+    const player=new Audio();voiceAudio=player;player.setAttribute('playsinline','');player.preload='auto';
+    player.src='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQIAAAAAAA==';
+    const activation=player.play().catch(()=>{});
     try{
       for(const turn of intro){
         const response=await fetch('/api/tts',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:turn.text,gender:turn.persona}),signal});
         if(!response.ok)throw Error('voice-unavailable');
         const blob=await response.blob();
+        await activation;
         if(run!==voiceRun||!dialog.open)return;
-        voiceURL=URL.createObjectURL(blob);const player=new Audio(voiceURL);voiceAudio=player;
+        voiceURL=URL.createObjectURL(blob);player.src=voiceURL;
         player.onplaying=()=>{if(run===voiceRun){voiceStatus.textContent=turn.persona==='male'?'Tom está falando…':'Fernanda está falando…';notify('elx-speech-start',{persona:turn.persona,audio:player,text:turn.text});}};
-        await new Promise((resolve,reject)=>{player.onended=resolve;player.onerror=()=>reject(Error('playback'));signal.addEventListener('abort',()=>reject(Error('cancelled')),{once:true});player.play().catch(reject);});
-        if(run!==voiceRun)return;notify('elx-speech-end');URL.revokeObjectURL(voiceURL);voiceURL=null;voiceAudio=null;
+        await new Promise((resolve,reject)=>{const cancel=()=>finish(Error('cancelled'));const finish=error=>{signal.removeEventListener('abort',cancel);player.onended=null;player.onerror=null;error?reject(error):resolve();};player.onended=()=>finish();player.onerror=()=>finish(Error('playback'));signal.addEventListener('abort',cancel,{once:true});player.play().catch(finish);});
+        if(run!==voiceRun)return;notify('elx-speech-end');URL.revokeObjectURL(voiceURL);voiceURL=null;
       }
       if(run===voiceRun){stopIntro();voiceStatus.textContent='';}
     }catch{if(run===voiceRun){stopIntro();voiceStatus.textContent='Não foi possível iniciar a voz neural. Toque em Ouvir para tentar novamente.';}}
