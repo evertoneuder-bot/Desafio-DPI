@@ -30,12 +30,20 @@
   const dialog=document.createElement('dialog');
   dialog.id='dpi-comments';
   dialog.setAttribute('aria-labelledby','dpi-comment-title');
-  dialog.innerHTML=`<h2 id="dpi-comment-title">Ajude a aprimorar o Desafio DPI!</h2>
+  dialog.innerHTML=`<h2 id="dpi-comment-title">Faça parte da evolução do Desafio DPI!</h2>
   <div class="dpi-collab-duo" aria-hidden="true"><div class="dpi-collab-actor"><canvas class="dpi-acting-canvas" data-persona="male" width="800" height="960"></canvas><span>Tom</span></div><div class="dpi-collab-actor"><canvas class="dpi-acting-canvas" data-persona="female" width="800" height="960"></canvas><span>Fernanda</span></div></div>
   <button class="dpi-collab-control" type="button" data-collab-listen>Ouvir Tom e Fernanda</button><small data-collab-voice role="status"></small>
-  <p><strong>Faça parte da construção deste projeto!</strong> Seu conhecimento, sua experiência e seu aprendizado podem contribuir para identificar possíveis erros e aprimorar o jogo. Conte em qual etapa você estava, o que aconteceu, o que esperava que acontecesse e, se possível, apresente sua sugestão de melhoria.</p>
-  <p>Compartilhe referências científicas, links ou documentos em PDF, quando aplicável. Não inclua dados pessoais, de tutores ou de pacientes.</p><p>Nosso objetivo é construir, de forma colaborativa, uma ferramenta de aprendizado e disseminação do conhecimento, disponibilizada gratuitamente a todos nesta fase do projeto.</p>
-  <p><strong>Importante:</strong> este é um canal exclusivamente colaborativo. As contribuições serão destinadas à análise, à correção e ao desenvolvimento do jogo, sem respostas individuais ou atendimento personalizado.</p><p>Aprenda, compartilhe e participe dessa construção com a gente!</p><small>As contribuições são destinadas ao responsável pelo projeto. Escolha como colaborar. O formulário abre em outra aba.</small>
+  <p>O Desafio DPI foi desenvolvido com fundamentação científica, referências bibliográficas e conhecimentos técnicos da medicina veterinária, com o propósito de transformar o treinamento em diagnóstico por imagem em uma experiência interativa, educativa e divertida.</p>
+  <p>As referências científicas utilizadas na elaboração das questões e respostas estão disponíveis para consulta de todos no Banco Bibliográfico, acessível pela página principal do Desafio DPI.</p>
+  <p>A medicina é uma ciência em constante evolução, na qual diferentes interpretações, abordagens diagnósticas, protocolos e perspectivas científicas podem coexistir e se complementar.</p>
+  <p>Como o projeto está em fase de testes e aprimoramento, sua participação é muito importante!</p>
+  <p>Convidamos você a contribuir com seus conhecimentos, experiências, sugestões, questionamentos, interpretações alternativas e identificação de possíveis inconsistências científicas, didáticas ou operacionais.</p>
+  <p>Todas as contribuições serão apreciadas. As questões de natureza científica serão avaliadas com base nas evidências e referências disponíveis, podendo resultar em correções, atualizações, complementações ou na apresentação de diferentes perspectivas científicas.</p>
+  <p>Você poderá contribuir por meio de textos, áudios, vídeos, documentos e links de referências.</p>
+  <p>As contribuições serão destinadas exclusivamente ao desenvolvimento e aprimoramento do projeto, sem respostas individuais ou compromisso de incorporação automática ao conteúdo.</p>
+  <p><strong>Nosso objetivo é transformar o aprendizado em diversão, sem abrir mão do rigor científico, da qualidade técnica e da responsabilidade educacional.</strong></p>
+  <p>Participe dessa construção e ajude a ampliar o acesso gratuito ao conhecimento!</p>
+  <small>As contribuições são destinadas ao responsável pelo projeto. Escolha como colaborar. O formulário abre em outra aba.</small>
   <a href="https://docs.google.com/forms/d/e/1FAIpQLSfclx3_U0IZd9tDclW6gM7L1C2sylG2O0vrkS7AMYBhLD0b_Q/viewform" target="_blank" rel="noopener noreferrer">Comentar com texto ou links</a>
   <a href="https://docs.google.com/forms/d/e/1FAIpQLSfdtkwxymtF-yoTCx6RYC6OdhYBEQ7GFio-6EhFhjyP9px1dA/viewform" target="_blank" rel="noopener noreferrer" aria-describedby="dpi-pdf-info">Comentar e anexar PDF</a>
   <small id="dpi-pdf-info">Um PDF de até 10 MB. O anexo exige login no Google e pode identificar sua conta. Envie apenas arquivos que você pode compartilhar.</small>
@@ -53,9 +61,23 @@
   const get=key=>dialog.querySelector('[data-collab-'+key+']');
   const voiceStatus=get('voice'), listen=get('listen'), record=get('record'), preview=get('preview'), fileInput=get('file'), download=get('download'), email=get('email'), status=get('status'), clear=get('clear');
   const intro=[
-    {persona:'male',text:'Ajude a aprimorar o Desafio DPI! Faça parte da construção deste projeto. Seu conhecimento, sua experiência e seu aprendizado podem ajudar a identificar erros e melhorar o jogo.'},
-    {persona:'female',text:'Conte em qual etapa você estava e o que poderia melhorar. Compartilhe referências, textos ou áudios. Nosso objetivo é ampliar o conhecimento gratuito para todos nesta fase. As contribuições serão analisadas para o desenvolvimento do jogo, sem respostas individuais. Participe com a gente!'}
-  ];
+  {
+    "persona": "male",
+    "text": "Faça parte da evolução do Desafio DPI! O Desafio DPI foi desenvolvido com fundamentação científica, referências bibliográficas e conhecimentos técnicos da medicina veterinária, com o propósito de transformar o treinamento em diagnóstico por imagem em uma experiência interativa, educativa e divertida. As referências científicas utilizadas na elaboração das questões e respostas estão disponíveis para consulta de todos no Banco Bibliográfico, acessível pela página principal do Desafio DPI. A medicina é uma ciência em constante evolução, na qual diferentes interpretações, abordagens diagnósticas, protocolos e perspectivas científicas podem coexistir e se complementar."
+  },
+  {
+    "persona": "female",
+    "text": "Como o projeto está em fase de testes e aprimoramento, sua participação é muito importante! Convidamos você a contribuir com seus conhecimentos, experiências, sugestões, questionamentos, interpretações alternativas e identificação de possíveis inconsistências científicas, didáticas ou operacionais. Todas as contribuições serão apreciadas. As questões de natureza científica serão avaliadas com base nas evidências e referências disponíveis, podendo resultar em correções, atualizações, complementações ou na apresentação de diferentes perspectivas científicas."
+  },
+  {
+    "persona": "male",
+    "text": "Você poderá contribuir por meio de textos, áudios, vídeos, documentos e links de referências. As contribuições serão destinadas exclusivamente ao desenvolvimento e aprimoramento do projeto, sem respostas individuais ou compromisso de incorporação automática ao conteúdo."
+  },
+  {
+    "persona": "female",
+    "text": "Nosso objetivo é transformar o aprendizado em diversão, sem abrir mão do rigor científico, da qualidade técnica e da responsabilidade educacional. Participe dessa construção e ajude a ampliar o acesso gratuito ao conhecimento!"
+  }
+];
   let voiceRun=0,voiceController=null,voiceAudio=null,voiceURL=null,voiceActive=false,stream=null,recorder=null,recordTimer=null,recordingRequest=0,clipURL=null,clipFile=null;
   const notify=(name,detail={})=>window.dispatchEvent(new CustomEvent(name,{detail}));
   function stopIntro(){
