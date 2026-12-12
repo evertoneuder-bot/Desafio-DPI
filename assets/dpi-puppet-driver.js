@@ -5,6 +5,7 @@ import {actingClips} from './fsm/acting-clips.js';
 import {mouths} from './fsm/acting-mouths.js';
 
 const director=new MascotDirector(),actors=new Map(),doc=document;
+const desktop=matchMedia('(hover:hover) and (pointer:fine)');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 // Explicit opt-in for the current page only. Do not write to localStorage.
 const motionPreview = new URLSearchParams(window.location?.search || '').get('movimentos') === 'ativados';
@@ -73,7 +74,7 @@ function frame(now){
  for(const [canvas,actor] of actors){if(!actor.ready)continue;
   const original=snapshots[actor.name==='Tom'?0:1],active=(canvas.dataset.persona===persona),state={...original};
   if(!live){state.state=S.IDLE_QUIZ;state.time=0;state.previous=null;state.weight=1;state.blink=false}
-  else if([S.IDLE_QUIZ,S.THINKING].includes(state.state)&&speech){state.state=active?'TALK':'CROSSED';state.time=speechTime}
+  else if(speech&&([S.IDLE_QUIZ,S.THINKING].includes(state.state)||(desktop.matches&&active&&state.state===S.MINIGAME_CHEERING))){state.state=active?'TALK':'CROSSED';state.time=speechTime}
   const action=actions.get(canvas.dataset.persona),canAct=[S.IDLE_QUIZ,S.THINKING].includes(original.state);
   if(live&&canAct&&(!speech||!active||action?.pose==='FACE')&&action&&now/1000-action.start<action.duration){state.state=action.pose;state.time=now/1000-action.start;state.blink=false}
 
@@ -81,6 +82,7 @@ function frame(now){
   actor.visualTime=state.time;actor.blend=Math.min(1,actor.blend+dt/.09);const weight=actor.blend*actor.blend*(3-2*actor.blend);
   state.previous=actor.previous&&weight<1?{...actor.previous,weight:1-weight}:null;state.weight=state.previous?weight:1;
   actor.renderer.render(state);
+  if(desktop.matches&&canvas.dataset.rendered!=='true')canvas.dataset.rendered='true';
   if(live&&!state.blink&&speech&&active&&level>.02&&['TALK','FACE',S.IDLE_QUIZ].includes(state.state)&&actor.mouth.complete&&actor.mouth.naturalWidth){
    const ctx=actor.renderer.context,m=mouths[actor.name],baseScale=Math.min(canvas.width/400,canvas.height/480),scale=baseScale*actor.renderer.characterScale;
    ctx.globalAlpha=Math.min(1,level*2);ctx.drawImage(actor.mouth,canvas.width/2+(m.x-200)*scale,canvas.height-4*baseScale+(state.state==='FACE'?m.y-205:m.y-465)*scale,m.w*scale,m.h*scale);ctx.globalAlpha=1;

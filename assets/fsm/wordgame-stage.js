@@ -24,10 +24,32 @@ export function mountWordgameStage(doc, artwork) {
     stage.appendChild(slot);
   }
   // A imagem original mantém todas as dimensões e regras responsivas da interface.
-  image.style.visibility='hidden';image.style.animation='none';image.setAttribute('aria-hidden','true');
-  coach.appendChild(stage);
+  // A arte estática permanece visível até os dois canvases renderizarem.
+  let assetObserver;
+  if(!view.matchMedia('(hover:hover) and (pointer:fine)').matches){
+    image.style.visibility='hidden';image.style.animation='none';image.setAttribute('aria-hidden','true');
+    coach.appendChild(stage);
+  }else{
+  const originalVisibility=image.style.visibility, originalAnimation=image.style.animation;
+  const originalAria=image.getAttribute('aria-hidden');
+  stage.style.visibility='hidden';stage.setAttribute('aria-hidden','true');
+  const syncVisibility=()=>{
+    const canvases=[...stage.querySelectorAll('canvas.dpi-acting-canvas')];
+    const ready=canvases.length===2&&canvases.every(canvas=>canvas.dataset.assets==='ready'&&canvas.dataset.rendered==='true');
+    stage.style.visibility=ready?'visible':'hidden';
+    if(ready)stage.removeAttribute('aria-hidden');else stage.setAttribute('aria-hidden','true');
+    image.style.visibility=ready?'hidden':originalVisibility;
+    image.style.animation=ready?'none':originalAnimation;
+    if(ready)image.setAttribute('aria-hidden','true');
+    else if(originalAria===null)image.removeAttribute('aria-hidden');
+    else image.setAttribute('aria-hidden',originalAria);
+  };
+  assetObserver=new MutationObserver(syncVisibility);
+  assetObserver.observe(stage,{subtree:true,attributes:true,attributeFilter:['data-assets','data-rendered']});
+  coach.appendChild(stage);syncVisibility();
+  }
   const align = () => {
-    if (!stage.isConnected) { observer.disconnect(); return; }
+    if (!stage.isConnected) { observer.disconnect(); assetObserver?.disconnect(); return; }
     const enlarged = wordSearch && coach.clientWidth >= 200;
     const width = enlarged ? Math.min(coach.clientWidth - 12, image.offsetWidth * 1.28) : image.offsetWidth;
     const height = enlarged ? image.offsetHeight * 1.28 : image.offsetHeight;

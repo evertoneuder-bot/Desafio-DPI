@@ -312,7 +312,7 @@
       if (roulette.phase === 'spinning') stopRoulette();
       else generateRoulette();
     });
-    if (session.index === 0) root.ELXAssistentes?.speak?.(rouletteInstruction);
+    if (session.index === 0 && !root.matchMedia?.('(hover:hover) and (pointer:fine)')?.matches) root.ELXAssistentes?.speak?.(rouletteInstruction);
   }
   function generateRoulette() {
     if (!activeRouletteView() || roulette.phase !== 'ready') return;
