@@ -859,3 +859,4 @@
   if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
 })(window);
+import("../../assets/dpi-comments.js");
