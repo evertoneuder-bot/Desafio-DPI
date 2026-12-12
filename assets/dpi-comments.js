@@ -262,5 +262,5 @@
   }
   attach();
   const root=document.getElementById('internal');
-  if(root)new MutationObserver(attach).observe(root,{childList:true});
+  if(root)new MutationObserver(attach).observe(root,{childList:true,subtree:true});
 })();
