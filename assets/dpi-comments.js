@@ -15,10 +15,6 @@
   #dpi-comments a,#dpi-comments button{display:block;box-sizing:border-box;text-align:center;width:100%;min-height:42px;padding:10px;margin:10px 0 0;background:#087574;color:white;border:1px solid #47cfc6;border-radius:10px;text-decoration:none;cursor:pointer;font:600 14px/1.4 system-ui}
   #dpi-comments a+a{background:#083650;border-style:dashed}
   #dpi-comments button{background:transparent;color:#bcdee8;border:0}
-  #dpi-comments .dpi-collab-duo{display:flex;justify-content:center;gap:12px;height:106px;overflow:hidden}
-  #dpi-comments .dpi-collab-actor{width:88px;min-width:0;height:106px;overflow:hidden;text-align:center;position:relative}
-  #dpi-comments .dpi-collab-actor canvas{width:100%!important;height:86px!important;left:0!important;position:relative!important}
-  #dpi-comments .dpi-collab-actor span{font-size:12px;color:#bdeef4}
   #dpi-comments .dpi-collab-control{background:#083650;border:1px solid #25879a;color:white}
   #dpi-comments .dpi-collab-record{border:1px solid #25879a;border-radius:10px;padding:10px;margin-top:12px}
   #dpi-comments audio{width:100%;margin-top:8px}
@@ -31,8 +27,6 @@
   dialog.id='dpi-comments';
   dialog.setAttribute('aria-labelledby','dpi-comment-title');
   dialog.innerHTML=`<h2 id="dpi-comment-title">Faça parte da evolução do Desafio DPI!</h2>
-  <div class="dpi-collab-duo" aria-hidden="true"><div class="dpi-collab-actor"><canvas class="dpi-acting-canvas" data-persona="male" width="800" height="960"></canvas><span>Tom</span></div><div class="dpi-collab-actor"><canvas class="dpi-acting-canvas" data-persona="female" width="800" height="960"></canvas><span>Fernanda</span></div></div>
-  <button class="dpi-collab-control" type="button" data-collab-listen>Ouvir Tom e Fernanda</button><small data-collab-voice role="status"></small>
   <p>O Desafio DPI foi desenvolvido com fundamentação científica, referências bibliográficas e conhecimentos técnicos da medicina veterinária, com o propósito de transformar o treinamento em diagnóstico por imagem em uma experiência interativa, educativa e divertida.</p>
   <p>As referências científicas utilizadas na elaboração das questões e respostas estão disponíveis para consulta de todos no Banco Bibliográfico, acessível pela página principal do Desafio DPI.</p>
   <p>A medicina é uma ciência em constante evolução, na qual diferentes interpretações, abordagens diagnósticas, protocolos e perspectivas científicas podem coexistir e se complementar.</p>
@@ -59,85 +53,8 @@
   <button type="button" data-collab-close>Voltar ao jogo</button>`;
   document.body.append(dialog);
   const get=key=>dialog.querySelector('[data-collab-'+key+']');
-  const voiceStatus=get('voice'), listen=get('listen'), record=get('record'), preview=get('preview'), fileInput=get('file'), download=get('download'), email=get('email'), status=get('status'), clear=get('clear');
-  const intro=[
-  {
-    "persona": "male",
-    "text": "Faça parte da evolução do Desafio DPI!"
-  },
-  {
-    "persona": "female",
-    "text": "O Desafio DPI foi desenvolvido com fundamentação científica, referências bibliográficas e conhecimentos técnicos da medicina veterinária, com o propósito de transformar o treinamento em diagnóstico por imagem em uma experiência interativa, educativa e divertida."
-  },
-  {
-    "persona": "male",
-    "text": "As referências científicas utilizadas na elaboração das questões e respostas estão disponíveis para consulta de todos no Banco Bibliográfico, acessível pela página principal do Desafio DPI. A medicina é uma ciência em constante evolução, na qual diferentes interpretações, abordagens diagnósticas, protocolos e perspectivas científicas podem coexistir e se complementar."
-  },
-  {
-    "persona": "female",
-    "text": "Como o projeto está em fase de testes e aprimoramento, sua participação é muito importante! Convidamos você a contribuir com seus conhecimentos, experiências, sugestões, questionamentos, interpretações alternativas e identificação de possíveis inconsistências científicas, didáticas ou operacionais. Todas as contribuições serão apreciadas. As questões de natureza científica serão avaliadas com base nas evidências e referências disponíveis, podendo resultar em correções, atualizações, complementações ou na apresentação de diferentes perspectivas científicas."
-  },
-  {
-    "persona": "male",
-    "text": "Você poderá contribuir por meio de textos, áudios, vídeos, documentos e links de referências. As contribuições serão destinadas exclusivamente ao desenvolvimento e aprimoramento do projeto, sem respostas individuais ou compromisso de incorporação automática ao conteúdo."
-  },
-  {
-    "persona": "female",
-    "text": "Nosso objetivo é transformar o aprendizado em diversão, sem abrir mão do rigor científico, da qualidade técnica e da responsabilidade educacional. Participe dessa construção e ajude a ampliar o acesso gratuito ao conhecimento!"
-  }
-];
-  let voiceRun=0,voiceController=null,voiceAudio=null,voiceURL=null,voiceActive=false,stream=null,recorder=null,recordTimer=null,recordingRequest=0,clipURL=null,clipFile=null;
-  const notify=(name,detail={})=>window.dispatchEvent(new CustomEvent(name,{detail}));
-  function stopIntro(){
-    voiceRun++;voiceController?.abort();voiceController=null;
-    if(voiceAudio){voiceAudio.pause();voiceAudio.removeAttribute('src');voiceAudio.load();voiceAudio=null;}
-    if(voiceURL){URL.revokeObjectURL(voiceURL);voiceURL=null;}
-    if(voiceActive){window.ELXAssistentes?.stop?.();notify('elx-speech-end');}
-    voiceActive=false;listen.textContent='Ouvir Tom e Fernanda';
-  }
-  function voiceAllowed(){
-    if(window.ELXAssistentes)return window.ELXAssistentes.isEnabled?.()===true;
-    try{return localStorage.getItem('dpi-casual-audio')!=='0'&&JSON.parse(localStorage.getItem('dpiSettingsV8')||'{}').voice!==false;}catch{return true;}
-  }
-  async function speakIntro(){
-    stopIntro();
-    if(!voiceAllowed()){voiceStatus.textContent='A voz está desativada nas configurações do jogo.';return;}
-    if(recorder?.state==='recording'||stream){voiceStatus.textContent='Finalize a gravação antes de ouvir.';return;}
-    preview.pause();const run=voiceRun;voiceActive=true;listen.textContent='Parar narração';voiceStatus.textContent='Preparando as vozes de Tom e Fernanda…';
-    const assistant=window.ELXAssistentes;
-    if(assistant?.speak){
-      assistant.stop?.();
-      // Prepare the existing media output synchronously during the opening click.
-      window.ELXVoicePlayback?.activate?.()?.catch?.(()=>{});
-      const done=()=>{if(run!==voiceRun)return;voiceActive=false;listen.textContent='Ouvir Tom e Fernanda';voiceStatus.textContent='';};
-      const accepted=assistant.speak(intro.map(t=>(t.persona==='male'?'Tom: ':'Fernanda: ')+t.text).join('\n'),'male',true,done);
-      if(accepted===false){stopIntro();voiceStatus.textContent='Narração indisponível. Tente novamente.';}
-      return;
-    }
-    voiceController=new AbortController();
-    const signal=voiceController.signal;
-    // Unlock a single reusable audio element during the trusted click, before fetching.
-    const player=new Audio();voiceAudio=player;player.setAttribute('playsinline','');player.preload='auto';
-    player.src='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQIAAAAAAA==';
-    const activation=player.play().catch(()=>{});
-    try{
-      for(const turn of intro){
-        const response=await fetch('/api/tts',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:turn.text,gender:turn.persona}),signal});
-        if(!response.ok)throw Error('voice-unavailable');
-        const blob=await response.blob();
-        await activation;
-        if(run!==voiceRun||!dialog.open)return;
-        voiceURL=URL.createObjectURL(blob);player.src=voiceURL;
-        player.onplaying=()=>{if(run===voiceRun){voiceStatus.textContent=turn.persona==='male'?'Tom está falando…':'Fernanda está falando…';notify('elx-speech-start',{persona:turn.persona,audio:player,text:turn.text});}};
-        await new Promise((resolve,reject)=>{const cancel=()=>finish(Error('cancelled'));const finish=error=>{signal.removeEventListener('abort',cancel);player.onended=null;player.onerror=null;error?reject(error):resolve();};player.onended=()=>finish();player.onerror=()=>finish(Error('playback'));signal.addEventListener('abort',cancel,{once:true});player.play().catch(finish);});
-        if(run!==voiceRun)return;notify('elx-speech-end');URL.revokeObjectURL(voiceURL);voiceURL=null;
-      }
-      if(run===voiceRun){stopIntro();voiceStatus.textContent='';}
-    }catch{if(run===voiceRun){stopIntro();voiceStatus.textContent='Não foi possível iniciar a voz neural. Toque em Ouvir para tentar novamente.';}}
-  }
-  window.addEventListener('elx-speech-start',e=>{if(dialog.open&&voiceActive&&window.ELXAssistentes)voiceStatus.textContent=e.detail?.persona==='female'?'Fernanda está falando…':'Tom está falando…';});
-  window.addEventListener('elx-voice-unavailable',()=>{if(dialog.open&&voiceActive){stopIntro();voiceStatus.textContent='Voz neural indisponível. Tente novamente.';}});
-  listen.onclick=()=>{if(voiceActive)stopIntro();else speakIntro();};
+  const record=get('record'), preview=get('preview'), fileInput=get('file'), download=get('download'), email=get('email'), status=get('status'), clear=get('clear');
+  let stream=null,recorder=null,recordTimer=null,recordingRequest=0,clipURL=null,clipFile=null;
   function releaseStream(){if(recordTimer)clearTimeout(recordTimer);recordTimer=null;stream?.getTracks().forEach(t=>t.stop());stream=null;}
   function resetClip(){preview.pause();preview.removeAttribute('src');preview.load();if(clipURL)URL.revokeObjectURL(clipURL);clipURL=null;clipFile=null;for(const element of [preview,download,email,clear])element.hidden=true;fileInput.value='';}
   function displayClip(blob,name){
@@ -154,7 +71,7 @@
   record.onclick=async()=>{
     if(recorder?.state==='recording'){stopRecording();return;}
     if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder!=='function'){status.textContent='Gravação não disponível neste navegador. Selecione um arquivo de áudio do aparelho.';return;}
-    stopIntro();window.ELXAssistentes?.stop?.();window.ELXConversation?.stopListening?.();preview.pause();const request=++recordingRequest;
+    preview.pause();const request=++recordingRequest;
     record.disabled=true;status.textContent='Aguardando autorização do microfone…';
     try{
       const inputStream=await navigator.mediaDevices.getUserMedia({audio:true});
@@ -168,10 +85,9 @@
     }catch{releaseStream();status.textContent='Microfone não autorizado ou indisponível. Você também pode selecionar um áudio.';}
     finally{record.disabled=false;}
   };
-  fileInput.onchange=()=>{const f=fileInput.files?.[0];if(!f)return;stopIntro();if(recorder?.state==='recording'){recordingRequest++;stopRecording();}if(f.type&&!f.type.startsWith('audio/')){status.textContent='Selecione um arquivo de áudio válido.';return;}displayClip(f,f.name);};
-  preview.onplay=()=>{stopIntro();window.ELXAssistentes?.stop?.();};
+  fileInput.onchange=()=>{const f=fileInput.files?.[0];if(!f)return;if(recorder?.state==='recording'){recordingRequest++;stopRecording();}if(f.type&&!f.type.startsWith('audio/')){status.textContent='Selecione um arquivo de áudio válido.';return;}displayClip(f,f.name);};
   clear.onclick=()=>{resetClip();status.textContent='Áudio descartado. Você pode gravar novamente.';};
-  dialog.addEventListener('close',()=>{stopIntro();recordingRequest++;stopRecording();resetClip();record.textContent='Gravar comentário';status.textContent='O envio por e-mail exige anexar o arquivo salvo e confirmar o envio. Não há resposta individual.';});
+  dialog.addEventListener('close',()=>{recordingRequest++;stopRecording();resetClip();record.textContent='Gravar comentário';status.textContent='O envio por e-mail exige anexar o arquivo salvo e confirmar o envio. Não há resposta individual.';});
   get('close').onclick=()=>dialog.close();
   dialog.addEventListener('keydown',e=>e.stopPropagation());
   const selector='.dpi-play-footer,.dpi-wordgame-footer,#home .dpi-copy .dpi-actions,.dpi-start-section';
@@ -193,7 +109,7 @@
       const row=document.createElement('div');
       row.className='dpi-comment-row';
       row.innerHTML=`<button class="dpi-comment-trigger" type="button" aria-haspopup="dialog" aria-controls="dpi-comments"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 2h10a3 3 0 013 3v7a3 3 0 01-3 3H9l-5 3v-3a3 3 0 01-2-3V5a3 3 0 013-3Z"/><path d="M6 7h8M6 10h5"/></svg>Colabore com o Desafio DPI</button>`;
-      row.firstElementChild.onclick=()=>{dialog.showModal();speakIntro();};
+      row.firstElementChild.onclick=()=>dialog.showModal();
       footer.after(row);
       if(footer.matches('.dpi-play-footer,.dpi-wordgame-footer')){
         observed=footer.querySelector('button');
