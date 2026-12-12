@@ -5,6 +5,9 @@
     const url = new URL(gamePath, window.location.href);
     url.searchParams.set('mode', mode);
     url.searchParams.set('return', 'dpi');
+    if (new URL(window.location.href).searchParams.get('movimentos') === 'ativados') {
+      url.searchParams.set('movimentos', 'ativados');
+    }
     if (feature) url.searchParams.set('feature', feature);
     window.location.assign(url.href);
   };
