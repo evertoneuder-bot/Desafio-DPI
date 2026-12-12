@@ -19,6 +19,14 @@
   // Prefetch the same first speech segment that the quiz reader will speak,
   // including the alternatives. The earlier caller passed only the prompt,
   // so every later question missed the prepared audio cache.
+  let queuedQuizSpeech = null;
+  function prepareAfterFeedback() {
+    const queued = queuedQuizSpeech;
+    queuedQuizSpeech = null;
+    if (!queued || typeof state === 'undefined' || state.qs !== queued.round ||
+        state.i !== queued.index || state.qs[state.i + 1] !== queued.question) return;
+    prepareQuestionSpeech(queued.text);
+  }
   const prepareQuestionSpeech = root.dpiPrepareNextQuestion;
   if (typeof prepareQuestionSpeech === 'function') {
     root.dpiPrepareNextQuestion = function (prompt) {
@@ -33,6 +41,16 @@
           text += options.map(item => ' Alternativa ' + item.letter + ': ' + item.value).join('');
         }
       } catch (_) { /* Keep the original question-only prefetch if unavailable. */ }
+      queuedQuizSpeech = null;
+      // The explanation consumes the current lead. Wait for its first
+      // playback event before peeking at the voice for the next question.
+      if (typeof state !== 'undefined' && Array.isArray(state.qs) && Number.isInteger(state.i)) {
+        const question = state.qs[state.i + 1];
+        if (question && question.pergunta === prompt) {
+          queuedQuizSpeech = {round:state.qs, index:state.i, question, text};
+          return;
+        }
+      }
       return prepareQuestionSpeech(text);
     };
   }
@@ -483,6 +501,9 @@
         unlock('Áudio indisponível. Leia a explicação na tela para continuar.');
       }
       function recordExplanationStart() {
+        if (next?.getAttribute('onclick')?.includes('nextQuestion')) {
+          try { prepareAfterFeedback(); } catch (_) { /* Normal playback remains available. */ }
+        }
         const at = now();
         keep(diagnostics.explanationStarts, {
           at: Math.round(at),
