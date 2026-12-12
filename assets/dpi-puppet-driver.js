@@ -6,6 +6,9 @@ import {mouths} from './fsm/acting-mouths.js';
 
 const director=new MascotDirector(),actors=new Map(),doc=document;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+// Explicit opt-in for the current page only. Do not write to localStorage.
+const motionPreview = new URLSearchParams(window.location?.search || '').get('movimentos') === 'ativados';
+if (motionPreview) doc.documentElement.dataset.dpiMascotMotion = 'full';
 let last=0,screenKey='',phase='',speech=false,persona='male',audio=null,envelope=null,clip='',epoch=0,speechTime=0,level=0,hoverAt=-100;
 const pendingEnvelopes=new Map(),actions=new Map();
 const visualPoses=new Set(['POINT_UP','POINT_UP_RIGHT','POINT_RIGHT','POINT_LEFT','CROSSED','PRESENT','ARM_RIGHT','ARM_UP','FACE']);
@@ -51,7 +54,7 @@ async function prepare(){
 }
 window.addEventListener('elx-speech-start',event=>{stop();speech=true;speechTime=0;persona=event.detail?.persona||'male';audio=event.detail?.audio||window.ELXVoicePlayback?.element?.();director.setBoolean('speaking',true);prepare()});
 for(const event of ['elx-speech-end','elx-speech-paused','elx-voice-unavailable','elx-user-speaking'])window.addEventListener(event,stop);
-doc.addEventListener('visibilitychange',()=>{director.setBoolean('paused',doc.hidden);last=0;if(doc.hidden)stop()});
+doc.addEventListener('visibilitychange',()=>{director.setBoolean('paused',doc.hidden);last=0;if(!doc.hidden&&speech&&audio&&(audio.paused||audio.ended))stop()});
 let focusedTarget=null;
 for(const eventName of ['pointerover','focusin'])doc.addEventListener(eventName,event=>{
  const target=event.target.closest?.('.option,.dpi-case-option,.dpi-round-option,.dpi-target-dot,.dpi-play-tools button');if(!target||target.disabled||target===focusedTarget)return;focusedTarget=target;
