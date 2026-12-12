@@ -293,6 +293,9 @@
       if (typeof reader !== 'function' || reader === observedPublicReader) return;
       const wrapped = function () {
         const current = doc.querySelector('#internal .dpi-round-question,#internal .dpi-case-question,#internal .question-text');
+        // renderQ runs inside the result button handler, before the dialog
+        // is removed. A blocked read must not suppress the observer's retry.
+        if (current?.matches?.('.question-text') && doc.querySelector('.dpi-answer-dialog[role="dialog"]')) return '';
         const invokedAt = now();
         lastPublicRead = {
           question: current,
