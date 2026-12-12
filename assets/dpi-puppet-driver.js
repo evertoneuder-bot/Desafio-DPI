@@ -64,26 +64,26 @@ doc.addEventListener('click',event=>{
 function frame(now){
  requestAnimationFrame(frame);if(last&&now-last<32)return;const dt=last?Math.min((now-last)/1000,.1):0;last=now;if(doc.hidden)return;
  const live=enabled(),snapshots=director.update(live?dt:0);if(speech)speechTime+=dt;
- let target=0;if(live&&speech&&audio&&!audio.paused&&!audio.ended){if((audio.currentSrc||audio.src)!==clip)prepare();target=envelope?.[Math.floor(audio.currentTime*50)]||0}
- else if(live&&speech)target=.24+.18*Math.sin(speechTime*22)**2;
+ let target=0;if(live&&speech&&audio&&!audio.paused&&!audio.ended){if((audio.currentSrc||audio.src)!==clip)prepare();target=envelope ? (envelope[Math.floor(audio.currentTime*50)]||0) : .24+.18*Math.sin(audio.currentTime*22)**2}
+ else if(live&&speech&&!audio)target=.24+.18*Math.sin(speechTime*22)**2;
  level+=(target-level)*(target>level?.65:.45);if(level<.015)level=0;
  for(const [canvas,actor] of actors){if(!actor.ready)continue;
   const original=snapshots[actor.name==='Tom'?0:1],active=(canvas.dataset.persona===persona),state={...original};
   if(!live){state.state=S.IDLE_QUIZ;state.time=0;state.previous=null;state.weight=1;state.blink=false}
-  else if([S.IDLE_QUIZ,S.THINKING].includes(state.state)&&speech){state.state=active?'TALK':'CROSSED';state.time=active?speechTime:0;state.blink=false}
+  else if([S.IDLE_QUIZ,S.THINKING].includes(state.state)&&speech){state.state=active?'TALK':'CROSSED';state.time=speechTime}
   const action=actions.get(canvas.dataset.persona),canAct=[S.IDLE_QUIZ,S.THINKING].includes(original.state);
-  if(live&&canAct&&action&&now/1000-action.start<action.duration){state.state=action.pose;state.time=now/1000-action.start;state.blink=false}
+  if(live&&canAct&&(!speech||!active||action?.pose==='FACE')&&action&&now/1000-action.start<action.duration){state.state=action.pose;state.time=now/1000-action.start;state.blink=false}
 
   if(actor.visual!==state.state){actor.previous=actor.visual?{state:actor.visual,time:actor.visualTime}:null;actor.visual=state.state;actor.blend=0}
   actor.visualTime=state.time;actor.blend=Math.min(1,actor.blend+dt/.09);const weight=actor.blend*actor.blend*(3-2*actor.blend);
   state.previous=actor.previous&&weight<1?{...actor.previous,weight:1-weight}:null;state.weight=state.previous?weight:1;
   actor.renderer.render(state);
-  if(live&&speech&&active&&level>.02&&['TALK','FACE',S.IDLE_QUIZ].includes(state.state)&&actor.mouth.complete&&actor.mouth.naturalWidth){
+  if(live&&!state.blink&&speech&&active&&level>.02&&['TALK','FACE',S.IDLE_QUIZ].includes(state.state)&&actor.mouth.complete&&actor.mouth.naturalWidth){
    const ctx=actor.renderer.context,m=mouths[actor.name],baseScale=Math.min(canvas.width/400,canvas.height/480),scale=baseScale*actor.renderer.characterScale;
    ctx.globalAlpha=Math.min(1,level*2);ctx.drawImage(actor.mouth,canvas.width/2+(m.x-200)*scale,canvas.height-4*baseScale+(state.state==='FACE'?m.y-205:m.y-465)*scale,m.w*scale,m.h*scale);ctx.globalAlpha=1;
   }
   canvas.dataset.state=original.state;canvas.dataset.pose=state.state;canvas.dataset.mouthLevel=active?level.toFixed(2):'0';
  }
- const stage=doc.getElementById('elx-character-stage');if(stage){stage.dataset.animationVersion='story-half-fernanda-v1';stage.dataset.lipSource=envelope?'audio-envelope':speech?'waiting-envelope':'idle'}
+ const stage=doc.getElementById('elx-character-stage');if(stage){stage.dataset.animationVersion='story-half-fernanda-v1';stage.dataset.lipSource=envelope?'audio-envelope':speech?'playback-clock':'idle'}
 }
 requestAnimationFrame(frame);
