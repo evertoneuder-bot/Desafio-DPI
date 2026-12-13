@@ -98,9 +98,8 @@
   }
 ];
 
-  // Collaboration owns its player, cancellation and animation. Never stop,
-  // activate or dispatch the shared game speech engine.
-  let voiceRun=0,voiceController=null,voiceAudio=null,voiceURL=null,voiceActive=false,activePersona=null,gameSpeaking=false;
+  // Collaboration uses its own player and stops game speech when its introduction begins.
+  let voiceRun=0,voiceController=null,voiceAudio=null,voiceURL=null,voiceActive=false,activePersona=null;
   let stream=null,recorder=null,recordTimer=null,recordingRequest=0,clipURL=null,clipFile=null;
   const voiceCache=new Map();
   const silence='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQIAAAAAAA==';
@@ -165,8 +164,8 @@
     stopIntro();
     if(!dialog.open)return;
     if(!voiceAllowed()){voiceStatus.textContent='A voz está desativada nas configurações do jogo.';return;}
-    if(gameSpeaking){voiceStatus.textContent='Aguarde a fala do jogo terminar e toque em Ouvir.';return;}
     if(recorder?.state==='recording'||stream){voiceStatus.textContent='Finalize a gravação antes de ouvir.';return;}
+    window.ELXAssistentes?.stop?.();
     preview.pause();
     const run=voiceRun;voiceActive=true;listen.textContent='Parar narração';voiceStatus.textContent='Preparando as vozes de Tom e Fernanda…';
     voiceController=new AbortController();const signal=voiceController.signal;
@@ -204,9 +203,12 @@
       }
     }
   }
-  // Observe game speech only to yield to it; never emit game events or mutate its player.
-  window.addEventListener('elx-speech-start',()=>{gameSpeaking=true;if(voiceActive){stopIntro();voiceStatus.textContent='A fala do jogo tem prioridade. Toque em Ouvir quando terminar.';}});
-  for(const event of ['elx-speech-end','elx-speech-paused','elx-voice-unavailable','elx-user-speaking'])window.addEventListener(event,()=>{gameSpeaking=false;});
+  window.addEventListener('elx-speech-start',()=>{
+    if(!dialog.open||!voiceActive)return;
+    queueMicrotask(()=>{
+      if(dialog.open&&voiceActive)window.ELXAssistentes?.stop?.();
+    });
+  });
   listen.onclick=()=>{if(voiceActive)stopIntro();else speakIntro();};
   function releaseStream(){if(recordTimer)clearTimeout(recordTimer);recordTimer=null;stream?.getTracks().forEach(t=>t.stop());stream=null;}
   function resetClip(){preview.pause();preview.removeAttribute('src');preview.load();if(clipURL)URL.revokeObjectURL(clipURL);clipURL=null;clipFile=null;for(const element of [preview,download,email,clear])element.hidden=true;fileInput.value='';}
