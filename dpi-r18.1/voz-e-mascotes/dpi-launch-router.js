@@ -136,8 +136,26 @@
 
   // Keep the approved bibliography label visible in the legacy game shell
   // while the main cover and game are being converged on the shared design.
+  const horizontalBrand = '/assets/marca-elx-vet-horizontal.svg';
+  function syncInGameBrand(doc) {
+    for (const header of doc.querySelectorAll('.dpi-wordgame-brand,.dpi-play-brand')) {
+      if (header.querySelector('.dpi-game-horizontal-logo')) continue;
+      const image = doc.createElement('img');
+      image.className = 'dpi-game-horizontal-logo';
+      image.src = horizontalBrand;
+      image.alt = 'EL-X VET — Telerradiologia Veterinária';
+      header.replaceChildren(image);
+    }
+  }
+
   function applyApprovedMobileShell() {
     const doc = root.document;
+    const headerLogo = doc.querySelector?.('.brandbar .headerbrand');
+    if (headerLogo) {
+      headerLogo.src = horizontalBrand;
+      headerLogo.classList.add('dpi-game-horizontal-logo');
+      doc.querySelector('.brandbar .dpi-internal-tag')?.remove();
+    }
     const libraryButton = typeof doc.querySelector === 'function'
       ? doc.querySelector('.utility button[onclick*="bankView"]')
       : null;
@@ -161,6 +179,8 @@
       style.id = 'dpi-approved-mobile-shell';
       style.textContent = `
         @media(max-width:640px){.utility{grid-template-columns:repeat(2,minmax(0,1fr))!important;height:auto!important}.utility button{min-height:46px!important;font-size:10px!important;padding:5px 3px!important}.utility b{display:inline-block!important;margin:0 5px 0 0!important;vertical-align:middle!important;font-size:16px!important}}
+        .dpi-game-horizontal-logo{display:block;width:clamp(112px,27vw,164px);height:auto;max-width:100%;object-fit:contain}
+        .brandbar .headerbrand.dpi-game-horizontal-logo{width:clamp(112px,27vw,164px)!important;max-width:50%!important}
         .utility.dpi-utility-four{grid-template-columns:repeat(4,minmax(0,1fr))!important}
         @media(max-width:640px){.utility.dpi-utility-four button{line-height:1.15}.utility.dpi-utility-four b{display:block!important;margin:0 0 3px!important}}
         .dpi-play-app:has(.dpi-case-hud) .dpi-play-heading{display:none!important}
@@ -186,6 +206,13 @@
 
     if (root.__dpiTransientVoiceUiInstalled || typeof doc.querySelector !== 'function') return;
     root.__dpiTransientVoiceUiInstalled = true;
+    const internal = doc.getElementById('internal');
+    if (internal && typeof root.MutationObserver === 'function') {
+      const syncBrand = () => syncInGameBrand(doc);
+      new root.MutationObserver(syncBrand).observe(internal, { childList: true, subtree: true });
+      syncBrand();
+    }
+
 
     // The visible Conversar control is the user's microphone gesture: start
     // hands-free on tap, and stop on the next tap. Keep the panel open.
