@@ -3,8 +3,9 @@
   if (document.getElementById('dpi-comments')) return;
   const style=document.createElement('style');
   style.textContent=`
-  .dpi-comment-row{display:flex;justify-content:center;clear:both;margin:5px 0 4px;position:relative;z-index:2}
+  .dpi-comment-row{display:flex;flex-direction:column;align-items:center;gap:5px;clear:both;margin:5px 0 4px;position:relative;z-index:2}
   .dpi-comment-row .dpi-comment-trigger{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:auto;min-height:36px;padding:5px 16px;background:#04273d;border:1px solid #25879a;border-radius:20px;color:#bdeef4;line-height:1.3;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  .dpi-comment-note{max-width:42ch;margin:0 12px 4px;color:#bdeef4;font:inherit;font-size:13px;line-height:1.4;text-align:center}
   .dpi-comment-trigger:hover,.dpi-comment-trigger:focus-visible{color:white;border-color:#5be4eb;background:#065265}
   #dpi-comments{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(460px,94vw);max-height:90dvh;overflow:auto;border:1px solid #2791a4;border-radius:18px;background:#052439;color:#f1fbff;padding:22px;text-align:left;font:15px/1.5 system-ui,sans-serif;box-shadow:0 18px 60px #0006}
   #dpi-comments:not([open]){display:none}
@@ -264,7 +265,7 @@
       if(footer.nextElementSibling?.classList.contains('dpi-comment-row'))continue;
       const row=document.createElement('div');
       row.className='dpi-comment-row';
-      row.innerHTML=`<button class="dpi-comment-trigger" type="button" aria-haspopup="dialog" aria-controls="dpi-comments"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 2h10a3 3 0 013 3v7a3 3 0 01-3 3H9l-5 3v-3a3 3 0 01-2-3V5a3 3 0 013-3Z"/><path d="M6 7h8M6 10h5"/></svg>Colabore com o Desafio DPI</button>`;
+      row.innerHTML=`<button class="dpi-comment-trigger" type="button" aria-haspopup="dialog" aria-controls="dpi-comments"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 2h10a3 3 0 013 3v7a3 3 0 01-3 3H9l-5 3v-3a3 3 0 01-2-3V5a3 3 0 013-3Z"/><path d="M6 7h8M6 10h5"/></svg>Enviar avaliação</button><p class="dpi-comment-note">Envie uma mensagem de avaliação e ajude a aprimorar o Desafio DPI.</p>`;
       row.firstElementChild.onclick=()=>{instructions.hidden=skipIntro.checked;dialog.showModal();if(!skipIntro.checked)speakIntro();animateCollab();};
       footer.after(row);
       if(footer.matches('.dpi-play-footer,.dpi-wordgame-footer')){
