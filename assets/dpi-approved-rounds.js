@@ -40,7 +40,7 @@
     const correct = alternatives.find(a => a.id === item.correct_id);
     return {
       id: String(item.id),
-      pergunta: item.question,
+      pergunta: !visual && item.clinical_context ? `${item.clinical_context.trim()}\n\n${item.question}` : item.question,
       alternativa_a: alternatives.find(a => a.id === 'A')?.text || '',
       alternativa_b: alternatives.find(a => a.id === 'B')?.text || '',
       alternativa_c: alternatives.find(a => a.id === 'C')?.text || '',
