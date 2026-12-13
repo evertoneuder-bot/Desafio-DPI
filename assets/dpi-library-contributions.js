@@ -89,7 +89,7 @@
       widget=root.turnstile.render(captcha,{sitekey:cfg.siteKey,callback:token=>{proof=token;update();},'expired-callback':()=>{proof='';update();},'error-callback':()=>{proof='';update();status.textContent='Não foi possível validar a proteção do envio. Tente novamente.';}});
       configured=true;status.textContent='Selecione o arquivo e informe sua referência. O envio é reservado à equipe de revisão.';update();
     }).catch(()=>{if(card.isConnected)status.textContent='Recebimento de arquivos temporariamente indisponível. Nenhum arquivo foi enviado.';});
-    input.addEventListener('change',async()=>{try{await checkFile(input.files?.[0]);status.textContent='Arquivo selecionado. Complete a referência bibliográfica.';}catch(error){input.value='';status.textContent=error.message;}});
+    input.addEventListener('change',async()=>{try{await checkFile(input.files?.[0]);status.textContent=configured?'Arquivo selecionado. Complete a referência bibliográfica.':'Arquivo selecionado, mas o recebimento ainda não está disponível. Nenhum arquivo foi enviado.';}catch(error){input.value='';status.textContent=error.message;}});
     form.addEventListener('submit',async event=>{
       event.preventDefault();if(busy||!configured||!proof||!form.reportValidity())return;
       const file=input.files?.[0], reference=ref.value.trim();
