@@ -1,6 +1,7 @@
 (() => {
   'use strict';
-  if (document.getElementById('dpi-comments')) return;
+  const root=document.getElementById('internal');
+  if(!root||document.getElementById('dpi-comments'))return;
   const style=document.createElement('style');
   style.textContent=`
   .dpi-comment-row{display:flex;flex-direction:column;align-items:center;gap:5px;clear:both;margin:5px 0 4px;position:relative;z-index:2}
@@ -247,7 +248,7 @@
   dialog.addEventListener('close',()=>{stopIntro();if(frameId)cancelAnimationFrame(frameId);frameId=0;voiceStatus.textContent='';recordingRequest++;stopRecording();resetClip();record.textContent='Gravar comentário';status.textContent='O envio por e-mail exige anexar o arquivo salvo e confirmar o envio. Não há resposta individual.';});
   get('close').onclick=()=>dialog.close();
   dialog.addEventListener('keydown',e=>e.stopPropagation());
-  const selector='.dpi-play-footer,.dpi-wordgame-footer,#home .dpi-copy .dpi-actions,.dpi-start-section';
+  const activePlay='.question-text,.dpi-round-question,.dpi-case-question,.dpi-hg-game,.dpi-ws-cell,.cwcell,.miniStage > p';
   const align=new ResizeObserver(entries=>{
     for(const {target} of entries){
       const row=target.parentElement?.nextElementSibling;
@@ -261,20 +262,23 @@
   let observed;
   function attach(){
     if(observed&&!observed.isConnected){align.unobserve(observed);observed=null;}
-    for(const footer of document.querySelectorAll(selector)){
-      if(footer.nextElementSibling?.classList.contains('dpi-comment-row'))continue;
-      const row=document.createElement('div');
-      row.className='dpi-comment-row';
-      row.innerHTML=`<button class="dpi-comment-trigger" type="button" aria-haspopup="dialog" aria-controls="dpi-comments"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 2h10a3 3 0 013 3v7a3 3 0 01-3 3H9l-5 3v-3a3 3 0 01-2-3V5a3 3 0 013-3Z"/><path d="M6 7h8M6 10h5"/></svg>Enviar avaliação</button><p class="dpi-comment-note">Envie uma mensagem de avaliação e ajude a aprimorar o Desafio DPI.</p>`;
-      row.firstElementChild.onclick=()=>{instructions.hidden=skipIntro.checked;dialog.showModal();if(!skipIntro.checked)speakIntro();animateCollab();};
-      footer.after(row);
-      if(footer.matches('.dpi-play-footer,.dpi-wordgame-footer')){
-        observed=footer.querySelector('button');
-        if(observed)align.observe(observed);
-      }
+    const footer=root.querySelector('.dpi-play-footer,.dpi-wordgame-footer');
+    if(!footer)return;
+    const currentRow=footer.nextElementSibling;
+    if(!root.querySelector(activePlay)){
+      if(currentRow?.classList.contains('dpi-comment-row'))currentRow.remove();
+      if(observed){align.unobserve(observed);observed=null;}
+      return;
     }
+    if(currentRow?.classList.contains('dpi-comment-row'))return;
+    const row=document.createElement('div');
+    row.className='dpi-comment-row';
+    row.innerHTML=`<button class="dpi-comment-trigger" type="button" aria-haspopup="dialog" aria-controls="dpi-comments"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 2h10a3 3 0 013 3v7a3 3 0 01-3 3H9l-5 3v-3a3 3 0 01-2-3V5a3 3 0 013-3Z"/><path d="M6 7h8M6 10h5"/></svg>Enviar avaliação</button><p class="dpi-comment-note">Envie uma mensagem de avaliação e ajude a aprimorar o Desafio DPI.</p>`;
+    row.firstElementChild.onclick=()=>{instructions.hidden=skipIntro.checked;dialog.showModal();if(!skipIntro.checked)speakIntro();animateCollab();};
+    footer.after(row);
+    observed=footer.querySelector('button');
+    if(observed)align.observe(observed);
   }
   attach();
-  const root=document.getElementById('internal');
-  if(root)new MutationObserver(attach).observe(root,{childList:true,subtree:true});
+  new MutationObserver(attach).observe(root,{childList:true,subtree:true});
 })();
