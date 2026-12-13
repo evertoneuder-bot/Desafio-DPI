@@ -8,9 +8,10 @@ button,a{font:inherit;-webkit-tap-highlight-color:transparent}
 .dpi-brand-row{height:56px;display:flex;align-items:center;padding:0 8px;border-bottom:1px solid #08748f}
 .dpi-close{width:31px;height:30px;display:grid;place-items:center;margin-right:7px;border-radius:7px;color:#dff8ff;text-decoration:none;font-size:25px;line-height:1}
 .dpi-close:hover,.dpi-close:focus-visible{outline:2px solid var(--cyan);background:#0b5670}
-.dpi-brand{display:flex;align-items:center;gap:6px;color:var(--ink);text-decoration:none}
-.dpi-brand img{width:72px;height:49px;object-fit:contain;filter:drop-shadow(0 0 5px #20d9ff55)}
-.dpi-brand small{display:block;margin-top:2px;color:#9feaff;font-size:7px;font-weight:800;letter-spacing:.17em}
+.dpi-brand{display:flex;min-width:0;align-items:center;gap:clamp(5px,2vw,10px);color:var(--ink);text-decoration:none}
+.dpi-brand img{display:block;width:clamp(108px,45vw,178px);min-width:0;height:auto}
+.dpi-brand-divider{flex:none;color:#8fc8d6}
+.dpi-brand small{display:block;white-space:nowrap;color:#c1f3ff;font-size:clamp(12px,4.2vw,18px);font-weight:800;letter-spacing:.015em}
 .dpi-tools{height:40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .dpi-tools button{min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:3px 1px;border:0;border-right:1px solid #0a5971;background:transparent;color:#e7f7fc;cursor:pointer}
 .dpi-tools button:last-child{border-right:0}
@@ -66,7 +67,6 @@ button,a{font:inherit;-webkit-tap-highlight-color:transparent}
   .dpi-app{width:100%;max-width:100%;min-height:100svh;border-radius:0;border-inline:0}
   .dpi-header{height:auto;min-height:82px}
   .dpi-brand-row{height:60px;min-height:60px}
-  .dpi-brand img{width:79px;height:54px}
   .dpi-tools{height:auto;min-height:0}
   .dpi-tools button{min-height:52px;gap:4px}
   .dpi-tools svg{width:20px;height:20px}
