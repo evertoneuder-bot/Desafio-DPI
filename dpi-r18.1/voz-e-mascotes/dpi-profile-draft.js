@@ -4,7 +4,22 @@
  const api=factory();
  const integration=document.createElement('script');integration.src='/assets/dpi-approved-rounds.js';integration.async=false;document.body.append(integration);
  const form=document.getElementById('register');if(!form)return;
- const store=api.createStore({getItem:key=>root.localStorage.getItem(key),setItem:(key,value)=>root.localStorage.setItem(key,value)},id=>document.getElementById(id));
+ const saveButton=form.querySelector('button[onclick="saveProfile()"]');
+ const rememberLabel=document.createElement('label');
+ rememberLabel.innerHTML='<input type="checkbox" checked> Salvar meus dados neste navegador';
+ const remember=rememberLabel.querySelector('input');
+ saveButton?.before(rememberLabel);
+ if(saveButton)saveButton.textContent='Salvar cadastro e começar';
+ const profileKey='dpiProfileV8',draftKey='dpiProfileDraftV1';
+ function sessionProfile(){
+  try{return JSON.parse(root.sessionStorage.getItem(profileKey)||'null')}catch{return null}
+ }
+ remember.checked=!sessionProfile();
+ const draftStorage={
+  getItem:key=>root.sessionStorage.getItem(key)??root.localStorage.getItem(key),
+  setItem:(key,value)=>root.sessionStorage.setItem(key,value)
+ };
+ const store=api.createStore(draftStorage,id=>document.getElementById(id));
  form.addEventListener('input',()=>store.save());form.addEventListener('change',()=>{store.save();configureEvaluationForm()});
  const roles={academic:'Acadêmico(a) de Medicina Veterinária',dpi:'Médico(a)-veterinário(a) — Diagnóstico por Imagem',vet:'Médico(a)-veterinário(a) — Clínica e demais áreas'};
  const guestSessionKey='dpiVisitorTestV1';
@@ -15,8 +30,9 @@
   try{query.delete('visitante');root.history.replaceState(null,'',root.location.pathname+'?'+query.toString()+root.location.hash)}catch{}
  }
  else{try{visitorTest=root.sessionStorage.getItem(guestSessionKey)==='1'}catch{}}
- const savedProfile=root.prof;
- root.prof=function(){return visitorTest?null:savedProfile.apply(this,arguments)};
+ const localProfile=root.prof;
+ const savedProfile=()=>sessionProfile()||localProfile.call(root);
+ root.prof=()=>visitorTest?null:savedProfile();
  root.dpiIsVisitorTest=()=>visitorTest;
  const guestLimit=3;
  const isGuest=()=>!root.prof?.();
@@ -85,8 +101,21 @@
    return
   }
   const phone=savedProfile()?.phone||'';
-  const profile={name,cat,email,whatsapp,phone,crmv,uf,updatedAt:new Date().toISOString(),storageScope:'local-browser-only',temporaryEvaluationProfile:true};
-  try{root.localStorage.setItem('dpiProfileV8',JSON.stringify(profile));visitorTest=false;try{root.sessionStorage.removeItem(guestSessionKey)}catch{}root._dpiMatchedProfile=null;store.save()}catch{if(error)error.textContent='Não foi possível salvar o perfil neste navegador.';return}
+  const profile={name,cat,email,whatsapp,phone,crmv,uf,updatedAt:new Date().toISOString(),storageScope:remember.checked?'local-browser-only':'session-only',temporaryEvaluationProfile:true};
+  try{
+   if(remember.checked){
+    root.localStorage.setItem(profileKey,JSON.stringify(profile));
+    root.sessionStorage.removeItem(profileKey);
+   }else{
+    root.sessionStorage.setItem(profileKey,JSON.stringify(profile));
+    root.localStorage.removeItem(profileKey);
+   }
+   root.localStorage.removeItem(draftKey);
+   visitorTest=false;
+   root.sessionStorage.removeItem(guestSessionKey);
+   root._dpiMatchedProfile=null;
+   store.save();
+  }catch{if(error)error.textContent='Não foi possível salvar o perfil neste navegador.';return}
   if(error)error.textContent='';
   root.continueAsGuest?.();
  };
@@ -124,7 +153,7 @@
   const intro=form.querySelector('p.muted');
   if(intro){intro.id='dpi-evaluation-profile-intro';intro.textContent='Cadastro temporário para avaliação. Preencha e-mail, apelido e perfil. Médicos-veterinários devem informar o CRMV e a UF do registro.'}
   const oldNotice=[...form.querySelectorAll('p.muted')].find(node=>node.id==='dpi-evaluation-profile-note'||node.textContent.includes('e-mail')||node.textContent.includes('contatos'));
-  if(oldNotice){oldNotice.id='dpi-evaluation-profile-note';oldNotice.textContent='Os dados preenchidos ficam salvos somente neste navegador.'}
+  if(oldNotice){oldNotice.id='dpi-evaluation-profile-note';oldNotice.textContent='Se marcar a caixa, o cadastro fica salvo neste navegador para este endereço. Sem marcar, vale só para esta sessão.'}
   const vetFields=document.getElementById('vetfields'),crmv=document.getElementById('rcrmv'),uf=document.getElementById('ruf');
   const isVet=role?.value==='dpi'||role?.value==='vet';
   if(vetFields)vetFields.style.display=isVet?'block':'none';
@@ -146,7 +175,7 @@
   root[key]=function(){const value=original.apply(this,arguments);if(form.classList.contains('on')){if(key==='profile'&&!visitorTest)store.restore();configureEvaluationForm()}else if(key==='profile')trimProfileDetails();return value}
  }
  function trimProfileDetails(){
-  const current=(()=>{try{return JSON.parse(root.localStorage.getItem('dpiProfileV8')||'null')}catch{return null}})();
+  const current=savedProfile();
   if(!current)return;
   const detail=[...document.querySelectorAll('#internal .panel p')].find(node=>node.textContent.includes('E-mail:'));
   if(!detail)return;

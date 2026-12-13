@@ -32,7 +32,8 @@
   dialog.setAttribute('aria-labelledby','dpi-comment-title');
   dialog.innerHTML=`<h2 id="dpi-comment-title">Faça parte da evolução do Desafio DPI!</h2>
   <div class="dpi-collab-duo" aria-hidden="true"><div class="dpi-collab-actor"><canvas class="dpi-collab-canvas" data-persona="male" width="800" height="960"></canvas><span>Tom</span></div><div class="dpi-collab-actor"><canvas class="dpi-collab-canvas" data-persona="female" width="800" height="960"></canvas><span>Fernanda</span></div></div>
-  <button class="dpi-collab-control" type="button" data-collab-listen>Ouvir Tom e Fernanda</button><small data-collab-voice role="status"></small>
+  <button class="dpi-collab-control" type="button" data-collab-listen>Ouvir as instruções</button><small data-collab-voice role="status"></small>
+  <section data-collab-instructions>
   <p>O Desafio DPI foi desenvolvido com fundamentação científica, referências bibliográficas e conhecimentos técnicos da medicina veterinária, com o propósito de transformar o treinamento em diagnóstico por imagem em uma experiência interativa, educativa e divertida.</p>
   <p>As referências científicas utilizadas na elaboração das questões e respostas estão disponíveis para consulta de todos no Banco Bibliográfico, acessível pela página principal do Desafio DPI.</p>
   <p>A medicina é uma ciência em constante evolução, na qual diferentes interpretações, abordagens diagnósticas, protocolos e perspectivas científicas podem coexistir e se complementar.</p>
@@ -43,6 +44,7 @@
   <p>As contribuições serão destinadas exclusivamente ao desenvolvimento e aprimoramento do projeto, sem respostas individuais ou compromisso de incorporação automática ao conteúdo.</p>
   <p><strong>Nosso objetivo é transformar o aprendizado em diversão, sem abrir mão do rigor científico, da qualidade técnica e da responsabilidade educacional.</strong></p>
   <p>Participe dessa construção e ajude a ampliar o acesso gratuito ao conhecimento!</p>
+  </section>
   <small>As contribuições são destinadas ao responsável pelo projeto. Escolha como colaborar. O formulário abre em outra aba.</small>
   <a href="https://docs.google.com/forms/d/e/1FAIpQLSfclx3_U0IZd9tDclW6gM7L1C2sylG2O0vrkS7AMYBhLD0b_Q/viewform" target="_blank" rel="noopener noreferrer">Comentar com texto ou links</a>
   <a href="https://docs.google.com/forms/d/e/1FAIpQLSfdtkwxymtF-yoTCx6RYC6OdhYBEQ7GFio-6EhFhjyP9px1dA/viewform" target="_blank" rel="noopener noreferrer" aria-describedby="dpi-pdf-info">Comentar e anexar PDF</a>
@@ -56,10 +58,19 @@
   <a hidden data-collab-email>Abrir e-mail para enviar áudio</a>
   <small data-collab-status role="status">O envio por e-mail exige anexar o arquivo salvo e confirmar o envio. Não há resposta individual.</small>
   <button hidden class="dpi-collab-control" type="button" data-collab-clear>Descartar áudio</button></section>
+  <label><input type="checkbox" data-collab-skip-intro> Não mostrar esta mensagem novamente</label>
   <button type="button" data-collab-close>Voltar ao jogo</button>`;
   document.body.append(dialog);
   const get=key=>dialog.querySelector('[data-collab-'+key+']');
   const voiceStatus=get('voice'), listen=get('listen'), record=get('record'), preview=get('preview'), fileInput=get('file'), download=get('download'), email=get('email'), status=get('status'), clear=get('clear');
+  const skipIntro=get('skip-intro'),instructions=get('instructions');
+  const introPreference='dpi-collab-skip-intro-v1';
+  try{skipIntro.checked=localStorage.getItem(introPreference)==='1';}catch{}
+  skipIntro.onchange=()=>{
+    try{localStorage.setItem(introPreference,skipIntro.checked?'1':'0');}catch{}
+    instructions.hidden=skipIntro.checked;
+    if(skipIntro.checked){stopIntro();voiceStatus.textContent='';}
+  };
   const intro=[
   {
     "persona": "male",
@@ -135,7 +146,7 @@
     voiceRun++;voiceController?.abort();voiceController=null;
     if(voiceAudio){voiceAudio.pause();voiceAudio.removeAttribute('src');voiceAudio.load();voiceAudio=null;}
     if(voiceURL){URL.revokeObjectURL(voiceURL);voiceURL=null;}
-    voiceActive=false;activePersona=null;listen.textContent='Ouvir Tom e Fernanda';
+    voiceActive=false;activePersona=null;listen.textContent='Ouvir as instruções';
   }
   function voiceAllowed(){
     try{return localStorage.getItem('dpi-casual-audio')!=='0'&&JSON.parse(localStorage.getItem('dpiSettingsV8')||'{}').voice!==false;}catch{return true;}
@@ -252,7 +263,7 @@
       const row=document.createElement('div');
       row.className='dpi-comment-row';
       row.innerHTML=`<button class="dpi-comment-trigger" type="button" aria-haspopup="dialog" aria-controls="dpi-comments"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 2h10a3 3 0 013 3v7a3 3 0 01-3 3H9l-5 3v-3a3 3 0 01-2-3V5a3 3 0 013-3Z"/><path d="M6 7h8M6 10h5"/></svg>Colabore com o Desafio DPI</button>`;
-      row.firstElementChild.onclick=()=>{dialog.showModal();speakIntro();animateCollab();};
+      row.firstElementChild.onclick=()=>{instructions.hidden=skipIntro.checked;dialog.showModal();if(!skipIntro.checked)speakIntro();animateCollab();};
       footer.after(row);
       if(footer.matches('.dpi-play-footer,.dpi-wordgame-footer')){
         observed=footer.querySelector('button');
