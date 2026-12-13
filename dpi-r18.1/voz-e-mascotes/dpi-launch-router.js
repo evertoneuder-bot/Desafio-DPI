@@ -146,11 +146,23 @@
         if (node.nodeType === 3 && /BANCO/i.test(node.nodeValue || '')) node.nodeValue = 'BANCO BIBLIOGRÁFICO';
       }
     }
+    const rankingButton = doc.querySelector?.('.utility button[onclick="ranking()"]');
+    if (rankingButton && !doc.getElementById('dpi-utility-achievements')) {
+      const button = doc.createElement('button');
+      button.id = 'dpi-utility-achievements';
+      button.type = 'button';
+      button.innerHTML = '<b aria-hidden="true">✦</b>MINHAS CONQUISTAS';
+      button.addEventListener('click', () => root.achievements?.());
+      rankingButton.after(button);
+      rankingButton.parentElement.classList.add('dpi-utility-four');
+    }
     if (typeof doc.getElementById === 'function' && typeof doc.createElement === 'function' && doc.head?.append && !doc.getElementById('dpi-approved-mobile-shell')) {
       const style = doc.createElement('style');
       style.id = 'dpi-approved-mobile-shell';
       style.textContent = `
         @media(max-width:640px){.utility{grid-template-columns:repeat(2,minmax(0,1fr))!important;height:auto!important}.utility button{min-height:46px!important;font-size:10px!important;padding:5px 3px!important}.utility b{display:inline-block!important;margin:0 5px 0 0!important;vertical-align:middle!important;font-size:16px!important}}
+        .utility.dpi-utility-four{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+        @media(max-width:640px){.utility.dpi-utility-four button{line-height:1.15}.utility.dpi-utility-four b{display:block!important;margin:0 0 3px!important}}
         .dpi-play-app:has(.dpi-case-hud) .dpi-play-heading{display:none!important}
         .dpi-play-app:has(.dpi-case-hud) .dpi-play-topbar{grid-template-columns:minmax(0,1fr) auto!important;gap:8px!important}
         .dpi-play-app:has(.dpi-case-hud) .dpi-play-brand{grid-column:1!important;grid-row:1!important}
@@ -816,17 +828,19 @@
 
   function showDpiModeMenu() {
     if (typeof root.shell !== 'function') return false;
-    const modes = `<p class="dpi-game-intro">Escolha um caminho: estude no quiz, pratique nos minijogos ou conduza um caso no Plantão.</p><div class="dpi-choice-grid dpi-mode-choice-grid"><button type="button" class="dpi-choice-card" onclick="route('quiz')"><span>10 / 25 / 50</span><b>Quiz diagnóstico</b><small>Escolha uma rodada de 10, 25 ou 50 questões.</small></button><button type="button" class="dpi-choice-card" onclick="route('plantao')"><span>🚨</span><b>Plantão DPI</b><small>Conduza casos e decisões clínicas.</small></button><button type="button" class="dpi-choice-card" onclick="achievements()"><span>✦</span><b>Minhas conquistas</b><small>Acompanhe pontos e progresso.</small></button></div>`;
+    const gridStart = '<div class="dpi-minigame-grid">';
+    const mainModes = `<button type="button" class="dpi-minigame-card" onclick="route('quiz')"><i>▤</i><span><b>Quiz diagnóstico</b><small>Escolha uma rodada de 10, 25 ou 50 questões.</small></span><em>↗</em></button>
+      <button type="button" class="dpi-minigame-card" onclick="route('plantao')"><i>🚨</i><span><b>Plantão DPI</b><small>Conduza casos e decisões clínicas.</small></span><em>↗</em></button>`;
     if (typeof root.challenges !== 'function') {
-      root.shell('Escolha como quer jogar', modes);
+      root.shell('Escolha como quer jogar', gridStart + mainModes + '</div>');
       return true;
     }
     const shell = root.shell;
     root.shell = function (title, body, ...args) {
-      const grid = String(body).indexOf('<div class="dpi-minigame-grid">');
+      const grid = String(body).indexOf(gridStart);
       if (grid < 0) return shell.call(this, title, body, ...args);
-      return shell.call(this, 'Escolha como quer jogar', modes
-        + '<h3>Desafios</h3>' + body.slice(grid), ...args);
+      return shell.call(this, 'Escolha como quer jogar', gridStart
+        + mainModes + body.slice(grid + gridStart.length), ...args);
     };
     try { root.challenges(); }
     finally { root.shell = shell; }
