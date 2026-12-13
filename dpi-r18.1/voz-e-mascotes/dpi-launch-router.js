@@ -767,6 +767,7 @@
         if (round) return click(round);
       }
       const name = challengeAliases[spokenName] || spokenName;
+      if (name === 'feche o diagnostico' && root.DpiGameRounds?.isModeAvailable?.('diagnosis') === false) return null;
       if (challengeNames.has(name) && typeof root.dpiExploreChallenges === 'function') {
         return async () => {
           const current = findChallenge(name);

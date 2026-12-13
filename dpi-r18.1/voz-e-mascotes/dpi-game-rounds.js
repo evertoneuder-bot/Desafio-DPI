@@ -84,7 +84,12 @@
   }
   const letters = ['A', 'B', 'C', 'D'];
   const modeNames = { lightning: '⚡ RELÂMPAGO', target: '🎯 ALVO', elimination: '✂ ELIMINAÇÃO', diagnosis: '🩺 FECHE O DIAGNÓSTICO', association: '🔗 ASSOCIAÇÃO' };
-  function syncRouletteMenuCard() {
+  const suspendedModes = new Set(['diagnosis']);
+  function isModeAvailable(mode) { return !suspendedModes.has(mode); }
+  function syncMenuCards() {
+    if (!isModeAvailable('diagnosis')) {
+      for (const card of root.document.querySelectorAll('.dpi-minigame-card[onclick="miniDiagnosis()"]')) card.remove();
+    }
     const card = root.document.querySelector('.dpi-minigame-card[onclick="miniTarget()"]');
     if (card && !card.dataset.rouletteLabel) {
       card.innerHTML = '<i>🎡</i><span><b>Roleta temática</b><small>Gire, sorteie um tema e responda à pergunta.</small></span><em>↗</em>';
@@ -92,9 +97,9 @@
     }
   }
   if (root.document?.body && typeof root.MutationObserver === 'function') {
-    const menuObserver = new root.MutationObserver(syncRouletteMenuCard);
+    const menuObserver = new root.MutationObserver(syncMenuCards);
     menuObserver.observe(root.document.body, { childList: true, subtree: true });
-    syncRouletteMenuCard();
+    syncMenuCards();
   }
   function restoreRouletteNarrationOwner() {
     if (!roulette.ownsNarration) return;
@@ -103,6 +108,7 @@
     roulette.ownsNarration = false;
   }
   function begin(mode) {
+    if (!isModeAvailable(mode)) return false;
     stopRouletteMusic();
     clearInterval(session.timer);
     clearTimeout(roulette.fallbackTimer);
@@ -580,7 +586,7 @@
     const pct = Math.round(hangman.wins / hangman.words.length * 100);
     wordShell('RODADA DE FORCA CONCLUÍDA', '<div class="dpi-round-summary"><p class="dpi-round-kicker">FORCA · 10 TERMOS</p><h3>' + hangman.wins + ' / 10 descobertos</h3><p>' + session.score + ' pontos</p><div class="dpi-round-track"><i style="width:' + pct + '%"></i></div>' + (items ? '<h4>REVISÃO DOS TERMOS</h4><ol>' + items + '</ol>' : '<p>Você descobriu os dez termos!</p>') + '<button class="btn" onclick="DpiGameRounds.startHangman()">JOGAR OUTRA RODADA</button></div>', 'Rodada finalizada: ' + hangman.wins + ' de 10 termos descobertos.');
   }
-  root.DpiGameRounds = { confirmAction, start: begin, answer: submit, eliminate, revealHint, showChoices, next, surrender, isActive: () => hangman.active ? !hangman.currentDone && !!root._hgWord : !!session.mode && !session.answered, startHangman, guessLetter, nextWord, pickPair, nextAssociation, getSession: () => session, getHint: () => { if(hangman.active) return root._hgClue || hangman.words[hangman.index]?.dica || "Use a pista para descobrir o termo técnico."; const q=session.questions[session.index]; return session.currentHint || (q && (q.dica || q.limitacao_clinica || q.explicacao || "Revise o contexto da questão e a fonte exibida.")); } };
+  root.DpiGameRounds = { isModeAvailable, confirmAction, start: begin, answer: submit, eliminate, revealHint, showChoices, next, surrender, isActive: () => hangman.active ? !hangman.currentDone && !!root._hgWord : !!session.mode && !session.answered, startHangman, guessLetter, nextWord, pickPair, nextAssociation, getSession: () => session, getHint: () => { if(hangman.active) return root._hgClue || hangman.words[hangman.index]?.dica || "Use a pista para descobrir o termo técnico."; const q=session.questions[session.index]; return session.currentHint || (q && (q.dica || q.limitacao_clinica || q.explicacao || "Revise o contexto da questão e a fonte exibida.")); } };
   root.miniLightning = () => begin('lightning');
   root.lgAnswer = submit;
   root.miniTarget = () => begin('target');
@@ -588,6 +594,14 @@
   root.miniElimination = () => begin('elimination');
   root.elPick = eliminate;
   root.miniDiagnosis = () => begin('diagnosis');
+  const renderPractice = root.dpiPracticeRender;
+  if (typeof renderPractice === 'function') {
+    root.dpiPracticeRender = function (...args) {
+      const practice = root._dpiPractice;
+      if (practice) practice.modes = practice.modes.filter(([, mode]) => isModeAvailable(mode));
+      return renderPractice.apply(this, args);
+    };
+  }
   root.dgAnswer = submit;
   root.miniAssociation = () => begin('association');
   if (approvedPlantaoEntry) root.caseStart = approvedPlantaoEntry;
