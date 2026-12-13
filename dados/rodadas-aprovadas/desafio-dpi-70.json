@@ -475,175 +475,191 @@
       },
       {
         "id": "INT-002",
-        "species": "equino",
+        "species": "felino",
         "difficulty": "intermediario",
-        "clinical_context": "Equino com claudicação localizada no carpo, sem sinais sistêmicos; o estudo radiográfico será interpretado posteriormente por especialista.",
-        "imaging_modality": "RX",
-        "question": "Qual estratégia de aquisição melhor investiga superfícies articulares complexas?",
+        "clinical_context": "Gato apresenta paraparesia aguda dolorosa e pulsos femorais ausentes. Há suspeita de tromboembolismo arterial aórtico e de cardiopatia subjacente.",
+        "imaging_modality": "US/Doppler/ecocardiografia",
+        "area": "cardiologia/emergência",
+        "question": "Qual combinação de exames de imagem investiga diretamente a obstrução vascular e a possível origem cardíaca?",
         "alternatives": [
           {
             "id": "A",
-            "text": "Uma projeção lateromedial é suficiente em qualquer caso.",
-            "rationale": "Não é a projeção ou o protocolo indicado para a dúvida clínica apresentada."
+            "text": "Radiografia de pelve e tomografia da coluna.",
+            "rationale": "A investigação osteoarticular ou neurológica não avalia diretamente a obstrução arterial e sua origem cardíaca."
           },
           {
             "id": "B",
-            "text": "Dispensar as projeções ortogonais e fazer apenas uma imagem oblíqua.",
-            "rationale": "Não é a projeção ou o protocolo indicado para a dúvida clínica apresentada."
+            "text": "Radiografia torácica e eletrocardiografia.",
+            "rationale": "Pode ajudar na avaliação cardíaca, mas não demonstra diretamente o trombo aórtico."
           },
           {
             "id": "C",
-            "text": "Obter incidências básicas e acrescentar oblíquas pertinentes à região, com radioproteção e suporte de detector.",
-            "rationale": "Thrall descreve a importância das incidências oblíquas para articulações complexas, especialmente em equinos, e orienta medidas de radioproteção."
+            "text": "Ultrassonografia renal e mielografia.",
+            "rationale": "Não contempla adequadamente a artéria afetada e a cardiopatia."
           },
           {
             "id": "D",
-            "text": "Segurar manualmente o detector no feixe primário para evitar artefatos.",
-            "rationale": "Não é a projeção ou o protocolo indicado para a dúvida clínica apresentada."
-          }
-        ],
-        "correct_id": "C",
-        "references": [
-          {
-            "title": "Diagnóstico de Radiologia Veterinária",
-            "authors": "Donald E. Thrall",
-            "year": null,
-            "locator": "6ª edição, capítulo 14, páginas 557–559 do PDF consultado",
-            "verified": true,
-            "url": "https://drive.google.com/file/d/1djs62fxBu-qG-r5c7M55ZTYGuf0fhmx6/view"
-          }
-        ],
-        "review_status": "pendente_revisao_cientifica_1",
-        "reviewer_notes": "Caso preliminar baseado no capítulo 14 efetivamente consultado; revisar distratores e confrontar segunda fonte antes de liberar."
-      },
-      {
-        "id": "INT-003",
-        "species": "canino",
-        "difficulty": "avancado",
-        "clinical_context": "Cão com dor crônica no ombro e suspeita de lesão relacionada ao sulco bicipital. As incidências ortogonais iniciais não esclareceram a dúvida.",
-        "imaging_modality": "RX",
-        "question": "Qual projeção complementar descrita por Thrall pode demonstrar melhor o sulco bicipital?",
-        "alternatives": [
-          {
-            "id": "A",
-            "text": "Cranioproximal–craniodistal do úmero proximal.",
-            "rationale": "Thrall, capítulo 14, descreve a projeção cranioproximal–craniodistal do úmero proximal para avaliar o sulco bicipital."
-          },
-          {
-            "id": "B",
-            "text": "Dorsoplantar flexionada do tarso.",
-            "rationale": "Não é a projeção ou o protocolo indicado para a dúvida clínica apresentada."
-          },
-          {
-            "id": "C",
-            "text": "Dorsopalmar do carpo contralateral.",
-            "rationale": "Não é a projeção ou o protocolo indicado para a dúvida clínica apresentada."
-          },
-          {
-            "id": "D",
-            "text": "Ventrodorsal da pelve.",
-            "rationale": "Não é a projeção ou o protocolo indicado para a dúvida clínica apresentada."
-          }
-        ],
-        "correct_id": "A",
-        "references": [
-          {
-            "title": "Diagnóstico de Radiologia Veterinária",
-            "authors": "Donald E. Thrall",
-            "year": null,
-            "locator": "6ª edição, capítulo 14, páginas 557–559 do PDF consultado",
-            "verified": true,
-            "url": "https://drive.google.com/file/d/1djs62fxBu-qG-r5c7M55ZTYGuf0fhmx6/view"
-          }
-        ],
-        "review_status": "pendente_revisao_cientifica_1",
-        "reviewer_notes": "Caso preliminar baseado no capítulo 14 efetivamente consultado; revisar distratores e confrontar segunda fonte antes de liberar."
-      },
-      {
-        "id": "INT-004",
-        "species": "canino",
-        "difficulty": "avancado",
-        "clinical_context": "Cão jovem com suspeita de osteocondrose na tróclea do tálus. A sobreposição do calcâneo limita a avaliação na incidência convencional.",
-        "imaging_modality": "RX",
-        "question": "Qual projeção complementar é descrita para reduzir essa sobreposição?",
-        "alternatives": [
-          {
-            "id": "A",
-            "text": "Craniocaudal do úmero.",
-            "rationale": "Não é a projeção ou o protocolo indicado para a dúvida clínica apresentada."
-          },
-          {
-            "id": "B",
-            "text": "Laterolateral do tórax.",
-            "rationale": "Não é a projeção ou o protocolo indicado para a dúvida clínica apresentada."
-          },
-          {
-            "id": "C",
-            "text": "Ventrodorsal do abdômen.",
-            "rationale": "Não é a projeção ou o protocolo indicado para a dúvida clínica apresentada."
-          },
-          {
-            "id": "D",
-            "text": "Dorsoplantar flexionada do tarso.",
-            "rationale": "Thrall descreve a projeção dorsoplantar flexionada do tarso para avaliar a tróclea do tálus sem a sobreposição do calcâneo."
+            "text": "Ultrassonografia vascular com Doppler e ecocardiografia.",
+            "rationale": "O Doppler avalia a circulação arterial; a ecocardiografia investiga a cardiopatia associada."
           }
         ],
         "correct_id": "D",
         "references": [
           {
-            "title": "Diagnóstico de Radiologia Veterinária",
-            "authors": "Donald E. Thrall",
-            "year": null,
-            "locator": "6ª edição, capítulo 14, páginas 557–559 do PDF consultado",
+            "title": "A Medicina Veterinária Integrativa no Tratamento de Tromboembolismo Arterial em Gato – Relato de Caso",
+            "authors": "Fogagnoli L. et al.",
+            "year": 2024,
+            "locator": "Anais Medvep 2024, pp. 21–22",
+            "type": "relato de caso",
             "verified": true,
-            "url": "https://drive.google.com/file/d/1djs62fxBu-qG-r5c7M55ZTYGuf0fhmx6/view"
+            "scope": "Trecho consultado; validação clínica independente pendente para produção."
           }
         ],
-        "review_status": "pendente_revisao_cientifica_1",
-        "reviewer_notes": "Caso preliminar baseado no capítulo 14 efetivamente consultado; revisar distratores e confrontar segunda fonte antes de liberar."
+        "rationale": "A ultrassonografia vascular pode identificar a alteração arterial e avaliar o fluxo; a ecocardiografia caracteriza cardiopatias associadas. Esses exames não devem atrasar a assistência emergencial.",
+        "hint": "A imagem localiza as massas, mas não determina por si só a classificação histológica.",
+        "review_status": "preview_pendente_homologacao_cientifica",
+        "reviewer_notes": "Candidato editorial DPI-REV-20261213-008; manter a questão anterior na versão oficial até homologação."
       },
       {
-        "id": "INT-005",
+        "id": "INT-003",
         "species": "canino",
-        "difficulty": "intermediario",
-        "clinical_context": "Cão com suspeita de remodelamento da borda acetabular dorsal; o exame básico da pelve não caracterizou adequadamente essa superfície.",
+        "difficulty": "avancado",
+        "clinical_context": "Cão com tosse e intolerância ao exercício. Radiografias torácicas revelam aumento ventricular direito e artérias pulmonares lobares caudais dilatadas e tortuosas.",
         "imaging_modality": "RX",
-        "question": "Qual incidência especial pode complementar o estudo?",
+        "area": "cardiologia/parasitologia",
+        "question": "Qual hipótese etiológica ganha maior relevância?",
         "alternatives": [
           {
             "id": "A",
-            "text": "Dorsopalmar do carpo.",
-            "rationale": "Não é a projeção ou o protocolo indicado para a dúvida clínica apresentada."
+            "text": "Insuficiência valvar mitral degenerativa isolada.",
+            "rationale": "A doença mitral isolada costuma causar alterações do coração esquerdo e pode cursar com congestão venosa pulmonar."
           },
           {
             "id": "B",
-            "text": "Incidência da borda acetabular dorsal (DAR).",
-            "rationale": "Thrall descreve a incidência da borda acetabular dorsal para avaliar aspectos laterais do acetábulo e seu remodelamento."
+            "text": "Dirofilariose.",
+            "rationale": "O padrão arterial pulmonar e o aumento ventricular direito favorecem essa hipótese, sem confirmar a etiologia."
           },
           {
             "id": "C",
-            "text": "Mediolateral do antebraço.",
-            "rationale": "Não é a projeção ou o protocolo indicado para a dúvida clínica apresentada."
+            "text": "Cardiomiopatia dilatada sem hipertensão pulmonar.",
+            "rationale": "A cardiomiopatia sem hipertensão pulmonar não explica bem as alterações arteriais descritas."
           },
           {
             "id": "D",
-            "text": "Craniocaudal do cotovelo.",
-            "rationale": "Não é a projeção ou o protocolo indicado para a dúvida clínica apresentada."
+            "text": "Estenose pulmonar congênita isolada.",
+            "rationale": "A estenose pulmonar pode causar aumento ventricular direito e dilatação pós-estenótica do tronco pulmonar; o padrão das artérias lobares caudais é menos típico."
           }
         ],
         "correct_id": "B",
         "references": [
           {
             "title": "Diagnóstico de Radiologia Veterinária",
-            "authors": "Donald E. Thrall",
-            "year": null,
-            "locator": "6ª edição, capítulo 14, páginas 557–559 do PDF consultado",
+            "authors": "Donald E. Thrall (ed.)",
+            "locator": "cap. 32, figs. 32-18 e 32-20",
+            "type": "livro",
             "verified": true,
+            "scope": "Trecho consultado; validação clínica independente pendente para produção.",
             "url": "https://drive.google.com/file/d/1djs62fxBu-qG-r5c7M55ZTYGuf0fhmx6/view"
           }
         ],
-        "review_status": "pendente_revisao_cientifica_1",
-        "reviewer_notes": "Caso preliminar baseado no capítulo 14 efetivamente consultado; revisar distratores e confrontar segunda fonte antes de liberar."
+        "rationale": "A distribuição arterial e a configuração cardíaca direita são características descritas na dirofilariose; o exame de imagem não confirma a infecção.",
+        "hint": "Observe a distribuição arterial pulmonar e as alterações do coração direito.",
+        "review_status": "preview_pendente_homologacao_cientifica",
+        "reviewer_notes": "Candidato editorial DPI-REV-20261213-001; manter a questão anterior na versão oficial até homologação."
+      },
+      {
+        "id": "INT-004",
+        "species": "canino",
+        "difficulty": "avancado",
+        "clinical_context": "Cão com paraparesia progressiva e localização neurológica medular; a radiografia não esclareceu a etiologia. O paciente está estável e não há contraindicação à RM.",
+        "imaging_modality": "RM",
+        "area": "neurologia",
+        "question": "Qual método oferece melhor caracterização geral da medula espinhal e tecidos moles adjacentes?",
+        "alternatives": [
+          {
+            "id": "A",
+            "text": "Tomografia computadorizada sem contraste.",
+            "rationale": "A TC avalia muito bem estruturas ósseas, mas tem menor contraste de tecidos moles que a RM na investigação medular geral."
+          },
+          {
+            "id": "B",
+            "text": "Radiografia simples da coluna.",
+            "rationale": "A radiografia não demonstra diretamente a maior parte das alterações intramedulares."
+          },
+          {
+            "id": "C",
+            "text": "Ressonância magnética.",
+            "rationale": "A RM oferece melhor caracterização geral dos tecidos moles e da medula."
+          },
+          {
+            "id": "D",
+            "text": "Mielografia convencional.",
+            "rationale": "A mielografia delimita alterações do espaço subaracnóideo e compressões, mas é invasiva e tem limitações na avaliação intramedular."
+          }
+        ],
+        "correct_id": "C",
+        "references": [
+          {
+            "title": "Diagnóstico de Radiologia Veterinária",
+            "authors": "Wilfried Mai, cap. 12, em Donald E. Thrall (ed.)",
+            "locator": "cap. 12, introdução",
+            "type": "livro",
+            "verified": true,
+            "scope": "Trecho consultado; validação clínica independente pendente para produção.",
+            "url": "https://drive.google.com/file/d/1djs62fxBu-qG-r5c7M55ZTYGuf0fhmx6/view"
+          }
+        ],
+        "rationale": "A RM apresenta contraste de tecidos moles superior e ampla aplicação na investigação de doenças medulares; a TC tem indicações próprias.",
+        "hint": "Considere o contraste entre tecidos moles da medula e a anatomia vertebral.",
+        "review_status": "preview_pendente_homologacao_cientifica",
+        "reviewer_notes": "Candidato editorial DPI-REV-20261213-002; manter a questão anterior na versão oficial até homologação."
+      },
+      {
+        "id": "INT-005",
+        "species": "canino",
+        "difficulty": "intermediario",
+        "clinical_context": "Labrador jovem com claudicação de membro torácico e efusão no cotovelo. O estudo radiográfico mostra incongruência umerorradioulnar.",
+        "imaging_modality": "RX",
+        "area": "ortopedia",
+        "question": "Qual grupo de afecções deve ser priorizado na investigação de doença do desenvolvimento nessa articulação?",
+        "alternatives": [
+          {
+            "id": "A",
+            "text": "Displasia de cotovelo.",
+            "rationale": "A incongruência umerorradioulnar é uma das alterações integrantes da displasia do cotovelo."
+          },
+          {
+            "id": "B",
+            "text": "Osteocondrose da cabeça umeral.",
+            "rationale": "A osteocondrose da cabeça umeral envolve o ombro e não explica diretamente a incongruência do cotovelo."
+          },
+          {
+            "id": "C",
+            "text": "Panosteíte.",
+            "rationale": "A panosteíte afeta primariamente ossos longos; não é a hipótese que melhor explica a incongruência articular do desenvolvimento."
+          },
+          {
+            "id": "D",
+            "text": "Lesão traumática do ligamento colateral do cotovelo.",
+            "rationale": "Lesões ligamentares podem gerar instabilidade, mas o enunciado favorece uma alteração do desenvolvimento."
+          }
+        ],
+        "correct_id": "A",
+        "references": [
+          {
+            "title": "Aspectos clínicos e radiográficos da displasia de cotovelo em cães da raça Retriever do Labrador no Rio de Janeiro, RJ",
+            "authors": "Souza Junior P.; Labarthe N.V.; Gonzales J.R.M.; Almeida N.K.O.",
+            "year": 2009,
+            "locator": "Acta Veterinaria Brasilica 3(2):98–105, introdução e métodos",
+            "type": "artigo original",
+            "verified": true,
+            "scope": "Trecho consultado; validação clínica independente pendente para produção."
+          }
+        ],
+        "rationale": "A incongruência do cotovelo integra o complexo da displasia, que também abrange outras lesões primárias. A investigação deve considerar a localização anatômica e métodos complementares quando necessários.",
+        "hint": "Relacione a idade, a raça e a articulação envolvida.",
+        "review_status": "preview_pendente_homologacao_cientifica",
+        "reviewer_notes": "Candidato editorial DPI-REV-20261213-003; manter a questão anterior na versão oficial até homologação."
       },
       {
         "id": "INT-006",
@@ -1568,44 +1584,48 @@
         "id": "INT-027",
         "species": "canino",
         "difficulty": "intermediario",
-        "clinical_context": "Cão com fratura diafisária do rádio e ulna; a colimação excluiu o carpo.",
-        "imaging_modality": "RX",
-        "question": "Qual correção é sustentada pelo princípio?",
+        "clinical_context": "Cão idoso apresenta múltiplos nódulos esplênicos à ultrassonografia, sem etiologia definida. Há suspeita de processo inflamatório granulomatoso ou neoplásico e uma amostra adequada já foi obtida.",
+        "imaging_modality": "US/histopatologia",
+        "area": "patologia clínica/oncologia",
+        "question": "Qual exame pode estabelecer a natureza tecidual da alteração e, com colorações especiais, investigar agentes fúngicos?",
         "alternatives": [
           {
             "id": "A",
-            "text": "Incluir articulações adjacentes na avaliação da lesão óssea",
-            "rationale": "A escolha depende da anatomia, do objetivo diagnóstico e das limitações técnicas do paciente."
+            "text": "Hemograma e pesquisa de hemoparasitas.",
+            "rationale": "Hemograma e pesquisa de hemoparasitas ajudam na investigação sistêmica, mas não caracterizam a arquitetura da lesão."
           },
           {
             "id": "B",
-            "text": "Eliminar o cotovelo de todas as incidências",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Citologia aspirativa isolada.",
+            "rationale": "A citologia pode ser útil, porém não substitui a avaliação da arquitetura tecidual quando ela é necessária."
           },
           {
             "id": "C",
-            "text": "Fazer apenas incidência lateral",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Cultura sanguínea isolada.",
+            "rationale": "Cultura sanguínea não caracteriza diretamente a alteração nodular esplênica."
           },
           {
             "id": "D",
-            "text": "Focar apenas na pele lesionada",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Histopatologia com histoquímica quando indicada.",
+            "rationale": "A histopatologia permite avaliar arquitetura e inflamação; colorações especiais podem demonstrar agentes fúngicos."
           }
         ],
-        "correct_id": "A",
+        "correct_id": "D",
         "references": [
           {
-            "title": "Diagnóstico de Radiologia Veterinária",
-            "authors": "Donald E. Thrall",
-            "year": null,
-            "locator": "6ª edição, PDF consultado, páginas 557",
+            "title": "Achados Anatomopatológicos e Histoquímicos de Esplenite Fúngica Crônica em Cão: Relato de Caso",
+            "authors": "Silva L.A.P. et al.",
+            "year": 2024,
+            "locator": "Anais Medvep 2024, p. 38",
+            "type": "relato de caso",
             "verified": true,
-            "url": "https://drive.google.com/file/d/1djs62fxBu-qG-r5c7M55ZTYGuf0fhmx6/view"
+            "scope": "Trecho consultado; validação clínica independente pendente para produção."
           }
         ],
-        "review_status": "rascunho_pendente_dupla_auditoria",
-        "reviewer_notes": "Revisar pertinência clínica, distratores e precisão científica antes da homologação. Autores e fontes ficam apenas nas referências."
+        "rationale": "Nodulações esplênicas têm diferenciais diversos. O relato documentou inflamação crônica e hifas por avaliação anatomopatológica e colorações especiais; não se deve inferir malignidade ou infecção a partir da imagem isolada.",
+        "hint": "Considere um exame para os vasos e outro para a estrutura e função cardíacas.",
+        "review_status": "preview_pendente_homologacao_cientifica",
+        "reviewer_notes": "Candidato editorial DPI-REV-20261213-004; manter a questão anterior na versão oficial até homologação."
       },
       {
         "id": "INT-028",
@@ -1910,46 +1930,50 @@
       },
       {
         "id": "INT-035",
-        "species": "equino",
+        "species": "canino",
         "difficulty": "basico",
-        "clinical_context": "Equino com suspeita de lesão em superfície articular complexa.",
-        "imaging_modality": "RX",
-        "question": "Por que obter oblíquas além das ortogonais?",
+        "clinical_context": "Cadela não castrada apresenta corrimento vulvar, prostração e aumento uterino observado à ultrassonografia. A equipe suspeita de piometra com repercussão sistêmica.",
+        "imaging_modality": "US/laboratorial",
+        "area": "reprodução/patologia clínica",
+        "question": "Qual conjunto de exames complementa melhor a avaliação de alterações hematológicas e de função orgânica?",
         "alternatives": [
           {
             "id": "A",
-            "text": "Para projetar tangencialmente margens que podem ficar ocultas nas incidências básicas",
-            "rationale": "A escolha depende da anatomia, do objetivo diagnóstico e das limitações técnicas do paciente."
+            "text": "Radiografia abdominal e citologia vaginal.",
+            "rationale": "Esses exames não avaliam adequadamente as repercussões hematológicas e funcionais sistêmicas."
           },
           {
             "id": "B",
-            "text": "Para eliminar a necessidade de radioproteção",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Hemograma, perfil bioquímico e urinálise.",
+            "rationale": "Esse conjunto permite investigar alterações hematológicas e indicadores de função orgânica, além de alterações urinárias."
           },
           {
             "id": "C",
-            "text": "Para substituir sempre todas as imagens laterais",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Dosagem de progesterona e citologia vaginal.",
+            "rationale": "Esses exames são mais direcionados ao estado reprodutivo."
           },
           {
             "id": "D",
-            "text": "Para confirmar etiologia histológica",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Cultura de secreção vaginal e dosagem isolada de ureia.",
+            "rationale": "Esses exames podem ser complementares, mas não cobrem adequadamente as repercussões solicitadas."
           }
         ],
-        "correct_id": "A",
+        "correct_id": "B",
         "references": [
           {
-            "title": "Diagnóstico de Radiologia Veterinária",
-            "authors": "Donald E. Thrall",
-            "year": null,
-            "locator": "6ª edição, PDF consultado, páginas 559",
+            "title": "Acompanhamento da Evolução Laboratorial do Quadro de Sepse em Cadela com Piometra e Leptospirose Concomitantes",
+            "authors": "Gonçalves R.C.; Batai A.R.; Hasuda A.L.",
+            "year": 2024,
+            "locator": "Anais Medvep 2024, pp. 43–44",
+            "type": "relato de caso",
             "verified": true,
-            "url": "https://drive.google.com/file/d/1djs62fxBu-qG-r5c7M55ZTYGuf0fhmx6/view"
+            "scope": "Trecho consultado; validação clínica independente pendente para produção."
           }
         ],
-        "review_status": "rascunho_pendente_dupla_auditoria",
-        "reviewer_notes": "Revisar pertinência clínica, distratores e precisão científica antes da homologação. Autores e fontes ficam apenas nas referências."
+        "rationale": "A imagem caracteriza o envolvimento uterino; os exames laboratoriais contribuem para avaliar repercussões sistêmicas, inclusive alterações hematológicas e renais, sem substituir a avaliação clínica de sepse.",
+        "hint": "Diferencie caracterização morfológica por imagem de identificação tecidual.",
+        "review_status": "preview_pendente_homologacao_cientifica",
+        "reviewer_notes": "Candidato editorial DPI-REV-20261213-005; manter a questão anterior na versão oficial até homologação."
       },
       {
         "id": "INT-036",
@@ -1999,45 +2023,48 @@
         "id": "INT-037",
         "species": "canino",
         "difficulty": "basico",
-        "clinical_context": "Cão com suspeita de alteração da articulação escapuloumeral e solicitação de exame básico.",
-        "imaging_modality": "RX",
-        "question": "Qual referência anatômica auxilia no posicionamento?",
+        "clinical_context": "Cão com neoplasia tegumentar maligna em um dígito, em investigação pré-operatória. A equipe pretende pesquisar metástases torácicas e alterações abdominais.",
+        "imaging_modality": "RX/US",
+        "area": "dermatologia/oncologia",
+        "question": "Qual combinação de exames de imagem atende diretamente a esses dois objetivos como avaliação inicial?",
         "alternatives": [
           {
             "id": "A",
-            "text": "O osso navicular equino",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Radiografia do dígito e ultrassonografia dos linfonodos regionais.",
+            "rationale": "Avalia a lesão local e linfonodos, mas não ambos os territórios solicitados."
           },
           {
             "id": "B",
-            "text": "O cólon descendente",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Ecocardiografia e radiografia do dígito.",
+            "rationale": "Não realiza pesquisa abdominal e não substitui imagens do parênquima pulmonar."
           },
           {
             "id": "C",
-            "text": "A espinha da escápula e a relação com pescoço e manúbrio",
-            "rationale": "A escolha depende da anatomia, do objetivo diagnóstico e das limitações técnicas do paciente."
+            "text": "Radiografias torácicas e ultrassonografia abdominal.",
+            "rationale": "A combinação contempla o tórax e as vísceras abdominais; exames adicionais dependem do tipo de tumor."
           },
           {
             "id": "D",
-            "text": "A válvula ileocecal",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Radiografia abdominal e ultrassonografia do dígito.",
+            "rationale": "Não contempla o tórax."
           }
         ],
         "correct_id": "C",
         "references": [
           {
-            "title": "P.O.P. de Radiologia Veterinária",
-            "authors": "Daniel dos Santos Baptista",
-            "year": null,
-            "locator": "PDF consultado, páginas 41–42",
+            "title": "Adenocarcinoma apócrino ductal em dígito de cão: relato de caso",
+            "authors": "Rocha R.A. et al.",
+            "year": 2024,
+            "locator": "Anais Medvep 2024, p. 52",
+            "type": "relato de caso",
             "verified": true,
-            "scope": "Protocolo do autor; não equivale a consenso universal",
-            "url": "https://drive.google.com/file/d/15CBAzZyxKUkEdt8SKt88qiR8xYNf3Trx/view"
+            "scope": "Trecho consultado; validação clínica independente pendente para produção."
           }
         ],
-        "review_status": "rascunho_pendente_dupla_auditoria",
-        "reviewer_notes": "Revisar pertinência clínica, distratores e precisão científica antes da homologação. Autores e fontes ficam apenas nas referências."
+        "rationale": "O relato empregou RX torácico e US abdominal para pesquisa de metástases; métodos adicionais podem ser necessários conforme tipo tumoral e estadiamento. Um resultado negativo não exclui micrometástases.",
+        "hint": "Avalie a repercussão hematológica e a função de órgãos além do útero.",
+        "review_status": "preview_pendente_homologacao_cientifica",
+        "reviewer_notes": "Candidato editorial DPI-REV-20261213-006; manter a questão anterior na versão oficial até homologação."
       },
       {
         "id": "INT-038",
@@ -2087,44 +2114,48 @@
         "id": "INT-039",
         "species": "felino",
         "difficulty": "intermediario",
-        "clinical_context": "Gato com suspeita de lesão óssea apendicular; foi obtida somente uma incidência.",
-        "imaging_modality": "RX",
-        "question": "Qual limitação deve ser considerada?",
+        "clinical_context": "Gato com massas em jejuno e cólon identificadas por ultrassonografia. A aparência não permite distinguir com segurança os diferentes tipos de neoplasia.",
+        "imaging_modality": "US/histopatologia",
+        "area": "gastroenterologia/oncologia",
+        "question": "Após obtenção adequada de tecido, qual método possibilita classificar a neoplasia, complementado por imuno-histoquímica quando indicada?",
         "alternatives": [
           {
             "id": "A",
-            "text": "A avaliação espacial da lesão fica comprometida sem uma projeção ortogonal",
-            "rationale": "A escolha depende da anatomia, do objetivo diagnóstico e das limitações técnicas do paciente."
+            "text": "Histopatologia.",
+            "rationale": "A avaliação histológica de tecido representativo permite a classificação, com imuno-histoquímica quando necessária."
           },
           {
             "id": "B",
-            "text": "Uma incidência sempre basta para excluir fraturas",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Radiografia contrastada do trato gastrointestinal.",
+            "rationale": "O contraste pode caracterizar alterações luminais, mas não determina o tipo histológico."
           },
           {
             "id": "C",
-            "text": "Não é possível radiografar gatos",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Citologia de líquido abdominal sem células representativas da massa.",
+            "rationale": "A ausência de células representativas impede a classificação da massa por essa amostra."
           },
           {
             "id": "D",
-            "text": "A radiografia necessariamente exige contraste positivo",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Repetição exclusiva da ultrassonografia.",
+            "rationale": "A repetição da US pode acompanhar a lesão, mas não estabelece o diagnóstico histológico."
           }
         ],
         "correct_id": "A",
         "references": [
           {
-            "title": "Diagnóstico de Radiologia Veterinária",
-            "authors": "Donald E. Thrall",
-            "year": null,
-            "locator": "6ª edição, PDF consultado, páginas 557",
+            "title": "Adenocarcinoma intestinal em felino – relato de caso",
+            "authors": "Falcoski K.R.; Vieira G.P.",
+            "year": 2024,
+            "locator": "Anais Medvep 2024, p. 56",
+            "type": "relato de caso",
             "verified": true,
-            "url": "https://drive.google.com/file/d/1djs62fxBu-qG-r5c7M55ZTYGuf0fhmx6/view"
+            "scope": "Trecho consultado; validação clínica independente pendente para produção."
           }
         ],
-        "review_status": "rascunho_pendente_dupla_auditoria",
-        "reviewer_notes": "Revisar pertinência clínica, distratores e precisão científica antes da homologação. Autores e fontes ficam apenas nas referências."
+        "rationale": "A US localiza e caracteriza a lesão; a histopatologia e a imuno-histoquímica, quando necessárias, ajudam a definir a natureza tumoral.",
+        "hint": "Considere separadamente o tórax e o abdômen.",
+        "review_status": "preview_pendente_homologacao_cientifica",
+        "reviewer_notes": "Candidato editorial DPI-REV-20261213-007; manter a questão anterior na versão oficial até homologação."
       },
       {
         "id": "INT-040",
@@ -2869,8 +2900,20 @@
           }
         ],
         "rationale": "As projeções dorsopalmar e mediolateral mostram a mesma região do carpo. As irregularidades e proliferações ósseas se concentram nessa articulação, entre o antebraço e o metacarpo.",
-        "target": [0.740, 0.395, 0.095, 0.085],
-        "alternate_targets": [[0.165, 0.683, 0.100, 0.095]],
+        "target": [
+          0.74,
+          0.395,
+          0.095,
+          0.085
+        ],
+        "alternate_targets": [
+          [
+            0.165,
+            0.683,
+            0.1,
+            0.095
+          ]
+        ],
         "target_only": true
       },
       {
@@ -3007,8 +3050,20 @@
             "url": "https://doi.org/10.3389/fvets.2022.1013230"
           }
         ],
-        "target": [0.151, 0.421, 0.079, 0.047],
-        "alternate_targets": [[0.827, 0.326, 0.052, 0.125]],
+        "target": [
+          0.151,
+          0.421,
+          0.079,
+          0.047
+        ],
+        "alternate_targets": [
+          [
+            0.827,
+            0.326,
+            0.052,
+            0.125
+          ]
+        ],
         "requires_all_targets": true,
         "target_only": true,
         "rationale": "No painel A, a marcação corresponde à silhueta renal mais dorsal. No painel B, a silhueta mais evidente é a do rim esquerdo do paciente, à direita da tela. A silhueta renal direita do paciente é pouco definida.",
@@ -3072,7 +3127,12 @@
         },
         "review_status": "bloqueado_sem_imagem_autorizada",
         "reviewer_notes": "Roteiro de reconhecimento técnico, não jogo visual pronto. Selecionar imagem licenciada e revalidar gabarito após inspeção. Diversificar com US e achados patológicos antes da homologação.",
-        "target": [0.213, 0.628, 0.061, 0.085],
+        "target": [
+          0.213,
+          0.628,
+          0.061,
+          0.085
+        ],
         "target_only": true,
         "rationale": "O ápice corresponde à extremidade caudoventral da silhueta cardíaca no painel lateral. Nesta imagem, os contornos pouco definidos pedem uma localização aproximada. O marcador R identifica a incidência laterolateral direita.",
         "wrong_target": "A base cardíaca, o diafragma e o painel frontal ficam fora da região solicitada."
