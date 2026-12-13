@@ -8,7 +8,7 @@ test('cover favicon uses the existing brand asset and resolves locally',()=>{
  const icon=html.match(/<link rel="icon" href="([^"]+)" type="([^"]+)"/);
  assert.ok(icon);
  assert.ok(fs.existsSync(path.resolve(root,icon[1])),'favicon file must exist');
- const brand=html.match(/<a class="dpi-brand"[\s\S]*?<img src="([^"]+)"/);
+ const brand=html.match(/<div class="dpi-emblem"><img src="([^"]+)"/);
  assert.equal(icon[1],brand[1],'reuse the brand already displayed on the cover');
  assert.equal(icon[2],'image/svg+xml');
 });
