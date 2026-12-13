@@ -653,21 +653,96 @@
       if (voice?.isEnabled?.() && text) voice.speak(text, voice.getPersona?.() || 'male', true);
     }, true);
 
-    const NativeRecognition = root.SpeechRecognition || root.webkitSpeechRecognition;
-    if (typeof NativeRecognition !== 'function') return;
-    const normalizeChoice = value => {
-      const text = String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[.,!?;:]/g,' ').replace(/\s+/g,' ').trim();
-      if (/^[abcd]$/.test(text)) return text;
-      return text.match(/(?:^|\b)(?:alternativa|opcao|letra|resposta)(?: (?:e|eh|seria))? (?:a )?([abcd])$/)?.[1] || null;
-    };
-    const choiceButton = letter => {
-      const index = letter.charCodeAt(0) - 97;
-      for (const selector of ['#internal .option:not(:disabled)','#internal .dpi-case-option:not(:disabled)','#internal .dpi-round-option:not(:disabled)','#internal .dpi-target-dot:not(:disabled)']) {
-        const options = [...doc.querySelectorAll(selector)].filter(button => !button.hidden && button.getAttribute('aria-hidden') !== 'true');
-        if (options[index]) return options[index];
+    const voicePanel = doc.getElementById('elx-conversation');
+    const nativeRecognition = root.SpeechRecognition || root.webkitSpeechRecognition;
+    if (typeof voicePanel?.querySelectorAll === 'function' && typeof voicePanel.addEventListener === 'function') {
+      const panel = voicePanel.querySelector('.elx-conversation-panel');
+      const intro = panel?.querySelector(':scope > p');
+      const microphone = voicePanel.querySelector('#elx-listen');
+      const instructions = 'Para jogar sem usar as mãos, ative o microfone e permita o acesso no navegador. Depois da pergunta, diga a resposta por extenso ou diga, por exemplo, alternativa B. Você pode dizer confirmar, próxima pergunta, voltar ou explorar outros desafios. Para abrir um desafio, fale o nome dele, por exemplo, Caça-palavras.';
+      for (const field of voicePanel.querySelectorAll('label[for="elx-question"],#elx-question,button[type="submit"]')) {
+        field.style.display = 'none';
+      }
+      if (microphone) microphone.textContent = '🎙️ Ativar ou parar o microfone';
+      if (intro) {
+        const title = doc.createElement('h2');
+        title.textContent = 'Como jogar com as mãos livres';
+        intro.before(title);
+      }
+      if (intro) intro.textContent = typeof nativeRecognition === 'function'
+        ? instructions
+        : 'O reconhecimento de voz está indisponível neste navegador. Você pode jogar pelos botões.';
+      voicePanel.addEventListener('toggle', () => {
+        if (voicePanel.open && assistant()?.isEnabled?.()) assistant().speak(intro?.textContent || instructions);
+      });
+    }
+    if (typeof nativeRecognition !== 'function') return;
+
+    const normalize = value => String(value || '').normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const optionSelectors = ['.option','.dpi-case-option','.dpi-round-option','.dpi-target-dot'];
+    const available = selector => [...doc.querySelectorAll(selector)].filter(button =>
+      !button.disabled && !button.hidden && button.getAttribute('aria-hidden') !== 'true');
+    const click = button => () => { if (button.isConnected && !button.disabled) button.click(); };
+    const challengeNames = new Set([
+      'relampago','alvo','roleta tematica','eliminacao','associacao','caca palavras',
+      'forca','forca clinica','palavras cruzadas','feche o diagnostico','olhar diagnostico',
+      'detetive da imagem','dpi integrado','qual exame','qual projecao'
+    ]);
+    const challengeAliases = { 'roleta dpi':'roleta tematica', 'forca clinica':'forca' };
+    const findChallenge = name => available('#internal .dpi-minigame-card').find(card =>
+      normalize(card.querySelector('b')?.textContent) === name);
+    function voiceAction(transcript) {
+      const text = normalize(transcript);
+      const confirmation = doc.querySelector('#dpi-round-confirmation, #dpi-answer-confirmation');
+      if (confirmation) {
+        const accept = /^(sim|confirmar|confirmo|confirmar resposta|pode confirmar|desistir e explorar)$/.test(text);
+        const cancel = /^(nao|cancelar|rever|rever alternativas|continuar jogando)$/.test(text);
+        const button = (accept || cancel) && confirmation.querySelector(accept
+          ? '.dpi-answer-confirm-actions .btn:not(.secondary)'
+          : '.dpi-answer-confirm-actions .secondary');
+        return button ? click(button) : null;
+      }
+      if (/^(voltar|voltar a arena|voltar aos minijogos|ir para outros desafios|explorar outros desafios|outros desafios)$/.test(text)) {
+        const back = available('#internal .dpi-play-footer button, #internal .dpi-wordgame-footer button')
+          .find(button => button.getAttribute('onclick') === 'dpiExploreChallenges()');
+        if (back) return click(back);
+      }
+      const spokenName = text.replace(/^(?:(?:abrir|iniciar|jogar|ir para|quero jogar) )(?:(?:o|a) )?/, '');
+      const name = challengeAliases[spokenName] || spokenName;
+      if (challengeNames.has(name) && typeof root.dpiExploreChallenges === 'function') {
+        return async () => {
+          const current = findChallenge(name);
+          if (current) { click(current)();return; }
+          await root.dpiExploreChallenges();
+          const card = findChallenge(name);
+          if (card) click(card)();
+        };
+      }
+      const spokenLetter = text.match(/^(?:alternativa|opcao|letra|resposta)(?: (?:e|eh|seria))?(?: a)? ([abcd]|be|ce|de)$/)?.[1];
+      const letter = spokenLetter?.[0] || text.match(/^[abcd]$/)?.[0];
+      const answerText = text.replace(/^(?:a )?resposta (?:e|eh|seria) /, '');
+      for (const selector of optionSelectors) {
+        const options = [...doc.querySelectorAll('#internal ' + selector)];
+        if (!options.length) continue;
+        const matches = letter ? [options[letter.charCodeAt(0)-97]] : options.filter(button => {
+          const label = normalize(button.querySelector('span')?.textContent || button.textContent);
+          return answerText === label || answerText === label.replace(/^[abcd] /, '');
+        });
+        const button = matches.length === 1 && matches[0];
+        if (button && !button.disabled && !button.hidden && button.getAttribute('aria-hidden') !== 'true') return click(button);
       }
       return null;
-    };
+    }
+    let narration = '', narrationEndedAt = 0, narrationActive = false;
+    root.addEventListener('elx-speech-start', event => {
+      narration = normalize(event.detail?.text);
+      narrationActive = true;
+    });
+    for (const event of ['elx-speech-end','elx-speech-paused','elx-voice-unavailable']) {
+      root.addEventListener(event, () => { narrationActive = false;narrationEndedAt = Date.now(); });
+    }
+    const NativeRecognition = nativeRecognition;
     function VoiceRecognition() {
       const instance = new NativeRecognition();
       let handler = null;
@@ -682,15 +757,17 @@
           instance.addEventListener('result', event => {
             if (!handler) return;
             const deferred = [];
-            const results = Array.from(event.results || [], item => {
+            const results = Array.from(event.results || [], (item, index) => {
               const transcript = String(item?.[0]?.transcript || '').trim();
-              const choice = item?.isFinal ? normalizeChoice(transcript) : null;
-              const button = choice && choiceButton(choice);
-              if (button) deferred.push(button);
-              return { 0:{ transcript:choice ? 'alternativa ' + choice : transcript }, isFinal:!!item?.isFinal && !button };
+              const action = item?.isFinal && index >= (event.resultIndex || 0) ? voiceAction(transcript) : null;
+              const heard = normalize(transcript);
+              const echo = (narrationActive || Date.now() - narrationEndedAt < 900)
+                && heard && (' ' + narration + ' ').includes(' ' + heard + ' ');
+              if (action && !echo) deferred.push(action);
+              return { 0:{ transcript:echo ? '' : transcript }, isFinal:!!item?.isFinal && !action && !echo };
             });
             handler.call(instance, { resultIndex:Number(event.resultIndex)||0, results });
-            if (deferred.length) root.setTimeout(() => deferred.forEach(button => { if (button.isConnected && !button.disabled) button.click(); }), 0);
+            if (deferred.length) root.setTimeout(() => deferred.forEach(action => { Promise.resolve().then(action).catch(() => {}); }), 0);
           });
         }
       });
