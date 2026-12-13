@@ -138,7 +138,13 @@
   // while the main cover and game are being converged on the shared design.
   const horizontalBrand = '/assets/marca-elx-vet-horizontal.svg';
   function syncInGameBrand(doc) {
-    for (const header of doc.querySelectorAll('.dpi-wordgame-brand,.dpi-play-brand')) {
+    const headerLogo = doc.querySelector?.('.brandbar .headerbrand');
+    if (headerLogo) {
+      if (headerLogo.getAttribute('src') !== horizontalBrand) headerLogo.src = horizontalBrand;
+      headerLogo.classList.add('dpi-game-horizontal-logo');
+      doc.querySelector('.brandbar .dpi-internal-tag')?.remove();
+    }
+    for (const header of doc.querySelectorAll?.('.dpi-wordgame-brand,.dpi-play-brand') || []) {
       if (header.querySelector('.dpi-game-horizontal-logo')) continue;
       const image = doc.createElement('img');
       image.className = 'dpi-game-horizontal-logo';
@@ -150,12 +156,6 @@
 
   function applyApprovedMobileShell() {
     const doc = root.document;
-    const headerLogo = doc.querySelector?.('.brandbar .headerbrand');
-    if (headerLogo) {
-      headerLogo.src = horizontalBrand;
-      headerLogo.classList.add('dpi-game-horizontal-logo');
-      doc.querySelector('.brandbar .dpi-internal-tag')?.remove();
-    }
     const libraryButton = typeof doc.querySelector === 'function'
       ? doc.querySelector('.utility button[onclick*="bankView"]')
       : null;
@@ -206,11 +206,13 @@
 
     if (root.__dpiTransientVoiceUiInstalled || typeof doc.querySelector !== 'function') return;
     root.__dpiTransientVoiceUiInstalled = true;
-    const internal = doc.getElementById('internal');
-    if (internal && typeof root.MutationObserver === 'function') {
-      const syncBrand = () => syncInGameBrand(doc);
-      new root.MutationObserver(syncBrand).observe(internal, { childList: true, subtree: true });
-      syncBrand();
+    const syncBrand = () => syncInGameBrand(doc);
+    syncBrand();
+    if (typeof root.MutationObserver === 'function') {
+      const brandingObserver = new root.MutationObserver(syncBrand);
+      for (const headerRoot of [doc.getElementById('internal'), doc.querySelector('.brandbar')]) {
+        if (headerRoot) brandingObserver.observe(headerRoot, { childList: true, subtree: true });
+      }
     }
 
 
@@ -698,7 +700,7 @@
       const panel = voicePanel.querySelector('.elx-conversation-panel');
       const intro = panel?.querySelector(':scope > p');
       const microphone = voicePanel.querySelector('#elx-listen');
-      const instructions = 'Para jogar sem usar as mãos, ative o microfone e permita o acesso no navegador. Depois da pergunta, diga a resposta por extenso ou diga, por exemplo, alternativa B. Você pode dizer confirmar, próxima pergunta, voltar ou explorar outros desafios. Para abrir um desafio, fale o nome dele, por exemplo, Caça-palavras.';
+      const instructions = 'Para jogar sem usar as mãos, ative o microfone e permita o acesso no navegador. Depois da pergunta, diga a resposta por extenso ou diga, por exemplo, alternativa B. Você pode dizer confirmar, próxima pergunta, voltar ou explorar outros desafios. Para abrir um jogo, diga o nome dele. Por exemplo, Quiz diagnóstico, Plantão ou Caça-palavras.';
       for (const field of voicePanel.querySelectorAll('label[for="elx-question"],#elx-question,button[type="submit"]')) {
         field.style.display = 'none';
       }
@@ -747,7 +749,23 @@
           .find(button => button.getAttribute('onclick') === 'dpiExploreChallenges()');
         if (back) return click(back);
       }
-      const spokenName = text.replace(/^(?:(?:abrir|iniciar|jogar|ir para|quero jogar) )(?:(?:o|a) )?/, '');
+      const spokenName = text.replace(/^(?:(?:abrir|abra|iniciar|inicie|comecar|comece|jogar|jogue|ir para|quero jogar) )(?:(?:o|a) )?/, '');
+      if (/^(plantao(?: dpi| veterinario)?|comecar|iniciar)$/.test(spokenName)) {
+        const start = available('#internal .dpi-case-start')[0];
+        if (start) return click(start);
+      }
+      const mainMode = /^(quiz(?: diagnostico| dpi)?)$/.test(spokenName) ? 'quiz'
+        : /^plantao(?: dpi| veterinario)?$/.test(spokenName) ? 'plantao' : '';
+      if (mainMode) {
+        const entry = available('#internal button[onclick="route(\'' + mainMode + '\')"]')[0];
+        if (entry) return click(entry);
+      }
+      const quizSize = spokenName.match(/^(?:(?:quiz de|rodada de) )?(10|25|50|dez|vinte e cinco|cinquenta)(?: questoes| perguntas)?$/)?.[1];
+      if (quizSize) {
+        const number = ({ dez:'10', 'vinte e cinco':'25', cinquenta:'50' })[quizSize] || quizSize;
+        const round = available('#internal button[data-quiz-size="' + number + '"]')[0];
+        if (round) return click(round);
+      }
       const name = challengeAliases[spokenName] || spokenName;
       if (challengeNames.has(name) && typeof root.dpiExploreChallenges === 'function') {
         return async () => {
