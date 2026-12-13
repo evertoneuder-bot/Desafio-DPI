@@ -889,6 +889,7 @@
     };
     try { root.challenges(); }
     finally { root.shell = shell; }
+    root.document.querySelector('#internal .dpi-play-footer button[onclick="dpiExploreChallenges()"]')?.remove();
     return true;
   }
   root.dpiModeMenu = showDpiModeMenu;
