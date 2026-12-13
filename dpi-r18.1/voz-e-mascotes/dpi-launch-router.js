@@ -1012,3 +1012,4 @@
   else start();
 })(window);
 if (document.currentScript?.src) import("../../assets/dpi-comments.js");
+if (document.currentScript?.src) import("../../assets/dpi-library-contributions.js");
