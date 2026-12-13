@@ -816,7 +816,20 @@
 
   function showDpiModeMenu() {
     if (typeof root.shell !== 'function') return false;
-    root.shell('Escolha como quer jogar', `<p class="dpi-game-intro">Escolha um caminho: estude no quiz, pratique nos minijogos ou conduza um caso no Plantão.</p><div class="dpi-choice-grid dpi-mode-choice-grid"><button type="button" class="dpi-choice-card" onclick="route('quiz')"><span>10 / 25 / 50</span><b>Quiz diagnóstico</b><small>Escolha uma rodada de 10, 25 ou 50 questões.</small></button><button type="button" class="dpi-choice-card" onclick="route('challenges')"><span>11</span><b>Desafios</b><small>Explore os jogos e os desafios em avaliação.</small></button><button type="button" class="dpi-choice-card" onclick="route('plantao')"><span>🚨</span><b>Plantão DPI</b><small>Conduza casos e decisões clínicas.</small></button><button type="button" class="dpi-choice-card" onclick="achievements()"><span>✦</span><b>Minhas conquistas</b><small>Acompanhe pontos e progresso.</small></button></div>`);
+    const modes = `<p class="dpi-game-intro">Escolha um caminho: estude no quiz, pratique nos minijogos ou conduza um caso no Plantão.</p><div class="dpi-choice-grid dpi-mode-choice-grid"><button type="button" class="dpi-choice-card" onclick="route('quiz')"><span>10 / 25 / 50</span><b>Quiz diagnóstico</b><small>Escolha uma rodada de 10, 25 ou 50 questões.</small></button><button type="button" class="dpi-choice-card" onclick="route('plantao')"><span>🚨</span><b>Plantão DPI</b><small>Conduza casos e decisões clínicas.</small></button><button type="button" class="dpi-choice-card" onclick="achievements()"><span>✦</span><b>Minhas conquistas</b><small>Acompanhe pontos e progresso.</small></button></div>`;
+    if (typeof root.challenges !== 'function') {
+      root.shell('Escolha como quer jogar', modes);
+      return true;
+    }
+    const shell = root.shell;
+    root.shell = function (title, body, ...args) {
+      const grid = String(body).indexOf('<div class="dpi-minigame-grid">');
+      if (grid < 0) return shell.call(this, title, body, ...args);
+      return shell.call(this, 'Escolha como quer jogar', modes
+        + '<h3>Desafios</h3>' + body.slice(grid), ...args);
+    };
+    try { root.challenges(); }
+    finally { root.shell = shell; }
     return true;
   }
   root.dpiModeMenu = showDpiModeMenu;

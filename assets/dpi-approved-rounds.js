@@ -274,11 +274,7 @@
       }
     };
     window.dpiApprovedRoundActive = () => active;
-    window.challenges = function () {
-      active = false;
-      setQuestionReadOwnership(false);
-      clearTimeout(voiceTimer);
-      nativeChallenges.apply(this, arguments);
+    function addApprovedCards() {
       const grid = document.querySelector('#internal .dpi-minigame-grid');
       if (!grid) return;
       ['Olhar Diagnóstico', 'Detetive da Imagem', 'DPI Integrado'].forEach(mode => {
@@ -298,6 +294,13 @@
           replacement.addEventListener('click', () => startApprovedRound(mode));
         }
       });
+    }
+    window.challenges = function () {
+      active = false;
+      setQuestionReadOwnership(false);
+      clearTimeout(voiceTimer);
+      nativeChallenges.apply(this, arguments);
+      addApprovedCards();
     };
     window.showHome = function () {
       active = false;
@@ -305,7 +308,7 @@
       clearTimeout(voiceTimer);
       return nativeShowHome.apply(this, arguments);
     };
-    if (/^Arena de minijogos$/i.test(String(window._dpiCurrentGameTitle || ''))) window.challenges();
+    addApprovedCards();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install, { once: true });
