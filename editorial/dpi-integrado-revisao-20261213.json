@@ -1,0 +1,405 @@
+{
+  "version": "2026-12-13",
+  "status": "editorial_draft_not_runtime",
+  "checkpoint_reference": "0fa67a221002f3d37f6ce064ffa53ee50ee565ac",
+  "policy": {
+    "scope": "Revisão científica multidisciplinar do DPI Integrado e banco de questões; sem seletor obrigatório de especialidade.",
+    "preserve": "300 IDs ativos, dificuldade, modos, pontuação, ranking, cadastro, comentários, interface, animações, vozes e domínio. Nenhuma substituição sem identificação do banco ativo.",
+    "rules": [
+      "Consultar fonte antes de elaborar; registrar autor, título, edição/ano e localizador.",
+      "Preferir artigos originais, consensos e livros de especialidade; relatos de caso sustentam exemplos, não regras universais.",
+      "Separar achado, hipótese, investigação e confirmação; distinguir exame inicial e complementar.",
+      "Manter alternativas plausíveis, uma melhor resposta, justificativa e referências.",
+      "Validar em duas etapas: evidência científica e revisão clínica/editorial; comparar com itens existentes e substituir apenas redundâncias identificadas, mantendo IDs e total de 300.",
+      "Não publicar PDFs licenciados, imagens protegidas ou dados pessoais."
+    ]
+  },
+  "questions": [
+    {
+      "candidate_id": "DPI-REV-20261213-001",
+      "area": "cardiologia/parasitologia",
+      "species": "canino",
+      "difficulty": "intermediario",
+      "clinical_context": "Cão com tosse e intolerância ao exercício. Radiografias torácicas revelam aumento ventricular direito e artérias pulmonares lobares caudais dilatadas e tortuosas.",
+      "question": "Qual hipótese etiológica ganha maior relevância? ",
+      "alternatives": [
+        {
+          "id": "A",
+          "text": "Insuficiência mitral degenerativa isolada"
+        },
+        {
+          "id": "B",
+          "text": "Dirofilariose"
+        },
+        {
+          "id": "C",
+          "text": "Cardiomiopatia dilatada sem hipertensão pulmonar"
+        },
+        {
+          "id": "D",
+          "text": "Colapso traqueal sem alteração vascular"
+        }
+      ],
+      "correct_id": "B",
+      "explanation": "A distribuição arterial e a configuração cardíaca direita são características descritas na dirofilariose; o exame de imagem não confirma a infecção.",
+      "references": [
+        {
+          "title": "Diagnóstico de Radiologia Veterinária",
+          "authors": "Donald E. Thrall (ed.)",
+          "locator": "cap. 32, figs. 32-18 e 32-20",
+          "type": "livro"
+        }
+      ],
+      "review_status": "candidato_pendente_dupla_auditoria",
+      "active": false
+    },
+    {
+      "candidate_id": "DPI-REV-20261213-002",
+      "area": "neurologia",
+      "species": "canino",
+      "difficulty": "intermediario",
+      "clinical_context": "Cão com paraparesia progressiva e localização neurológica medular; a radiografia não esclareceu a etiologia. O paciente está estável e não há contraindicação à RM.",
+      "question": "Qual método oferece melhor caracterização geral da medula espinhal e tecidos moles adjacentes?",
+      "alternatives": [
+        {
+          "id": "A",
+          "text": "Tomografia computadorizada sem contraste"
+        },
+        {
+          "id": "B",
+          "text": "Radiografia simples em flexão"
+        },
+        {
+          "id": "C",
+          "text": "Ressonância magnética"
+        },
+        {
+          "id": "D",
+          "text": "Radiografia contrastada do trato urinário"
+        }
+      ],
+      "correct_id": "C",
+      "explanation": "A RM apresenta contraste de tecidos moles superior e ampla aplicação na investigação de doenças medulares; a TC tem indicações próprias.",
+      "references": [
+        {
+          "title": "Diagnóstico de Radiologia Veterinária",
+          "authors": "Wilfried Mai, cap. 12, em Donald E. Thrall (ed.)",
+          "locator": "cap. 12, introdução",
+          "type": "livro"
+        }
+      ],
+      "review_status": "candidato_pendente_dupla_auditoria",
+      "active": false
+    },
+    {
+      "candidate_id": "DPI-REV-20261213-003",
+      "area": "ortopedia",
+      "species": "canino",
+      "difficulty": "intermediario",
+      "clinical_context": "Labrador jovem com claudicação de membro torácico e efusão no cotovelo. O estudo radiográfico mostra incongruência umerorradioulnar.",
+      "question": "Qual grupo de afecções deve ser priorizado na investigação de doença do desenvolvimento nessa articulação?",
+      "alternatives": [
+        {
+          "id": "A",
+          "text": "Displasia de cotovelo"
+        },
+        {
+          "id": "B",
+          "text": "Displasia coxofemoral"
+        },
+        {
+          "id": "C",
+          "text": "Luxação medial de patela"
+        },
+        {
+          "id": "D",
+          "text": "Osteocondrose da cabeça femoral"
+        }
+      ],
+      "correct_id": "A",
+      "explanation": "A incongruência do cotovelo integra o complexo da displasia, que também abrange outras lesões primárias. A investigação deve considerar a localização anatômica e métodos complementares quando necessários.",
+      "references": [
+        {
+          "title": "Aspectos clínicos e radiográficos da displasia de cotovelo em cães da raça Retriever do Labrador no Rio de Janeiro, RJ",
+          "authors": "Souza Junior P.; Labarthe N.V.; Gonzales J.R.M.; Almeida N.K.O.",
+          "year": 2009,
+          "locator": "Acta Veterinaria Brasilica 3(2):98–105, introdução e métodos",
+          "type": "artigo original"
+        }
+      ],
+      "review_status": "candidato_pendente_dupla_auditoria",
+      "active": false
+    },
+    {
+      "candidate_id": "DPI-REV-20261213-004",
+      "area": "patologia clínica/oncologia",
+      "species": "canino",
+      "difficulty": "intermediario",
+      "clinical_context": "Cão idoso apresenta múltiplos nódulos esplênicos à ultrassonografia, sem etiologia definida. Há suspeita de processo inflamatório granulomatoso ou neoplásico e uma amostra adequada já foi obtida.",
+      "question": "Qual exame pode estabelecer a natureza tecidual da alteração e, com colorações especiais, investigar agentes fúngicos?",
+      "alternatives": [
+        {
+          "id": "A",
+          "text": "Hemograma isolado"
+        },
+        {
+          "id": "B",
+          "text": "Radiografia de abdômen"
+        },
+        {
+          "id": "C",
+          "text": "Dosagem de creatinina sérica"
+        },
+        {
+          "id": "D",
+          "text": "Histopatologia com histoquímica quando indicada"
+        }
+      ],
+      "correct_id": "D",
+      "explanation": "Nodulações esplênicas têm diferenciais diversos. O relato documentou inflamação crônica e hifas por avaliação anatomopatológica e colorações especiais; não se deve inferir malignidade ou infecção a partir da imagem isolada.",
+      "references": [
+        {
+          "title": "Achados Anatomopatológicos e Histoquímicos de Esplenite Fúngica Crônica em Cão: Relato de Caso",
+          "authors": "Silva L.A.P. et al.",
+          "year": 2024,
+          "locator": "Anais Medvep 2024, p. 38",
+          "type": "relato de caso"
+        }
+      ],
+      "review_status": "candidato_pendente_dupla_auditoria",
+      "active": false
+    },
+    {
+      "candidate_id": "DPI-REV-20261213-005",
+      "area": "reprodução/patologia clínica",
+      "species": "canino",
+      "difficulty": "intermediario",
+      "clinical_context": "Cadela não castrada apresenta corrimento vulvar, prostração e aumento uterino observado à ultrassonografia. A equipe suspeita de piometra com repercussão sistêmica.",
+      "question": "Qual conjunto de exames complementa melhor a avaliação de alterações hematológicas e de função orgânica?",
+      "alternatives": [
+        {
+          "id": "A",
+          "text": "Radiografia de pelve isolada"
+        },
+        {
+          "id": "B",
+          "text": "Hemograma, perfil bioquímico e urinálise"
+        },
+        {
+          "id": "C",
+          "text": "Citologia vaginal isolada"
+        },
+        {
+          "id": "D",
+          "text": "Dosagem isolada de progesterona"
+        }
+      ],
+      "correct_id": "B",
+      "explanation": "A imagem caracteriza o envolvimento uterino; os exames laboratoriais contribuem para avaliar repercussões sistêmicas, inclusive alterações hematológicas e renais, sem substituir a avaliação clínica de sepse.",
+      "references": [
+        {
+          "title": "Acompanhamento da Evolução Laboratorial do Quadro de Sepse em Cadela com Piometra e Leptospirose Concomitantes",
+          "authors": "Gonçalves R.C.; Batai A.R.; Hasuda A.L.",
+          "year": 2024,
+          "locator": "Anais Medvep 2024, pp. 43–44",
+          "type": "relato de caso"
+        }
+      ],
+      "review_status": "candidato_pendente_dupla_auditoria",
+      "active": false
+    },
+    {
+      "candidate_id": "DPI-REV-20261213-006",
+      "area": "dermatologia/oncologia",
+      "species": "canino",
+      "difficulty": "intermediario",
+      "clinical_context": "Cão com neoplasia tegumentar maligna em um dígito, em investigação pré-operatória. A equipe pretende pesquisar metástases torácicas e alterações abdominais.",
+      "question": "Qual combinação de exames de imagem atende diretamente a esses dois objetivos como avaliação inicial?",
+      "alternatives": [
+        {
+          "id": "A",
+          "text": "Radiografia do dígito e ultrassonografia articular"
+        },
+        {
+          "id": "B",
+          "text": "Ecocardiografia e radiografia do dígito"
+        },
+        {
+          "id": "C",
+          "text": "Radiografias torácicas e ultrassonografia abdominal"
+        },
+        {
+          "id": "D",
+          "text": "Radiografia abdominal e ultrassonografia ocular"
+        }
+      ],
+      "correct_id": "C",
+      "explanation": "O relato empregou RX torácico e US abdominal para pesquisa de metástases; métodos adicionais podem ser necessários conforme tipo tumoral e estadiamento. Um resultado negativo não exclui micrometástases.",
+      "references": [
+        {
+          "title": "Adenocarcinoma apócrino ductal em dígito de cão: relato de caso",
+          "authors": "Rocha R.A. et al.",
+          "year": 2024,
+          "locator": "Anais Medvep 2024, p. 52",
+          "type": "relato de caso"
+        }
+      ],
+      "review_status": "candidato_pendente_dupla_auditoria",
+      "active": false
+    },
+    {
+      "candidate_id": "DPI-REV-20261213-007",
+      "area": "gastroenterologia/oncologia",
+      "species": "felino",
+      "difficulty": "intermediario",
+      "clinical_context": "Gato com massas em jejuno e cólon identificadas por ultrassonografia. A aparência não permite distinguir com segurança os diferentes tipos de neoplasia.",
+      "question": "Após obtenção adequada de tecido, qual método possibilita classificar a neoplasia, complementado por imuno-histoquímica quando indicada?",
+      "alternatives": [
+        {
+          "id": "A",
+          "text": "Histopatologia"
+        },
+        {
+          "id": "B",
+          "text": "Radiografia contrastada isolada"
+        },
+        {
+          "id": "C",
+          "text": "Urinálise"
+        },
+        {
+          "id": "D",
+          "text": "Repetição exclusiva da ultrassonografia"
+        }
+      ],
+      "correct_id": "A",
+      "explanation": "A US localiza e caracteriza a lesão; a histopatologia e a imuno-histoquímica, quando necessárias, ajudam a definir a natureza tumoral.",
+      "references": [
+        {
+          "title": "Adenocarcinoma intestinal em felino – relato de caso",
+          "authors": "Falcoski K.R.; Vieira G.P.",
+          "year": 2024,
+          "locator": "Anais Medvep 2024, p. 56",
+          "type": "relato de caso"
+        }
+      ],
+      "review_status": "candidato_pendente_dupla_auditoria",
+      "active": false
+    },
+    {
+      "candidate_id": "DPI-REV-20261213-008",
+      "area": "cardiologia/emergência",
+      "species": "felino",
+      "difficulty": "intermediario",
+      "clinical_context": "Gato apresenta paraparesia aguda dolorosa e pulsos femorais ausentes. Há suspeita de tromboembolismo arterial aórtico e de cardiopatia subjacente.",
+      "question": "Qual combinação de exames de imagem investiga diretamente a obstrução vascular e a possível origem cardíaca?",
+      "alternatives": [
+        {
+          "id": "A",
+          "text": "Radiografia de pelve e mielografia"
+        },
+        {
+          "id": "B",
+          "text": "Radiografia de tórax e radiografia de crânio"
+        },
+        {
+          "id": "C",
+          "text": "Ultrassonografia renal e radiografia da coluna"
+        },
+        {
+          "id": "D",
+          "text": "Ultrassonografia vascular com Doppler e ecocardiografia"
+        }
+      ],
+      "correct_id": "D",
+      "explanation": "A ultrassonografia vascular pode identificar a alteração arterial e avaliar o fluxo; a ecocardiografia caracteriza cardiopatias associadas. Esses exames não devem atrasar a assistência emergencial.",
+      "references": [
+        {
+          "title": "A Medicina Veterinária Integrativa no Tratamento de Tromboembolismo Arterial em Gato – Relato de Caso",
+          "authors": "Fogagnoli L. et al.",
+          "year": 2024,
+          "locator": "Anais Medvep 2024, pp. 21–22",
+          "type": "relato de caso"
+        }
+      ],
+      "review_status": "candidato_pendente_dupla_auditoria",
+      "active": false
+    },
+    {
+      "candidate_id": "DPI-REV-20261213-009",
+      "area": "hepatologia",
+      "species": "canino",
+      "difficulty": "intermediario",
+      "clinical_context": "Cão com suspeita de distúrbio vascular hepático. A US evidencia fígado reduzido, sem alterações focais evidentes.",
+      "question": "Qual hipótese vascular merece investigação dirigida nesse contexto?",
+      "alternatives": [
+        {
+          "id": "A",
+          "text": "Congestão hepática por insuficiência cardíaca direita"
+        },
+        {
+          "id": "B",
+          "text": "Desvio portossistêmico"
+        },
+        {
+          "id": "C",
+          "text": "Trombose venosa esplênica isolada"
+        },
+        {
+          "id": "D",
+          "text": "Torção de lobo hepático"
+        }
+      ],
+      "correct_id": "B",
+      "explanation": "A microhepatia é um achado que pode acompanhar desvios portossistêmicos. Não é específica; avaliação vascular e exames laboratoriais são necessários. Exige validação complementar por fonte independente antes da ativação.",
+      "references": [
+        {
+          "title": "Descrições de Alterações Ultrassonográficas",
+          "authors": "Giovanna Marques",
+          "locator": "p. 4, microhepatia e congestão hepática",
+          "type": "material didático; corroborar com fonte científica independente"
+        }
+      ],
+      "review_status": "candidato_pendente_dupla_auditoria",
+      "active": false
+    },
+    {
+      "candidate_id": "DPI-REV-20261213-010",
+      "area": "gastroenterologia/hepatologia",
+      "species": "canino",
+      "difficulty": "intermediario",
+      "clinical_context": "Na ultrassonografia de um cão, o conteúdo biliar é organizado, com estrias radiais e pouca ou nenhuma mobilidade após mudança de decúbito.",
+      "question": "Qual hipótese é mais compatível com o padrão descrito?",
+      "alternatives": [
+        {
+          "id": "A",
+          "text": "Sedimento biliar livre dependente da gravidade"
+        },
+        {
+          "id": "B",
+          "text": "Colelitíase única móvel"
+        },
+        {
+          "id": "C",
+          "text": "Mucocele biliar"
+        },
+        {
+          "id": "D",
+          "text": "Pólipo pedunculado isolado"
+        }
+      ],
+      "correct_id": "C",
+      "explanation": "Material biliar organizado e imóvel pode indicar mucocele; o padrão deve ser interpretado em conjunto com a parede, vias biliares, clínica e demais exames. A questão requer confirmação em fonte primária antes da ativação.",
+      "references": [
+        {
+          "title": "Descrição de alterações",
+          "authors": "Autoria não confirmada",
+          "locator": "p. 4, mucocele e lama biliar",
+          "type": "material didático; corroborar com fonte científica independente"
+        }
+      ],
+      "review_status": "candidato_pendente_dupla_auditoria",
+      "active": false
+    }
+  ]
+}
