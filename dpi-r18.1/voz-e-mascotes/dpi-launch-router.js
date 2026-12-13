@@ -925,13 +925,14 @@
   const exploreChallenges = root.dpiExploreChallenges;
   if (typeof exploreChallenges === 'function') {
     root.dpiExploreChallenges = async function () {
-      const fromArena = root._dpiCurrentGameTitle === 'Arena de minijogos';
-      const destinationTitle = fromArena ? 'Escolha como quer jogar' : 'Arena de minijogos';
-      if (fromArena) showDpiModeMenu();
-      else await exploreChallenges.apply(this, arguments);
+      if (root._dpiCurrentGameTitle !== 'Arena de minijogos') {
+        await exploreChallenges.apply(this, arguments);
+      }
+      if (root._dpiCurrentGameTitle !== 'Arena de minijogos') return;
+      showDpiModeMenu();
 
       const heading = root.document.querySelector('#internal .dpi-play-content h2');
-      if (!heading || heading.textContent.trim() !== destinationTitle) return;
+      if (!heading || heading.textContent.trim() !== 'Escolha como quer jogar') return;
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
       heading.scrollIntoView({ block: 'start' });
