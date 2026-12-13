@@ -19,7 +19,9 @@ test('a raiz direciona à capa compartilhada sem carregar o jogo legado', () => 
 test('a capa recuperada mantém sua marca SVG, mascotes e fundo, sem antecipar jogos', () => {
   const html = read('dpi-home.html');
   const css = read('assets/dpi-home.css');
-  assert.equal((html.match(/<img src="\.\/assets\/marca-elx-vet-vetor-fundo-escuro\.svg"/g) || []).length, 2);
+  assert.match(html, /class="dpi-brand"[^>]*>\s*<img src="\.\/assets\/marca-elx-vet-horizontal\.svg"/);
+  assert.match(html, /class="dpi-emblem"><img src="\.\/assets\/marca-elx-vet-vetor-fundo-escuro\.svg"/);
+  assert.ok(fs.existsSync(path.join(root, 'assets/marca-elx-vet-horizontal.svg')));
   assert.match(html, /class="dpi-hero-mascot everton"/);
   assert.match(html, /class="dpi-hero-mascot fernanda"/);
   assert.match(css, /url\("\.\/clinic-background\.webp"\)/);
