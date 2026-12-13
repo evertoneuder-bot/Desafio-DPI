@@ -676,7 +676,7 @@
           },
           {
             "id": "B",
-            "text": "Hiperparatireoidismo nutricional, com avaliação da dieta.",
+            "text": "Hiperparatireoidismo secundário nutricional.",
             "rationale": "A dieta desequilibrada e a redução difusa de opacidade são compatíveis com hiperparatireoidismo secundário nutricional; investigar o metabolismo mineral."
           },
           {
@@ -1019,22 +1019,22 @@
           {
             "id": "A",
             "text": "Protocolo obrigatório em cães com tosse.",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "rationale": "A indicação não é universal e depende do paciente."
           },
           {
             "id": "B",
             "text": "Substituto da avaliação clínica das vias aéreas.",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "rationale": "A imagem complementa, não substitui, a avaliação clínica."
           },
           {
             "id": "C",
             "text": "Método aplicável sem avaliação individual.",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "rationale": "A segurança e a indicação exigem avaliação individual."
           },
           {
             "id": "D",
             "text": "Técnica específica que exige avaliação de segurança.",
-            "rationale": "A escolha depende da anatomia, do objetivo diagnóstico e das limitações técnicas do paciente."
+            "rationale": "A técnica é descrita em protocolo específico; sua indicação deve considerar a condição clínica e a segurança."
           }
         ],
         "correct_id": "D",
@@ -2251,7 +2251,7 @@
         "difficulty": "basico",
         "clinical_context": "Cão com indicação de avaliação radiográfica complementar da articulação femoropatelar.",
         "imaging_modality": "RX",
-        "question": "Qual incidência adicional permite avaliação tangencial dessa articulação?",
+        "question": "Qual projeção complementar demonstra a articulação femoropatelar com menor sobreposição das estruturas adjacentes?",
         "alternatives": [
           {
             "id": "A",
