@@ -56,3 +56,18 @@ Leia este documento, consulte os registros privados autorizados e o histórico d
 - Consulta direta ao projeto histórico e à implantação de prévia conhecida retornou 404 no escopo Vercel identificado. Isso não demonstra inexistência do projeto; impede confirmar as variáveis, o vínculo com a pasta e a implantação ativa. Nenhuma credencial consultada ou exposta.
 - Inspeção estática: validação PDF/ZIP atualmente verifica assinatura inicial, não integridade completa, conteúdo do ZIP, expansão descompactada, caminhos internos ou malware. Antes de habilitar recebimento, implementar quarentena e validação de conteúdo, limites de expansão/quantidade, restrição de origem/hostname do Turnstile e controle de frequência/cota; testar falhas e envio real privado. Não declarar homologado.
 - Próximo passo: recuperar acesso ao projeto Vercel existente e conferir os nomes/presença das sete variáveis `DPI_LIBRARY_*` na prévia, sem copiar valores para chats ou Git. Preservar produção, layout e demais fluxos. Nenhum arquivo do jogo alterado, nenhum deploy/merge, nenhuma alteração no Drive. Apenas documentação atualizada.
+
+## 10. Inventário quantitativo de fontes — 13/12/2026
+HEADs de desenvolvimento, editorial e main permanecem os da seção 1. Contagens por leitura direta dos JSONs nos respectivos commits, sem modificar bancos:
+
+| Fonte | Registros / IDs distintos | Estado registrado |
+|---|---:|---|
+| dados/novos-desafios/dpi-integrado.json | 40 / 40 | Todos RX; 10 pendentes de revisão científica 1; 30 rascunhos pendentes de dupla auditoria |
+| dados/novos-desafios/desafio-do-olhar.json | 50 / 50 | 50 bloqueados sem imagem autorizada |
+| dados/novos-desafios/qual-exame-qual-projecao.json | 50 / 50 | 13 pendentes de revisão editorial; 8 aguardam auditoria 2; 12 requerem aprofundamento clínico; 17 requerem reescrita |
+| dados/novos-desafios/telerradiologia-clinica.json | 10 / 10 | 10 pendentes de dupla auditoria; rascunho não integrado |
+| editorial/dpi-integrado-revisao-20261213.json (branch editorial) | 10 / 10 | 10 candidatos inativos, todos pendentes de dupla auditoria |
+
+O lote editorial contém um candidato em cada área: cardiologia/parasitologia, neurologia, ortopedia, patologia clínica/oncologia, reprodução/patologia clínica, dermatologia/oncologia, gastroenterologia/oncologia, cardiologia/emergência, hepatologia e gastroenterologia/hepatologia. Há 10 registros de referência, com 9 títulos distintos por igualdade textual; não equivale a 9 obras cientificamente verificadas.
+
+O catálogo bibliografia-dpi.json declara 300 questões, 32 grupos de referências, 8 fontes bibliográficas, 20 registros de recursos de biblioteca e 1 recurso local. Não somar essas categorias como obras únicas. A auditoria histórica de 14/11 registra 300 IDs distintos na base e 25 no banco adicional em cópias históricas; não somar cópias nem inferir 325 questões ativas. A meta de preservar 300 questões e sete minijogos permanece; contagem efetivamente carregada no runtime e quantidade publicada não verificadas nesta leitura. Não somar candidatos editoriais aos bancos existentes sem confronto de conteúdo e identificação de sobreposição. Nenhum item novo foi homologado por esta auditoria documental.
