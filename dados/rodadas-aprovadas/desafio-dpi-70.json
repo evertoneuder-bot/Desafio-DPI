@@ -440,23 +440,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "Uma incidência lateral apenas, com colimação restrita ao ponto doloroso.",
-            "rationale": "Não é a projeção ou o protocolo indicado para a dúvida clínica apresentada."
+            "text": "Uma lateral restrita à região de dor.",
+            "rationale": "Uma única lateral e o campo restrito limitam a avaliação."
           },
           {
             "id": "B",
-            "text": "Duas projeções ortogonais do antebraço, abrangendo articulações proximal e distal.",
-            "rationale": "A avaliação radiográfica inicial de ossos longos deve incluir duas projeções ortogonais e, diante de suspeita de lesão óssea, as articulações adjacentes."
+            "text": "Duas ortogonais com as articulações adjacentes.",
+            "rationale": "As duas projeções e as articulações adjacentes permitem avaliar a extensão da lesão."
           },
           {
             "id": "C",
-            "text": "Uma projeção oblíqua do carpo, sem imagem do rádio e da ulna.",
-            "rationale": "Não é a projeção ou o protocolo indicado para a dúvida clínica apresentada."
+            "text": "Duas oblíquas restritas à diáfise do antebraço.",
+            "rationale": "O campo restrito pode omitir alterações articulares; oblíquas não substituem o estudo ortogonal inicial."
           },
           {
             "id": "D",
-            "text": "Ultrassonografia abdominal antes de qualquer exame do membro.",
-            "rationale": "Não é a projeção ou o protocolo indicado para a dúvida clínica apresentada."
+            "text": "Uma lateral e uma oblíqua centradas no carpo.",
+            "rationale": "O foco no carpo não abrange adequadamente o antebraço."
           }
         ],
         "correct_id": "B",
@@ -499,7 +499,7 @@
           },
           {
             "id": "D",
-            "text": "Ultrassonografia vascular com Doppler e ecocardiografia.",
+            "text": "Doppler vascular e ecocardiografia.",
             "rationale": "O Doppler avalia a circulação arterial; a ecocardiografia investiga a cardiopatia associada."
           }
         ],
@@ -531,23 +531,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "Insuficiência valvar mitral degenerativa isolada.",
-            "rationale": "A doença mitral isolada costuma causar alterações do coração esquerdo e pode cursar com congestão venosa pulmonar."
+            "text": "Insuficiência mitral.",
+            "rationale": "A insuficiência mitral isolada tende a afetar o coração esquerdo e a circulação venosa pulmonar."
           },
           {
             "id": "B",
-            "text": "Dirofilariose.",
+            "text": "Dirofilariose canina.",
             "rationale": "O padrão arterial pulmonar e o aumento ventricular direito favorecem essa hipótese, sem confirmar a etiologia."
           },
           {
             "id": "C",
-            "text": "Cardiomiopatia dilatada sem hipertensão pulmonar.",
-            "rationale": "A cardiomiopatia sem hipertensão pulmonar não explica bem as alterações arteriais descritas."
+            "text": "Cardiomiopatia dilatada.",
+            "rationale": "A cardiomiopatia dilatada não explica tão bem a distribuição arterial descrita."
           },
           {
             "id": "D",
-            "text": "Estenose pulmonar congênita isolada.",
-            "rationale": "A estenose pulmonar pode causar aumento ventricular direito e dilatação pós-estenótica do tronco pulmonar; o padrão das artérias lobares caudais é menos típico."
+            "text": "Estenose pulmonar.",
+            "rationale": "A estenose pulmonar pode aumentar o ventrículo direito e o tronco pulmonar; o padrão arterial lobar caudal é menos típico."
           }
         ],
         "correct_id": "B",
@@ -578,12 +578,12 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "Tomografia computadorizada sem contraste.",
+            "text": "Tomografia computadorizada.",
             "rationale": "A TC avalia muito bem estruturas ósseas, mas tem menor contraste de tecidos moles que a RM na investigação medular geral."
           },
           {
             "id": "B",
-            "text": "Radiografia simples da coluna.",
+            "text": "Radiografia simples.",
             "rationale": "A radiografia não demonstra diretamente a maior parte das alterações intramedulares."
           },
           {
@@ -626,22 +626,22 @@
           {
             "id": "A",
             "text": "Displasia de cotovelo.",
-            "rationale": "A incongruência umerorradioulnar é uma das alterações integrantes da displasia do cotovelo."
+            "rationale": "A incongruência umerorradioulnar integra o complexo da displasia de cotovelo."
           },
           {
             "id": "B",
-            "text": "Osteocondrose da cabeça umeral.",
-            "rationale": "A osteocondrose da cabeça umeral envolve o ombro e não explica diretamente a incongruência do cotovelo."
+            "text": "Osteocondrose umeral.",
+            "rationale": "A osteocondrose da cabeça umeral envolve o ombro."
           },
           {
             "id": "C",
-            "text": "Panosteíte.",
-            "rationale": "A panosteíte afeta primariamente ossos longos; não é a hipótese que melhor explica a incongruência articular do desenvolvimento."
+            "text": "Panosteíte do úmero.",
+            "rationale": "A panosteíte afeta primariamente ossos longos, sem explicar a incongruência articular do desenvolvimento."
           },
           {
             "id": "D",
-            "text": "Lesão traumática do ligamento colateral do cotovelo.",
-            "rationale": "Lesões ligamentares podem gerar instabilidade, mas o enunciado favorece uma alteração do desenvolvimento."
+            "text": "Lesão ligamentar do cotovelo.",
+            "rationale": "Lesões ligamentares podem gerar instabilidade, mas o contexto favorece uma alteração do desenvolvimento."
           }
         ],
         "correct_id": "A",
@@ -671,23 +671,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "Apenas fratura traumática aguda, excluindo causas metabólicas.",
-            "rationale": "A alternativa não corresponde à correlação principal descrita na fonte para este cenário."
+            "text": "Fratura traumática isolada, com avaliação ortopédica.",
+            "rationale": "O padrão difuso e o histórico dietético não favorecem trauma isolado."
           },
           {
             "id": "B",
-            "text": "Hiperparatireoidismo secundário nutricional como diferencial, com avaliação dietética e metabólica.",
-            "rationale": "Thrall descreve deficiência ou desequilíbrio cálcio:fósforo na dieta associado à perda generalizada de mineralização, corticais delgadas e fraturas patológicas."
+            "text": "Hiperparatireoidismo nutricional, com avaliação da dieta.",
+            "rationale": "A dieta desequilibrada e a redução difusa de opacidade são compatíveis com hiperparatireoidismo secundário nutricional; investigar o metabolismo mineral."
           },
           {
             "id": "C",
-            "text": "Osteopetrose como única hipótese, por aumento da radiopacidade.",
-            "rationale": "A alternativa não corresponde à correlação principal descrita na fonte para este cenário."
+            "text": "Osteopetrose, com pesquisa de aumento da radiopacidade.",
+            "rationale": "A osteopetrose está associada a aumento da radiopacidade óssea."
           },
           {
             "id": "D",
-            "text": "Doença respiratória como causa direta do adelgaçamento cortical.",
-            "rationale": "A alternativa não corresponde à correlação principal descrita na fonte para este cenário."
+            "text": "Osteomielite focal, com investigação de infecção óssea.",
+            "rationale": "Osteomielite focal não explica bem a alteração generalizada."
           }
         ],
         "correct_id": "B",
@@ -714,23 +714,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "Hipotireoidismo congênito, considerando avaliação endócrina e sinais sistêmicos.",
-            "rationale": "Thrall descreve atraso na ossificação epifisária, alterações dos ossos do carpo e conformação desproporcional em hipotireoidismo congênito."
+            "text": "Hipotireoidismo congênito e avaliação endócrina.",
+            "rationale": "O atraso da mineralização epifisária e o crescimento desproporcional justificam investigação de hipotireoidismo congênito."
           },
           {
             "id": "B",
-            "text": "Doença pulmonar metastática como explicação exclusiva.",
-            "rationale": "A alternativa não corresponde à correlação principal descrita na fonte para este cenário."
+            "text": "Displasia coxofemoral e avaliação articular.",
+            "rationale": "A displasia coxofemoral não explica o conjunto sistêmico."
           },
           {
             "id": "C",
-            "text": "Luxação traumática isolada sem alterações do desenvolvimento.",
-            "rationale": "A alternativa não corresponde à correlação principal descrita na fonte para este cenário."
+            "text": "Panosteíte e avaliação dos ossos longos.",
+            "rationale": "A panosteíte não explica a mineralização epifisária tardia generalizada."
           },
           {
             "id": "D",
-            "text": "Fratura de costela como principal diagnóstico.",
-            "rationale": "A alternativa não corresponde à correlação principal descrita na fonte para este cenário."
+            "text": "Osteomielite focal e investigação microbiológica.",
+            "rationale": "Uma osteomielite focal não explica o padrão de desenvolvimento."
           }
         ],
         "correct_id": "A",
@@ -757,23 +757,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "Diagnosticar definitivamente fratura traumática múltipla sem investigar doença sistêmica.",
-            "rationale": "A alternativa não corresponde à correlação principal descrita na fonte para este cenário."
+            "text": "Fraturas traumáticas múltiplas sem doença sistêmica.",
+            "rationale": "A distribuição e os achados faciais não são explicados adequadamente por trauma."
           },
           {
             "id": "B",
-            "text": "Atribuir todas as alterações à idade sem correlação clínica.",
-            "rationale": "A alternativa não corresponde à correlação principal descrita na fonte para este cenário."
+            "text": "Displasia epifisária localizada.",
+            "rationale": "O padrão é generalizado, não localizado."
           },
           {
             "id": "C",
-            "text": "Considerar doença de depósito como mucopolissacaridose entre os diferenciais e correlacionar com achados multissistêmicos.",
-            "rationale": "Thrall descreve manifestações musculoesqueléticas e multissistêmicas de mucopolissacaridoses, com mineralização epifisária tardia e dismorfia facial."
+            "text": "Doença de depósito, como mucopolissacaridose.",
+            "rationale": "A associação justifica investigar doenças de depósito e manifestações multissistêmicas."
           },
           {
             "id": "D",
-            "text": "Presumir normalidade de todas as epífises.",
-            "rationale": "A alternativa não corresponde à correlação principal descrita na fonte para este cenário."
+            "text": "Variação fisiológica do desenvolvimento esquelético.",
+            "rationale": "O conjunto não deve ser interpretado como variação fisiológica sem investigação."
           }
         ],
         "correct_id": "C",
@@ -800,23 +800,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "Exclui definitivamente infecção do osso navicular.",
-            "rationale": "A alternativa não corresponde à correlação principal descrita na fonte para este cenário."
+            "text": "Afasta infecção óssea, mas não lesão de tecidos moles.",
+            "rationale": "A ausência de sinais iniciais não afasta infecção óssea."
           },
           {
             "id": "B",
-            "text": "Dispensa reavaliação se a claudicação persistir.",
-            "rationale": "A alternativa não corresponde à correlação principal descrita na fonte para este cenário."
+            "text": "Permite excluir o o osso navicular da investigação.",
+            "rationale": "O osso navicular pode estar acometido antes de alterações radiográficas."
           },
           {
             "id": "C",
-            "text": "Comprova que a ferida não atingiu estruturas profundas.",
-            "rationale": "A alternativa não corresponde à correlação principal descrita na fonte para este cenário."
+            "text": "Confirma que a perfuração é superficial.",
+            "rationale": "A radiografia não confirma a profundidade da perfuração nesse cenário."
           },
           {
             "id": "D",
-            "text": "Não exclui infecção precoce; a evolução clínica pode exigir exames complementares e acompanhamento radiográfico.",
-            "rationale": "Thrall descreve atraso no aparecimento de alterações radiográficas em sepse navicular e a possibilidade de avaliação contrastada do trajeto fistuloso em situações selecionadas."
+            "text": "Não exclui infecção precoce; requer correlação clínica.",
+            "rationale": "A suspeita pode exigir acompanhamento radiográfico e exames complementares."
           }
         ],
         "correct_id": "D",
@@ -843,23 +843,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "Ossificação multipartida congênita, correlacionando margens, bilateralidade e evolução clínica.",
-            "rationale": "Thrall descreve ossos naviculares multipartidos congênitos como diferenciais de fratura crônica, especialmente quando bilateralmente simétricos e com margens suaves."
+            "text": "Ossificação multipartida do osso navicular.",
+            "rationale": "Margens regulares e bilateralidade favorecem considerar ossificação multipartida; correlacionar com a evolução clínica."
           },
           {
             "id": "B",
-            "text": "Ruptura traqueal, por ser a causa mais comum de fragmentos naviculares.",
-            "rationale": "A alternativa não corresponde à correlação principal descrita na fonte para este cenário."
+            "text": "Fratura navicular aguda sem remodelamento marginal.",
+            "rationale": "A aparência regular bilateral não favorece fratura aguda sem remodelamento."
           },
           {
             "id": "C",
-            "text": "Displasia coxofemoral canina.",
-            "rationale": "A alternativa não corresponde à correlação principal descrita na fonte para este cenário."
+            "text": "Osteólise navicular de origem infecciosa.",
+            "rationale": "Infecção é um diferencial quando pertinente, mas não é o mais favorecido pela descrição."
           },
           {
             "id": "D",
-            "text": "Osteopetrose, obrigatoriamente.",
-            "rationale": "A alternativa não corresponde à correlação principal descrita na fonte para este cenário."
+            "text": "Fragmentação traumática recente bilateral.",
+            "rationale": "Trauma recente bilateral é menos compatível com margens regulares e simetria."
           }
         ],
         "correct_id": "A",
@@ -930,23 +930,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "CrCd do úmero",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "LLD",
+            "rationale": "LLD mantém os lobos direitos dependentes."
           },
           {
             "id": "B",
             "text": "LLE",
-            "rationale": "A escolha depende da anatomia, do objetivo diagnóstico e das limitações técnicas do paciente."
+            "rationale": "LLE favorece a expansão dos lobos pulmonares direitos."
           },
           {
             "id": "C",
-            "text": "DPl do tarso",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "VD",
+            "rationale": "VD é complementar, mas não coloca o pulmão direito na posição não dependente lateral."
           },
           {
             "id": "D",
-            "text": "ML da escápula",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "DV",
+            "rationale": "DV é complementar, mas não coloca o pulmão direito na posição não dependente lateral."
           }
         ],
         "correct_id": "B",
@@ -974,23 +974,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "Descartar a imagem e não investigar",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Repetir apenas a lateral no mesmo decúbito.",
+            "rationale": "O mesmo decúbito mantém a limitação."
           },
           {
             "id": "B",
-            "text": "Usar apenas radiografia abdominal",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Acrescentar apenas uma incidência oblíqua do tórax.",
+            "rationale": "A oblíqua isolada não substitui as projeções complementares usuais."
           },
           {
             "id": "C",
-            "text": "Obter lateral contralateral e projeção ortogonal conforme a indicação",
-            "rationale": "A escolha depende da anatomia, do objetivo diagnóstico e das limitações técnicas do paciente."
+            "text": "Obter lateral contralateral e incidência ortogonal.",
+            "rationale": "A lateral contralateral e a ortogonal favorecem avaliação de diferentes regiões pulmonares."
           },
           {
             "id": "D",
-            "text": "Trocar obrigatoriamente por radiografia de crânio",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Repetir a lateral original com maior exposição.",
+            "rationale": "Maior exposição não corrige a limitação do decúbito."
           }
         ],
         "correct_id": "C",
@@ -1012,28 +1012,28 @@
         "id": "INT-014",
         "species": "canino",
         "difficulty": "basico",
-        "clinical_context": "Cão com tosse; a equipe propõe um estudo dinâmico cervical baseado.",
+        "clinical_context": "Cão com tosse; a equipe considera uma técnica de avaliação dinâmica cervical descrita em um protocolo radiográfico.",
         "imaging_modality": "RX",
-        "question": "Como interpretar a indicação de compressão traqueal descrita nessa fonte?",
+        "question": "Como interpretar a indicação dessa técnica de compressão traqueal?",
         "alternatives": [
           {
             "id": "A",
-            "text": "Como protocolo universal obrigatório",
+            "text": "Protocolo obrigatório em cães com tosse.",
             "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
           },
           {
             "id": "B",
-            "text": "Como substituto do exame clínico",
+            "text": "Substituto da avaliação clínica das vias aéreas.",
             "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
           },
           {
             "id": "C",
-            "text": "Como método isento de risco e aplicável a qualquer paciente",
+            "text": "Método aplicável sem avaliação individual.",
             "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
           },
           {
             "id": "D",
-            "text": "Como técnica particular do autor, cuja pertinência e segurança precisam de avaliação individual",
+            "text": "Técnica específica que exige avaliação de segurança.",
             "rationale": "A escolha depende da anatomia, do objetivo diagnóstico e das limitações técnicas do paciente."
           }
         ],
@@ -1106,23 +1106,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "VD demonstra obrigatoriamente todas as lesões",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Uma VD exclui nódulos em qualquer região pulmonar.",
+            "rationale": "Uma única projeção não exclui todos os nódulos."
           },
           {
             "id": "B",
-            "text": "Uma projeção não permite avaliação multiplanar suficiente; completar com laterais conforme protocolo e condição clínica",
-            "rationale": "A escolha depende da anatomia, do objetivo diagnóstico e das limitações técnicas do paciente."
+            "text": "Uma projeção isolada limita a detecção de lesões.",
+            "rationale": "Completar com laterais conforme indicação e condição clínica reduz limitações de sobreposição e decúbito."
           },
           {
             "id": "C",
-            "text": "Uma imagem de abdômen substitui o estudo",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Uma VD dispensa laterais na pesquisa de metástases.",
+            "rationale": "A suspeita de metástases geralmente requer avaliação multiplanar."
           },
           {
             "id": "D",
-            "text": "Projeções adicionais são sempre proibidas",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Uma projeção caracteriza todas as opacidades pulmonares.",
+            "rationale": "Sobreposições podem ocultar opacidades."
           }
         ],
         "correct_id": "B",
@@ -1150,23 +1150,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "Somente VD",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "LLD e VD, sem lateral oposta.",
+            "rationale": "Não contempla a lateral oposta, útil para redistribuição do gás."
           },
           {
             "id": "B",
-            "text": "Somente LLE",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "LLE e VD, sem lateral oposta.",
+            "rationale": "Não contempla a lateral oposta, útil para redistribuição do gás."
           },
           {
             "id": "C",
-            "text": "LLD, LLE e VD ou DV",
-            "rationale": "A escolha depende da anatomia, do objetivo diagnóstico e das limitações técnicas do paciente."
+            "text": "LLD, LLE e VD ou DV.",
+            "rationale": "Laterais opostas e uma ortogonal permitem avaliar a distribuição gasosa."
           },
           {
             "id": "D",
-            "text": "Apenas CrCd",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "LLD, LLE e oblíqua.",
+            "rationale": "A oblíqua não substitui a ortogonal convencional nesse protocolo."
           }
         ],
         "correct_id": "C",
@@ -1195,22 +1195,22 @@
           {
             "id": "A",
             "text": "LLD",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "rationale": "LLD favorece a presença de gás no fundo gástrico, não no piloro."
           },
           {
             "id": "B",
-            "text": "ML do úmero",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "ML",
+            "rationale": "ML não identifica o decúbito lateral esquerdo do abdômen."
           },
           {
             "id": "C",
-            "text": "DPl do carpo",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "DV",
+            "rationale": "DV não é uma lateral."
           },
           {
             "id": "D",
             "text": "LLE",
-            "rationale": "A escolha depende da anatomia, do objetivo diagnóstico e das limitações técnicas do paciente."
+            "rationale": "LLE favorece a presença de gás na região pilórica."
           }
         ],
         "correct_id": "D",
@@ -1282,23 +1282,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "Concluir que não existe doença",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Repetir a mesma incidência, sem ajuste do protocolo.",
+            "rationale": "Repetir sem modificar o estudo pode manter a limitação inicial."
           },
           {
             "id": "B",
-            "text": "Considerar projeções complementares e/ou contraste positivo conforme a questão clínica",
-            "rationale": "A escolha depende da anatomia, do objetivo diagnóstico e das limitações técnicas do paciente."
+            "text": "Considerar incidências adicionais ou estudo contrastado.",
+            "rationale": "Projeções adicionais e contraste podem ser pertinentes conforme a dúvida clínica; US ou outros métodos também podem ser indicados."
           },
           {
             "id": "C",
-            "text": "Substituir toda investigação por radiografia de escápula",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Encerrar a investigação com base no exame inicial.",
+            "rationale": "O exame simples inconclusivo não exclui doença urinária."
           },
           {
             "id": "D",
-            "text": "Dispensar correlação clínica",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Priorizar radiografia da pelve sem avaliação urinária.",
+            "rationale": "Um estudo sem avaliação urinária não responde diretamente à dúvida."
           }
         ],
         "correct_id": "B",
@@ -1326,23 +1326,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "Avaliar exclusivamente o cérebro",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Atividade funcional do parênquima hepático.",
+            "rationale": "A radiografia não mensura diretamente função hepática."
           },
           {
             "id": "B",
-            "text": "Diagnosticar sempre a etiologia da doença",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Composição microscópica da parede intestinal.",
+            "rationale": "A composição microscópica exige outros métodos."
           },
           {
             "id": "C",
-            "text": "Avaliar silhuetas viscerais e relações de posicionamento",
-            "rationale": "A escolha depende da anatomia, do objetivo diagnóstico e das limitações técnicas do paciente."
+            "text": "Silhuetas viscerais e relações anatômicas.",
+            "rationale": "O exame mostra silhuetas e relações topográficas viscerais."
           },
           {
             "id": "D",
-            "text": "Determinar histologia hepática",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Fluxo sanguíneo dos vasos intra-abdominais.",
+            "rationale": "Fluxo vascular é melhor investigado por métodos como Doppler."
           }
         ],
         "correct_id": "C",
@@ -1370,23 +1370,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "Apenas o tecido pulmonar",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Composição química exata do conteúdo intestinal.",
+            "rationale": "O exame não define composição química exata."
           },
           {
             "id": "B",
-            "text": "Exclusivamente o osso navicular",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Atividade secretora das glândulas gástricas.",
+            "rationale": "A atividade secretora não é medida por radiografia simples."
           },
           {
             "id": "C",
-            "text": "A composição química exata do conteúdo",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Perfusão da mucosa das alças intestinais.",
+            "rationale": "A perfusão não é diretamente avaliada por esse método."
           },
           {
             "id": "D",
-            "text": "Características radiográficas do conteúdo do estômago e intestinos",
-            "rationale": "A escolha depende da anatomia, do objetivo diagnóstico e das limitações técnicas do paciente."
+            "text": "Opacidade e distribuição do conteúdo digestório.",
+            "rationale": "A radiografia caracteriza opacidade e distribuição do conteúdo."
           }
         ],
         "correct_id": "D",
@@ -1419,17 +1419,17 @@
           },
           {
             "id": "B",
-            "text": "VD e DV do tórax",
+            "text": "VD e DV",
             "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
           },
           {
             "id": "C",
-            "text": "LLD e LLE abdominais",
+            "text": "LLD e LLE",
             "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
           },
           {
             "id": "D",
-            "text": "DPl e PlD do tarso",
+            "text": "DPl e PlD",
             "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
           }
         ],
@@ -1502,23 +1502,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "DPl e PlD",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "ML e oblíqua",
+            "rationale": "Não contempla duas projeções ortogonais padrão."
           },
           {
             "id": "B",
             "text": "VD e DV",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "rationale": "VD e DV não são o par ortogonal padrão do úmero."
           },
           {
             "id": "C",
-            "text": "ML neutra e CrCd",
-            "rationale": "A escolha depende da anatomia, do objetivo diagnóstico e das limitações técnicas do paciente."
+            "text": "ML e CrCd",
+            "rationale": "ML e CrCd são adequadas à avaliação inicial."
           },
           {
             "id": "D",
-            "text": "Somente oblíqua",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "CrCd e oblíqua",
+            "rationale": "CrCd e oblíqua não correspondem ao par ortogonal padrão."
           }
         ],
         "correct_id": "C",
@@ -1546,23 +1546,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "Manter centro distante da articulação",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Manter a centralização no meio do corpo do úmero.",
+            "rationale": "O centro distante da articulação limita sua avaliação."
           },
           {
             "id": "B",
-            "text": "Dispensar segunda incidência",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Centralizar no terço distal do rádio.",
+            "rationale": "O terço distal do rádio está distante do cotovelo."
           },
           {
             "id": "C",
-            "text": "Centralizar no abdômen",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Centralizar na articulação do ombro.",
+            "rationale": "O ombro não é a articulação de interesse."
           },
           {
             "id": "D",
-            "text": "Centralizar o feixe na articulação de interesse",
-            "rationale": "A escolha depende da anatomia, do objetivo diagnóstico e das limitações técnicas do paciente."
+            "text": "Centralizar na articulação do cotovelo.",
+            "rationale": "O feixe deve ser centralizado na região de interesse."
           }
         ],
         "correct_id": "D",
@@ -1591,23 +1591,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "Hemograma e pesquisa de hemoparasitas.",
-            "rationale": "Hemograma e pesquisa de hemoparasitas ajudam na investigação sistêmica, mas não caracterizam a arquitetura da lesão."
+            "text": "Hemograma com pesquisa de hemoparasitas.",
+            "rationale": "O hemograma não caracteriza a arquitetura da lesão."
           },
           {
             "id": "B",
-            "text": "Citologia aspirativa isolada.",
-            "rationale": "A citologia pode ser útil, porém não substitui a avaliação da arquitetura tecidual quando ela é necessária."
+            "text": "Citologia aspirativa com avaliação celular.",
+            "rationale": "A citologia pode contribuir, mas não substitui a avaliação da arquitetura tecidual."
           },
           {
             "id": "C",
             "text": "Cultura sanguínea isolada.",
-            "rationale": "Cultura sanguínea não caracteriza diretamente a alteração nodular esplênica."
+            "rationale": "A cultura sanguínea não caracteriza diretamente os nódulos."
           },
           {
             "id": "D",
-            "text": "Histopatologia com histoquímica quando indicada.",
-            "rationale": "A histopatologia permite avaliar arquitetura e inflamação; colorações especiais podem demonstrar agentes fúngicos."
+            "text": "Histopatologia com histoquímica.",
+            "rationale": "A histopatologia avalia arquitetura; colorações especiais podem evidenciar fungos."
           }
         ],
         "correct_id": "D",
@@ -1637,23 +1637,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "Não avaliar as articulações",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Priorizar uma imagem do centro da diáfise.",
+            "rationale": "A imagem central isolada não abrange o osso e articulações."
           },
           {
             "id": "B",
-            "text": "Adquirir imagens separadas das porções proximal e distal e respectivas articulações",
-            "rationale": "A escolha depende da anatomia, do objetivo diagnóstico e das limitações técnicas do paciente."
+            "text": "Obter imagens segmentares incluindo articulações.",
+            "rationale": "Imagens segmentares permitem documentar todo o osso e articulações adjacentes."
           },
           {
             "id": "C",
-            "text": "Dispensar identificação das imagens",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Obter apenas a extremidade com maior dor clínica.",
+            "rationale": "A restrição à extremidade dolorosa pode ocultar lesões."
           },
           {
             "id": "D",
-            "text": "Usar somente ultrassonografia ocular",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Restringir a colimação à porção distal do osso.",
+            "rationale": "A colimação distal não contempla toda a extensão."
           }
         ],
         "correct_id": "B",
@@ -1680,23 +1680,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "Apenas aumentar a exposição",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Repetir as ortogonais com maior exposição.",
+            "rationale": "Maior exposição não altera a sobreposição anatômica."
           },
           {
             "id": "B",
-            "text": "Repetir a mesma projeção sem mudança",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Realizar apenas projeções com ampliação digital.",
+            "rationale": "Ampliação não resolve a sobreposição."
           },
           {
             "id": "C",
-            "text": "Acrescentar oblíquas adequadas à anatomia",
-            "rationale": "A escolha depende da anatomia, do objetivo diagnóstico e das limitações técnicas do paciente."
+            "text": "Acrescentar projeções oblíquas direcionadas.",
+            "rationale": "Oblíquas adequadas podem projetar tangencialmente margens articulares."
           },
           {
             "id": "D",
-            "text": "Radiografar o tórax",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Repetir a lateral com menor distância focal.",
+            "rationale": "Distância focal não substitui mudança de angulação."
           }
         ],
         "correct_id": "C",
@@ -1723,23 +1723,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "Luvas tornam seguro colocar a mão no feixe primário",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Manter as mãos no feixe se protegidas por luvas.",
+            "rationale": "Luvas não autorizam exposição ao feixe primário."
           },
           {
             "id": "B",
-            "text": "O feixe primário não produz exposição",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Segurar o detector manualmente.",
+            "rationale": "Deve-se evitar a contenção manual do detector quando há alternativas seguras."
           },
           {
             "id": "C",
-            "text": "Basta usar óculos de chumbo",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Diminuir a distância do auxiliar ao feixe para estabilizar o membro.",
+            "rationale": "Proximidade desnecessária aumenta o risco ocupacional."
           },
           {
             "id": "D",
-            "text": "Nunca colocar as mãos no feixe primário; preferir suporte apropriado para detector",
-            "rationale": "A escolha depende da anatomia, do objetivo diagnóstico e das limitações técnicas do paciente."
+            "text": "Manter as mãos fora do feixe e usar suporte para o detector.",
+            "rationale": "Afastar as mãos do feixe e usar suporte adequado reduz exposição."
           }
         ],
         "correct_id": "D",
@@ -1762,27 +1762,27 @@
         "difficulty": "basico",
         "clinical_context": "Equino com necessidade de projeções oblíquas do carpo.",
         "imaging_modality": "RX",
-        "question": "Qual faixa de angulação pode ser utilizada para oblíquas de articulações complexas?",
+        "question": "Qual faixa de angulação, em relação à incidência DP/CrCd, é descrita para oblíquas de articulações complexas?",
         "alternatives": [
           {
             "id": "A",
-            "text": "30° a 45° em relação à entrada da incidência DP/CrCd",
-            "rationale": "A escolha depende da anatomia, do objetivo diagnóstico e das limitações técnicas do paciente."
+            "text": "30° a 45° em relação à DP/CrCd",
+            "rationale": "É a faixa descrita pela fonte nesse contexto."
           },
           {
             "id": "B",
-            "text": "Exatamente 90° para qualquer oblíqua",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "60° a 75° em relação à DP/CrCd",
+            "rationale": "Não corresponde à faixa solicitada segundo a fonte."
           },
           {
             "id": "C",
-            "text": "Sempre 0°",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "10° a 15° em relação à DP/CrCd",
+            "rationale": "Não corresponde à faixa solicitada segundo a fonte."
           },
           {
             "id": "D",
-            "text": "Sempre 180°",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "80° a 90° em relação à DP/CrCd",
+            "rationale": "Não corresponde à faixa solicitada segundo a fonte."
           }
         ],
         "correct_id": "A",
@@ -1809,23 +1809,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "DPl do tarso",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Mediolateral neutra da articulação do ombro",
+            "rationale": "A lateral neutra integra o estudo convencional."
           },
           {
             "id": "B",
             "text": "Cranioproximal–craniodistal do úmero proximal",
-            "rationale": "A escolha depende da anatomia, do objetivo diagnóstico e das limitações técnicas do paciente."
+            "rationale": "A incidência cranioproximal–craniodistal auxilia na demonstração do sulco bicipital."
           },
           {
             "id": "C",
-            "text": "Dorsopalmar do carpo",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Caudocranial convencional da articulação escapuloumeral",
+            "rationale": "A caudocranial convencional não corresponde à incidência especial solicitada."
           },
           {
             "id": "D",
-            "text": "VD do abdômen",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Mediolateral oblíqua do corpo da escápula",
+            "rationale": "A oblíqua do corpo escapular não é a incidência descrita para o sulco bicipital."
           }
         ],
         "correct_id": "B",
@@ -1852,23 +1852,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "CdCr da escápula",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "ML neutra do tarso",
+            "rationale": "A lateral neutra não corresponde à incidência especial descrita."
           },
           {
             "id": "B",
-            "text": "VD da pelve",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "DPl neutra do tarso",
+            "rationale": "A dorsoplantar neutra mantém a limitação apresentada."
           },
           {
             "id": "C",
             "text": "DPl flexionada do tarso",
-            "rationale": "A escolha depende da anatomia, do objetivo diagnóstico e das limitações técnicas do paciente."
+            "rationale": "A dorsoplantar flexionada reduz a sobreposição do calcâneo."
           },
           {
             "id": "D",
-            "text": "LLD do tórax",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "ML estendida do tarso",
+            "rationale": "A lateral estendida não corresponde à incidência especial solicitada."
           }
         ],
         "correct_id": "C",
@@ -1895,23 +1895,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "ML do úmero",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "VD de pelve com membros estendidos",
+            "rationale": "A VD estendida é convencional, mas não a incidência especial solicitada."
           },
           {
             "id": "B",
-            "text": "DPl do carpo",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "VD de pelve em posição de rã",
+            "rationale": "A posição de rã não é a incidência específica da borda dorsal."
           },
           {
             "id": "C",
-            "text": "CrCd do antebraço",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Projeção lateral da articulação do quadril",
+            "rationale": "A lateral não é a incidência especial descrita."
           },
           {
             "id": "D",
             "text": "Incidência da borda acetabular dorsal",
-            "rationale": "A escolha depende da anatomia, do objetivo diagnóstico e das limitações técnicas do paciente."
+            "rationale": "A incidência específica auxilia na caracterização da borda dorsal."
           }
         ],
         "correct_id": "D",
@@ -2076,23 +2076,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "Imobilização e analgesia são sempre proibidas",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Priorizar incidências padronizadas mesmo com dor intensa.",
+            "rationale": "A técnica não deve ser priorizada em detrimento da segurança."
           },
           {
             "id": "B",
-            "text": "Manipular fragmentos agressivamente melhora o estudo",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Forçar a extensão do membro para reduzir a sobreposição.",
+            "rationale": "A manipulação forçada pode agravar dor ou lesão."
           },
           {
             "id": "C",
-            "text": "Dispensar radioproteção por ser trauma",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Restringir o estudo ao foco doloroso sem outras incidências.",
+            "rationale": "Uma avaliação restrita pode omitir informações."
           },
           {
             "id": "D",
-            "text": "Adequar o posicionamento à segurança e conforto do paciente, mantendo incidências necessárias",
-            "rationale": "A escolha depende da anatomia, do objetivo diagnóstico e das limitações técnicas do paciente."
+            "text": "Adaptar o posicionamento à segurança e ao conforto.",
+            "rationale": "O posicionamento deve preservar segurança e conforto, obtendo as incidências necessárias quando possível."
           }
         ],
         "correct_id": "D",
@@ -2121,17 +2121,17 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "Histopatologia.",
+            "text": "Histopatologia de tecido representativo.",
             "rationale": "A avaliação histológica de tecido representativo permite a classificação, com imuno-histoquímica quando necessária."
           },
           {
             "id": "B",
-            "text": "Radiografia contrastada do trato gastrointestinal.",
+            "text": "Radiografia contrastada gastrointestinal.",
             "rationale": "O contraste pode caracterizar alterações luminais, mas não determina o tipo histológico."
           },
           {
             "id": "C",
-            "text": "Citologia de líquido abdominal sem células representativas da massa.",
+            "text": "Citologia de líquido sem células da massa.",
             "rationale": "A ausência de células representativas impede a classificação da massa por essa amostra."
           },
           {
@@ -2167,23 +2167,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "Suporte que aproxime as mãos do feixe",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Suporte manual com as mãos junto ao feixe.",
+            "rationale": "A proximidade ao feixe primário aumenta o risco."
           },
           {
             "id": "B",
-            "text": "Suporte para cassete/detector que afaste as mãos do feixe primário",
-            "rationale": "A escolha depende da anatomia, do objetivo diagnóstico e das limitações técnicas do paciente."
+            "text": "Suporte de detector que afaste as mãos do feixe.",
+            "rationale": "O suporte permite afastar as mãos do feixe primário."
           },
           {
             "id": "C",
-            "text": "Luvas colocadas dentro do feixe",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Luvas plumbíferas usadas dentro do feixe primário.",
+            "rationale": "Luvas não tornam segura a exposição direta ao feixe primário."
           },
           {
             "id": "D",
-            "text": "Nenhuma proteção quando o exame é digital",
-            "rationale": "Esta alternativa não atende tão bem ao objetivo diagnóstico apresentado; revisar após confronto com a literatura."
+            "text": "Fixação manual do detector durante a exposição.",
+            "rationale": "A fixação manual pode aumentar a exposição."
           }
         ],
         "correct_id": "B",
@@ -2249,29 +2249,29 @@
         "id": "INT-042",
         "species": "canino",
         "difficulty": "basico",
-        "clinical_context": "Um cão tem indicação de radiografia do joelho com avaliação adicional da articulação femoropatelar em incidência tangencial.",
+        "clinical_context": "Cão com indicação de avaliação radiográfica complementar da articulação femoropatelar.",
         "imaging_modality": "RX",
-        "question": "Qual incidência adicional é mostrada no material?",
+        "question": "Qual incidência adicional permite avaliação tangencial dessa articulação?",
         "alternatives": [
           {
             "id": "A",
-            "text": "Mediolateral do carpo",
-            "rationale": "Esta incidência não corresponde à região/direção solicitada."
+            "text": "Mediolateral do joelho",
+            "rationale": "É uma incidência ortogonal habitual, não a tangencial femoropatelar."
           },
           {
             "id": "B",
-            "text": "Dorsopalmar do tarso",
-            "rationale": "Esta incidência não corresponde à região/direção solicitada."
+            "text": "Craniocaudal do joelho",
+            "rationale": "É uma incidência ortogonal habitual, não a tangencial femoropatelar."
           },
           {
             "id": "C",
-            "text": "Tangencial do joelho (skyline)",
-            "rationale": "A incidência solicitada consta na página 19 do material."
+            "text": "Tangencial do joelho",
+            "rationale": "A projeção tangencial, também chamada skyline, permite avaliação direcionada à articulação femoropatelar."
           },
           {
             "id": "D",
-            "text": "Ventrodorsal do crânio",
-            "rationale": "Esta incidência não corresponde à região/direção solicitada."
+            "text": "Caudocranial do joelho",
+            "rationale": "Não corresponde à incidência tangencial solicitada."
           }
         ],
         "correct_id": "C",
@@ -2445,23 +2445,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "DV — dorsoventral.",
-            "rationale": "Identifica a incidência dorsoventral, diferente da solicitada."
+            "text": "DV",
+            "rationale": "DV significa dorsoventral."
           },
           {
             "id": "B",
-            "text": "CrCd — craniocaudal.",
-            "rationale": "Corresponde à legenda da página 19."
+            "text": "CrCd",
+            "rationale": "CrCd significa craniocaudal."
           },
           {
             "id": "C",
-            "text": "LL — laterolateral.",
-            "rationale": "Identifica a incidência laterolateral, diferente da solicitada."
+            "text": "CdCr",
+            "rationale": "CdCr significa caudocranial."
           },
           {
             "id": "D",
-            "text": "VD — ventrodorsal.",
-            "rationale": "Identifica a incidência ventrodorsal, diferente da solicitada."
+            "text": "ML",
+            "rationale": "ML significa mediolateral."
           }
         ],
         "correct_id": "B",
@@ -2490,23 +2490,23 @@
         "alternatives": [
           {
             "id": "A",
-            "text": "TAN — tangencial (skyline).",
-            "rationale": "Corresponde à legenda da página 20."
+            "text": "TAN",
+            "rationale": "TAN identifica a incidência tangencial neste material."
           },
           {
             "id": "B",
-            "text": "LL — laterolateral.",
-            "rationale": "Identifica a incidência laterolateral, diferente da solicitada."
+            "text": "CrCd",
+            "rationale": "CrCd identifica a incidência craniocaudal."
           },
           {
             "id": "C",
-            "text": "VD — ventrodorsal.",
-            "rationale": "Identifica a incidência ventrodorsal, diferente da solicitada."
+            "text": "ML",
+            "rationale": "ML identifica a incidência mediolateral."
           },
           {
             "id": "D",
-            "text": "DV — dorsoventral.",
-            "rationale": "Identifica a incidência dorsoventral, diferente da solicitada."
+            "text": "CdCr",
+            "rationale": "CdCr identifica a incidência caudocranial."
           }
         ],
         "correct_id": "A",
