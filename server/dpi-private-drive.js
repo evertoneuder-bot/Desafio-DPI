@@ -5,12 +5,33 @@ const reply=(res,status,body)=>{res.setHeader('Cache-Control','no-store');return
 function validOrigin(req){
   try{return !!req.headers.origin&&new URL(req.headers.origin).host.toLowerCase()===String(req.headers['x-forwarded-host']||req.headers.host).toLowerCase();}catch{return false;}
 }
+const turnstileErrorCodes = new Set([
+  'missing-input-secret', 'invalid-input-secret', 'missing-input-response',
+  'invalid-input-response', 'bad-request', 'timeout-or-duplicate', 'internal-error'
+]);
+function logTurnstileFailure(details) {
+  if (process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_GIT_COMMIT_REF === 'fix/dpi-operacional-20261214') {
+    console.warn('DPI Turnstile verification failed', JSON.stringify(details));
+  }
+}
 async function verifyProof(proof,hostname,action){
   if(typeof proof!=='string'||!proof||proof.length>2048)return false;
   const response=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:process.env.DPI_LIBRARY_TURNSTILE_SECRET,response:proof}),signal:AbortSignal.timeout(10000)});
-  if(!response.ok)return false;
-  const result=await response.json();
-  return result.success===true&&(!hostname||result.hostname===hostname)&&(!action||result.action===action);
+  if (!response.ok) {
+    logTurnstileFailure({ httpStatus: response.status });
+    return false;
+  }
+  const result = await response.json();
+  const accepted = result.success === true;
+  const hostnameMatches = !hostname || result.hostname === hostname;
+  const actionMatches = !action || result.action === action;
+  if (!accepted) {
+    const codes = Array.isArray(result['error-codes']) ? result['error-codes'] : [];
+    logTurnstileFailure({ codes: codes.filter(code => turnstileErrorCodes.has(code)) });
+  } else if (!hostnameMatches || !actionMatches) {
+    logTurnstileFailure({ hostnameMatches, actionMatches });
+  }
+  return accepted && hostnameMatches && actionMatches;
 }
 async function driveToken(){
   const response=await fetch('https://oauth2.googleapis.com/token',{method:'POST',body:new URLSearchParams({client_id:process.env.DPI_LIBRARY_GOOGLE_CLIENT_ID,client_secret:process.env.DPI_LIBRARY_GOOGLE_CLIENT_SECRET,refresh_token:process.env.DPI_LIBRARY_GOOGLE_REFRESH_TOKEN,grant_type:'refresh_token'}),signal:AbortSignal.timeout(10000)});
