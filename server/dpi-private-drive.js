@@ -17,17 +17,13 @@ function logTurnstileFailure(details) {
 async function verifyProof(proof,hostname,action){
   if(typeof proof!=='string'||!proof||proof.length>2048)return false;
   const response=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:process.env.DPI_LIBRARY_TURNSTILE_SECRET,response:proof}),signal:AbortSignal.timeout(10000)});
-  if (!response.ok) {
-    logTurnstileFailure({ httpStatus: response.status });
-    return false;
-  }
-  const result = await response.json();
-  const accepted = result.success === true;
-  const hostnameMatches = !hostname || result.hostname === hostname;
-  const actionMatches = !action || result.action === action;
+  const result = await response.json().catch(() => null);
+  const accepted = response.ok && result?.success === true;
+  const hostnameMatches = !hostname || result?.hostname === hostname;
+  const actionMatches = !action || result?.action === action;
   if (!accepted) {
-    const codes = Array.isArray(result['error-codes']) ? result['error-codes'] : [];
-    logTurnstileFailure({ codes: codes.filter(code => turnstileErrorCodes.has(code)) });
+    const codes = Array.isArray(result?.['error-codes']) ? result['error-codes'] : [];
+    logTurnstileFailure({ httpStatus: response.status, codes: codes.filter(code => turnstileErrorCodes.has(code)) });
   } else if (!hostnameMatches || !actionMatches) {
     logTurnstileFailure({ hostnameMatches, actionMatches });
   }
