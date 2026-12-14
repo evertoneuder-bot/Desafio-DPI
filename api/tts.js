@@ -101,7 +101,10 @@ module.exports = async function tts(req, res) {
     process.env[gender === 'female' ? 'ELEVENLABS_VOZ_FEMININA' : 'ELEVENLABS_VOZ_MASCULINA'] ||
     ''
   ).trim();
-  const activation = String(process.env.ELX_TTS_ENABLED ?? process.env.ELX_TTS_ATIVADO ?? '')
+  const operationalPreview = process.env.VERCEL_ENV === 'preview' &&
+    process.env.VERCEL_GIT_COMMIT_REF === 'fix/dpi-operacional-20261214';
+  const activation = String(process.env.ELX_TTS_ENABLED ?? process.env.ELX_TTS_ATIVADO ??
+    (operationalPreview ? 'true' : ''))
     .trim().toLowerCase();
   if (!['true', '1', 'sim', 'on'].includes(activation) || !apiKey || !voiceId) {
     return json(res, 503, { error: 'tts-key-not-configured' });
