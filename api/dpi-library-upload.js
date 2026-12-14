@@ -1,9 +1,7 @@
 'use strict';
 const crypto=require('node:crypto');
 const CHUNK=2*1024*1024, MAX=100*1024*1024;
-const keys=['DPI_LIBRARY_GOOGLE_CLIENT_ID','DPI_LIBRARY_GOOGLE_CLIENT_SECRET','DPI_LIBRARY_GOOGLE_REFRESH_TOKEN','DPI_LIBRARY_DRIVE_FOLDER_ID','DPI_LIBRARY_UPLOAD_SECRET','DPI_LIBRARY_TURNSTILE_SITE_KEY','DPI_LIBRARY_TURNSTILE_SECRET'];
-const enabled=()=>keys.every(k=>!!process.env[k])&&process.env.DPI_LIBRARY_UPLOAD_SECRET.length>=32;
-const reply=(res,status,body)=>{res.setHeader('Cache-Control','no-store');return res.status(status).json(body);};
+const {enabled,reply,validOrigin,verifyProof,driveToken,privateFolder}=require('../server/dpi-private-drive');
 function seal(value){
   const iv=crypto.randomBytes(12), key=crypto.createHash('sha256').update(process.env.DPI_LIBRARY_UPLOAD_SECRET).digest();
   const cipher=crypto.createCipheriv('aes-256-gcm',key,iv), data=Buffer.concat([cipher.update(JSON.stringify(value),'utf8'),cipher.final()]);
@@ -17,19 +15,6 @@ function unseal(token){
   const url=new URL(value.url);
   if(value.expires<Date.now()||url.protocol!=='https:'||!['www.googleapis.com','upload.googleapis.com'].includes(url.hostname)||!url.pathname.startsWith('/upload/drive/v3/files')||!url.searchParams.has('upload_id'))throw Error('Sessão expirada ou inválida.');
   return value;
-}
-function validOrigin(req){
-  try{return !!req.headers.origin&&new URL(req.headers.origin).host.toLowerCase()===String(req.headers['x-forwarded-host']||req.headers.host).toLowerCase();}catch{return false;}
-}
-async function verifyProof(proof){
-  if(typeof proof!=='string'||!proof||proof.length>2048)return false;
-  const response=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:process.env.DPI_LIBRARY_TURNSTILE_SECRET,response:proof}),signal:AbortSignal.timeout(10000)});
-  return response.ok&&(await response.json()).success===true;
-}
-async function driveToken(){
-  const response=await fetch('https://oauth2.googleapis.com/token',{method:'POST',body:new URLSearchParams({client_id:process.env.DPI_LIBRARY_GOOGLE_CLIENT_ID,client_secret:process.env.DPI_LIBRARY_GOOGLE_CLIENT_SECRET,refresh_token:process.env.DPI_LIBRARY_GOOGLE_REFRESH_TOKEN,grant_type:'refresh_token'}),signal:AbortSignal.timeout(10000)});
-  if(!response.ok)throw Error('Armazenamento indisponível.');
-  const token=(await response.json()).access_token;if(!token)throw Error('Armazenamento indisponível.');return token;
 }
 function signature(bytes,ext){return ext==='pdf'?bytes.subarray(0,5).equals(Buffer.from('%PDF-')):ext==='zip'&&bytes.subarray(0,4).equals(Buffer.from([80,75,3,4]));}
 function cleanName(name,ext){
@@ -49,11 +34,7 @@ module.exports=async function handler(req,res){
       const {size,extension,reference,proof}=body;
       if(!Number.isInteger(size)||size<5||size>MAX||!['pdf','zip'].includes(extension)||typeof reference!=='string'||reference.trim().length<12||reference.length>1500)return reply(res,400,{message:'Formato, tamanho ou referência inválidos.'});
       if(!await verifyProof(proof))return reply(res,403,{message:'Validação de segurança inválida ou expirada.'});
-      const access=await driveToken(), folder=process.env.DPI_LIBRARY_DRIVE_FOLDER_ID, receipt=crypto.randomUUID();
-      // Reject a shared folder instead of accidentally publishing submissions.
-      const metadata=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(folder)+'?fields=id,mimeType,shared,trashed',{headers:{Authorization:'Bearer '+access},signal:AbortSignal.timeout(10000)});
-      const info=metadata.ok?await metadata.json():null;
-      if(!info||info.mimeType!=='application/vnd.google-apps.folder'||info.shared!==false||info.trashed)throw Error('Pasta de revisão privada indisponível.');
+      const access=await driveToken(), folder=await privateFolder(access), receipt=crypto.randomUUID();
       const mime=extension==='pdf'?'application/pdf':'application/zip';
       const response=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,size,mimeType',{method:'POST',headers:{Authorization:'Bearer '+access,'Content-Type':'application/json','X-Upload-Content-Type':mime,'X-Upload-Content-Length':String(size)},body:JSON.stringify({name:receipt+'_'+cleanName(body.name,extension),mimeType:mime,parents:[folder],description:'CONTRIBUIÇÃO NÃO PUBLICADA — revisão científica e de licença pendente.\nReferência: '+reference.trim(),appProperties:{review:'pending',receipt}}),signal:AbortSignal.timeout(12000),redirect:'manual'});
       if(!response.ok||!response.headers.get('location'))throw Error('Não foi possível iniciar o recebimento.');

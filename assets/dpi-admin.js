@@ -1,0 +1,86 @@
+'use strict';
+const byId=id=>document.getElementById(id);
+const status=byId('status'), inbox=byId('inbox'), items=byId('items'), details=byId('details');
+const more=byId('more'), logout=byId('logout');
+let key='', cursor='', session=0;
+
+async function api(query='',body){
+  const response=await fetch('/api/dpi-admin'+query,{
+    method:body?'POST':'GET',cache:'no-store',credentials:'same-origin',
+    headers:{Authorization:'Bearer '+key,...(body?{'Content-Type':'application/json'}:{})},
+    ...(body?{body:JSON.stringify(body)}:{})
+  });
+  const data=await response.json();
+  if(!response.ok)throw Error(data.message||'A operação não foi confirmada.');
+  return data;
+}
+
+function action(parent,label,run){
+  const button=document.createElement('button');
+  button.type='button';button.textContent=label;
+  button.onclick=async()=>{
+    const current=session;
+    button.disabled=true;
+    try{await run(current);}catch(error){if(current===session)status.textContent=error.message;}
+    finally{button.disabled=false;}
+  };
+  parent.append(button);
+}
+
+async function openComment(id,current){
+  const data=await api('?id='+encodeURIComponent(id));
+  if(current!==session)return;
+  const heading=document.createElement('h3'), text=document.createElement('pre');
+  heading.textContent=data.stage||'Comentário';text.textContent=data.text;
+  details.replaceChildren(heading,text);
+  for(const file of data.files){
+    action(details,'Baixar '+file.name,()=>{
+      const bytes=Uint8Array.from(atob(file.data),char=>char.charCodeAt(0));
+      const url=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
+      const download=document.createElement('a');
+      download.href=url;
+      download.download=file.name+'.download';
+      download.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    });
+  }
+}
+
+async function load(current,append=false){
+  const page=await api(append?'?cursor='+encodeURIComponent(cursor):'');
+  if(current!==session)return;
+  if(!append){items.replaceChildren();details.replaceChildren();}
+  for(const file of page.files){
+    const row=document.createElement('li');
+    row.textContent=file.name+' ';
+    if(file.appProperties.kind==='dpi-comment'){
+      action(row,'Abrir comentário',active=>openComment(file.id,active));
+    }else{
+      action(row,'Mover para a lixeira',async active=>{
+        if(!confirm('Mover este material recebido para a lixeira do Drive?'))return;
+        await api('',{id:file.id,action:'trash'});
+        if(active===session){row.remove();status.textContent='Material movido para a lixeira.';}
+      });
+    }
+    items.append(row);
+  }
+  cursor=page.cursor;more.hidden=!cursor;inbox.hidden=false;logout.hidden=false;
+  status.textContent=items.children.length?'':'Nenhum item recebido.';
+}
+
+function lock(){
+  session++;key='';cursor='';inbox.hidden=true;logout.hidden=true;items.replaceChildren();details.replaceChildren();status.textContent='';
+}
+logout.onclick=lock;
+more.onclick=async()=>{
+  const current=session;
+  more.disabled=true;
+  try{await load(current,true);}catch(error){if(current===session)status.textContent=error.message;}
+  finally{more.disabled=false;}
+};
+document.querySelector('form').onsubmit=async event=>{
+  event.preventDefault();
+  const token=byId('token');
+  lock();key=token.value;token.value='';
+  const current=session;
+  try{await load(current);}catch(error){if(current===session){lock();status.textContent=error.message;}}
+};

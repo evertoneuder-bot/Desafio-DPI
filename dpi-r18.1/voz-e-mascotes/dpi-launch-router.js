@@ -16,6 +16,30 @@
   };
   const returningToDpiCover = params.get('return') === 'dpi';
 
+  // The previous browser-only archive let visitors hide catalog entries.
+  // Administrative moderation now lives behind the server endpoint.
+  if (typeof root.dpiLibraryManageRows === 'function') root.dpiLibraryManageRows = () => {};
+
+  if (typeof root.ranking === 'function' && typeof root.scores === 'function') {
+    const ranking = root.ranking;
+    const safeNickname = value => {
+      const nickname = String(value || '').trim().slice(0, 60);
+      if (!nickname || nickname.includes('@') || /\b(?:CPF|CRMV)\b/i.test(nickname)
+          || /\d{6}/.test(nickname.replace(/\D/g, ''))) return 'Jogador';
+      const entities = {'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'};
+      return nickname.replace(/[&<>"']/g, char => entities[char]);
+    };
+    root.ranking = function () {
+      const scores = root.scores;
+      // Match the legacy ranking renderer without exposing raw profile fields.
+      root.scores = () => scores().map(item => ({
+        name: safeNickname(item.name), cat: item.cat, score: Number(item.score) || 0
+      }));
+      try { return ranking.apply(this, arguments); }
+      finally { root.scores = scores; }
+    };
+  }
+
   // Prefetch the same first speech segment that the quiz reader will speak,
   // including the alternatives. The earlier caller passed only the prompt,
   // so every later question missed the prepared audio cache.

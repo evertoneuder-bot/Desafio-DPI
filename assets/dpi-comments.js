@@ -15,7 +15,8 @@
   #dpi-comments p{font:inherit;color:#d7edf5;margin:10px 0}
   #dpi-comments small{display:block;color:#b7d5df;font:13px/1.45 system-ui;margin:10px 0}
   #dpi-comments a,#dpi-comments button{display:block;box-sizing:border-box;text-align:center;width:100%;min-height:42px;padding:10px;margin:10px 0 0;background:#087574;color:white;border:1px solid #47cfc6;border-radius:10px;text-decoration:none;cursor:pointer;font:600 14px/1.4 system-ui}
-  #dpi-comments a+a{background:#083650;border-style:dashed}
+  #dpi-comments textarea{box-sizing:border-box;width:100%;font:inherit;resize:vertical}
+  #dpi-comments [data-collab-submit]:disabled{opacity:.55;cursor:not-allowed}
   #dpi-comments button{background:transparent;color:#bcdee8;border:0}
   #dpi-comments .dpi-collab-duo{display:flex;justify-content:center;gap:12px;height:106px;overflow:hidden}
   #dpi-comments .dpi-collab-actor{width:88px;min-width:0;height:106px;overflow:hidden;text-align:center;position:relative}
@@ -47,24 +48,27 @@
   <p><strong>Nosso objetivo é transformar o aprendizado em diversão, sem abrir mão do rigor científico, da qualidade técnica e da responsabilidade educacional.</strong></p>
   <p>Participe dessa construção e ajude a ampliar o acesso gratuito ao conhecimento!</p>
   </section>
-  <small>As contribuições são destinadas ao responsável pelo projeto. Escolha como colaborar. O formulário abre em outra aba.</small>
-  <a href="https://docs.google.com/forms/d/e/1FAIpQLSfclx3_U0IZd9tDclW6gM7L1C2sylG2O0vrkS7AMYBhLD0b_Q/viewform" target="_blank" rel="noopener noreferrer">Comentar com texto ou links</a>
-  <a href="https://docs.google.com/forms/d/e/1FAIpQLSfdtkwxymtF-yoTCx6RYC6OdhYBEQ7GFio-6EhFhjyP9px1dA/viewform" target="_blank" rel="noopener noreferrer" aria-describedby="dpi-pdf-info">Comentar e anexar PDF</a>
-  <small id="dpi-pdf-info">Um PDF de até 10 MB. O anexo exige login no Google e pode identificar sua conta. Envie apenas arquivos que você pode compartilhar.</small>
+  <form data-collab-form>
+  <label for="dpi-comment-text">Seu comentário</label>
+  <textarea id="dpi-comment-text" rows="4" maxlength="4000" data-collab-text></textarea>
+  <button class="dpi-collab-control" type="button" data-collab-attach>Anexar arquivos</button>
+  <input type="file" multiple hidden data-collab-file>
+  <small data-collab-files>Até 5 arquivos e 3 MiB no total, incluindo a gravação. Evite dados de pacientes e tutores.</small>
   <section class="dpi-collab-record" aria-label="Comentário em áudio"><strong>Colaborar por áudio</strong>
-  <p>Grave até 90 segundos ou escolha um áudio do aparelho. Você poderá ouvir antes de enviar.</p>
+  <p>Grave até 90 segundos. Você poderá ouvir antes de enviar.</p>
   <button class="dpi-collab-control" type="button" data-collab-record>Gravar comentário</button>
-  <label>Ou selecionar áudio <input type="file" accept="audio/*" data-collab-file></label>
   <audio controls hidden data-collab-preview></audio>
-  <a hidden data-collab-download>Salvar áudio no aparelho</a>
-  <a hidden data-collab-email>Abrir e-mail para enviar áudio</a>
-  <small data-collab-status role="status">O envio por e-mail exige anexar o arquivo salvo e confirmar o envio. Não há resposta individual.</small>
+  <small data-collab-status role="status"></small>
   <button hidden class="dpi-collab-control" type="button" data-collab-clear>Descartar áudio</button></section>
+  <div data-collab-captcha></div>
+  <button class="dpi-collab-control" type="submit" data-collab-submit disabled>Enviar comentário</button>
+  <small data-collab-result role="status"></small>
+  </form>
   <label><input type="checkbox" data-collab-skip-intro> Não mostrar esta mensagem novamente</label>
   <button type="button" data-collab-close>Voltar ao jogo</button>`;
   document.body.append(dialog);
   const get=key=>dialog.querySelector('[data-collab-'+key+']');
-  const voiceStatus=get('voice'), listen=get('listen'), record=get('record'), preview=get('preview'), fileInput=get('file'), download=get('download'), email=get('email'), status=get('status'), clear=get('clear');
+  const voiceStatus=get('voice'), listen=get('listen'), record=get('record'), preview=get('preview'), fileInput=get('file'), status=get('status'), clear=get('clear');
   const skipIntro=get('skip-intro'),instructions=get('instructions');
   const introPreference='dpi-collab-skip-intro-v1';
   try{skipIntro.checked=localStorage.getItem(introPreference)==='1';}catch{}
@@ -103,6 +107,10 @@
   // Collaboration uses its own player and stops game speech when its introduction begins.
   let voiceRun=0,voiceController=null,voiceAudio=null,voiceURL=null,voiceActive=false,activePersona=null;
   let stream=null,recorder=null,recordTimer=null,recordingRequest=0,clipURL=null,clipFile=null;
+  const maxBytes=3*1024*1024, maxFiles=5;
+  let widget, captchaReady, proof="", sending=false;
+  const submit=get("submit"), result=get("result"), text=get("text"), attachFiles=get("attach");
+  const updateSubmit=()=>{submit.disabled=sending||!proof||recorder?.state==="recording"||record.disabled;};
   const voiceCache=new Map();
   const silence='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQIAAAAAAA==';
   const assetBase=new URL('/assets/fsm/',location.origin);
@@ -213,39 +221,98 @@
   });
   listen.onclick=()=>{if(voiceActive)stopIntro();else speakIntro();};
   function releaseStream(){if(recordTimer)clearTimeout(recordTimer);recordTimer=null;stream?.getTracks().forEach(t=>t.stop());stream=null;}
-  function resetClip(){preview.pause();preview.removeAttribute('src');preview.load();if(clipURL)URL.revokeObjectURL(clipURL);clipURL=null;clipFile=null;for(const element of [preview,download,email,clear])element.hidden=true;fileInput.value='';}
+  function resetClip(){
+    preview.pause();preview.removeAttribute('src');preview.load();
+    if(clipURL)URL.revokeObjectURL(clipURL);
+    clipURL=null;clipFile=null;preview.hidden=true;clear.hidden=true;
+  }
   function displayClip(blob,name){
+    if(!blob.size||blob.size>maxBytes){status.textContent='Grave um áudio menor para respeitar o limite de 3 MiB.';return;}
     resetClip();
-    if(!blob.size||blob.size>10*1024*1024){status.textContent='O áudio precisa ter até 10 MB e não pode estar vazio.';return;}
-    clipFile=blob;clipURL=URL.createObjectURL(blob);preview.src=clipURL;download.href=clipURL;download.download=name;
-    const subject='Colaboração Desafio DPI — áudio';
-    const stage=(document.querySelector('#internal h2,#internal h1')?.textContent||document.title||'Capa').trim().slice(0,150);
-    email.href='mailto:everton.euder@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent('Etapa: '+stage+'\n\nAnexe o áudio salvo a esta mensagem. Não inclua dados pessoais de tutores ou pacientes.');
-    for(const element of [preview,download,email,clear])element.hidden=false;
-    status.textContent='Áudio pronto para revisão. Salve o arquivo, abra o e-mail e anexe-o antes de enviar. O jogo não envia automaticamente.';
+    clipFile=new File([blob],name,{type:blob.type});
+    clipURL=URL.createObjectURL(blob);preview.src=clipURL;preview.hidden=false;clear.hidden=false;
+    status.textContent='Áudio pronto para ouvir e enviar junto com o comentário.';
   }
   function stopRecording(){if(recorder?.state==='recording')recorder.stop();else releaseStream();}
   record.onclick=async()=>{
     if(recorder?.state==='recording'){stopRecording();return;}
     if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder!=='function'){status.textContent='Gravação não disponível neste navegador. Selecione um arquivo de áudio do aparelho.';return;}
     stopIntro();preview.pause();const request=++recordingRequest;
-    record.disabled=true;status.textContent='Aguardando autorização do microfone…';
+    record.disabled=true;updateSubmit();status.textContent='Aguardando autorização do microfone…';
     try{
       const inputStream=await navigator.mediaDevices.getUserMedia({audio:true});
       if(request!==recordingRequest||!dialog.open){inputStream.getTracks().forEach(t=>t.stop());return;}
       stream=inputStream;const mime=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported?.(t));
       const active=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);recorder=active;const chunks=[];
       active.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
-      active.onstop=()=>{releaseStream();recorder=null;record.textContent='Gravar comentário';if(request!==recordingRequest||!dialog.open)return;const type=active.mimeType||chunks[0]?.type||'audio/webm',ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';displayClip(new Blob(chunks,{type}),'colaboracao-dpi-'+Date.now()+'.'+ext);};
-      active.onerror=()=>{recordingRequest++;releaseStream();recorder=null;record.textContent='Gravar comentário';status.textContent='Falha na gravação. Tente novamente.';};
+      active.onstop=()=>{releaseStream();recorder=null;record.textContent='Gravar comentário';if(request!==recordingRequest||!dialog.open)return;const type=active.mimeType||chunks[0]?.type||'audio/webm',ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';displayClip(new Blob(chunks,{type}),'comentario.'+ext);updateSubmit();};
+      active.onerror=()=>{recordingRequest++;releaseStream();recorder=null;record.textContent='Gravar comentário';status.textContent='Falha na gravação. Tente novamente.';updateSubmit();};
       active.start();record.textContent='Parar gravação';status.textContent='Gravando… máximo de 90 segundos.';recordTimer=setTimeout(stopRecording,90000);
     }catch{releaseStream();status.textContent='Microfone não autorizado ou indisponível. Você também pode selecionar um áudio.';}
-    finally{record.disabled=false;}
+    finally{record.disabled=false;updateSubmit();}
   };
-  fileInput.onchange=()=>{const f=fileInput.files?.[0];if(!f)return;stopIntro();if(recorder?.state==='recording'){recordingRequest++;stopRecording();}if(f.type&&!f.type.startsWith('audio/')){status.textContent='Selecione um arquivo de áudio válido.';return;}displayClip(f,f.name);};
-  preview.onplay=()=>{stopIntro();};
+  async function prepareCaptcha(){
+    if(widget!==undefined)return;
+    try{
+      const response=await fetch('/api/dpi-comments',{cache:'no-store'});
+      const config=await response.json();
+      if(!response.ok||!config.enabled)throw Error();
+      if(!window.turnstile){
+        captchaReady ||= new Promise((resolve,reject)=>{
+          const script=document.createElement('script');
+          script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+          script.onload=resolve;script.onerror=()=>{script.remove();reject(Error());};
+          document.head.append(script);
+        }).catch(error=>{captchaReady=null;throw error;});
+        await captchaReady;
+      }
+      if(widget!==undefined||!dialog.open)return;
+      const invalidate=()=>{proof='';updateSubmit();};
+      widget=window.turnstile.render(get('captcha'),{
+        sitekey:config.siteKey,action:'dpi_comment',
+        callback:token=>{proof=token;updateSubmit();},
+        'expired-callback':invalidate,'error-callback':invalidate
+      });
+    }catch{result.textContent='Envio temporariamente indisponível. Nenhum comentário foi enviado.';}
+  }
+  async function encodeFile(file){
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    let raw='';
+    for(let offset=0;offset<bytes.length;offset+=8192)raw+=String.fromCharCode(...bytes.subarray(offset,offset+8192));
+    return {name:file.name.slice(0,150),data:btoa(raw)};
+  }
+  attachFiles.onclick=()=>fileInput.click();
+  fileInput.onchange=()=>{get('files').textContent=[...fileInput.files].map(file=>file.name).join(', ')||'Até 5 arquivos e 3 MiB no total, incluindo a gravação.';};
+  get('form').onsubmit=async event=>{
+    event.preventDefault();
+    if(submit.disabled)return;
+    const files=[...fileInput.files];
+    if(clipFile)files.push(clipFile);
+    if(!text.value.trim()&&!files.length){result.textContent='Escreva um comentário, grave um áudio ou anexe arquivos.';return;}
+    if(files.length>maxFiles||files.some(file=>!file.size)||files.reduce((sum,file)=>sum+file.size,0)>maxBytes){
+      result.textContent='Selecione até 5 arquivos não vazios, com até 3 MiB no total, incluindo o áudio.';return;
+    }
+    sending=true;updateSubmit();
+    for(const control of [text,attachFiles,record,clear,get('close')])control.disabled=true;
+    result.textContent='Enviando comentário…';
+    try{
+      const stage=(document.querySelector('#internal h2,#internal h1')?.textContent||document.title).trim().slice(0,150);
+      const response=await fetch('/api/dpi-comments',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text.value,stage,proof,files:await Promise.all(files.map(encodeFile))})});
+      const data=await response.json();
+      if(!response.ok||!data.receipt)throw Error(data.message||'O recebimento não foi confirmado.');
+      get('form').reset();fileInput.onchange();resetClip();status.textContent='';
+      result.textContent='Comentário recebido. Protocolo: '+data.receipt;
+    }catch(error){result.textContent=error.message||'O recebimento não foi confirmado.';}
+    finally{
+      sending=false;proof='';
+      for(const control of [text,attachFiles,record,clear,get('close')])control.disabled=false;
+      updateSubmit();if(widget!==undefined)window.turnstile.reset(widget);
+    }
+  };
+  preview.onplay=()=>stopIntro();
   clear.onclick=()=>{resetClip();status.textContent='Áudio descartado. Você pode gravar novamente.';};
-  dialog.addEventListener('close',()=>{stopIntro();if(frameId)cancelAnimationFrame(frameId);frameId=0;voiceStatus.textContent='';recordingRequest++;stopRecording();resetClip();record.textContent='Gravar comentário';status.textContent='O envio por e-mail exige anexar o arquivo salvo e confirmar o envio. Não há resposta individual.';});
+  dialog.addEventListener('cancel',event=>{if(sending)event.preventDefault();});
+  dialog.addEventListener('close',()=>{stopIntro();if(frameId)cancelAnimationFrame(frameId);frameId=0;voiceStatus.textContent='';recordingRequest++;stopRecording();record.textContent='Gravar comentário';});
   get('close').onclick=()=>dialog.close();
   dialog.addEventListener('keydown',e=>e.stopPropagation());
   const activePlay='.question-text,.dpi-round-question,.dpi-case-question,.dpi-hg-game,.dpi-ws-cell,.cwcell,.miniStage > p';
@@ -274,7 +341,7 @@
     const row=document.createElement('div');
     row.className='dpi-comment-row';
     row.innerHTML=`<button class="dpi-comment-trigger" type="button" aria-haspopup="dialog" aria-controls="dpi-comments"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 2h10a3 3 0 013 3v7a3 3 0 01-3 3H9l-5 3v-3a3 3 0 01-2-3V5a3 3 0 013-3Z"/><path d="M6 7h8M6 10h5"/></svg>Enviar avaliação</button><p class="dpi-comment-note">Envie uma mensagem de avaliação e ajude a aprimorar o Desafio DPI.</p>`;
-    row.firstElementChild.onclick=()=>{instructions.hidden=skipIntro.checked;dialog.showModal();if(!skipIntro.checked)speakIntro();animateCollab();};
+    row.firstElementChild.onclick=()=>{instructions.hidden=skipIntro.checked;dialog.showModal();prepareCaptcha();if(!skipIntro.checked)speakIntro();animateCollab();};
     footer.after(row);
     observed=footer.querySelector('button');
     if(observed)align.observe(observed);

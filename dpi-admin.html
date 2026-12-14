@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Administração · Desafio DPI</title>
+  <script src="/assets/dpi-admin.js" defer></script>
+  <style>
+    body{max-width:64rem;margin:auto;padding:1rem;background:#052439;color:#f1fbff;font:1rem/1.5 system-ui}
+    input,button{box-sizing:border-box;max-width:100%;min-height:44px;padding:.5rem;font:inherit}
+    li{padding:.75rem 0;overflow-wrap:anywhere}li button{margin:.25rem}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Administração do Desafio DPI</h1>
+    <form>
+      <label for="token">Chave administrativa</label>
+      <input type="password" id="token" required minlength="32" maxlength="256" autocomplete="off">
+      <button>Entrar</button>
+      <button type="button" id="logout" hidden>Sair</button>
+    </form>
+    <p role="status" id="status"></p>
+    <section id="inbox" hidden aria-label="Comentários e materiais recebidos">
+      <h2>Comentários e materiais recebidos</h2>
+      <ul id="items"></ul>
+      <button id="more" hidden>Carregar mais</button>
+      <article id="details" aria-live="polite"></article>
+    </section>
+  </main>
+</body>
+</html>

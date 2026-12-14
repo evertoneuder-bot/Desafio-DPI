@@ -5,7 +5,8 @@ function create(src,persona){return `<canvas class="dpi-2d-rig dpi-acting-canvas
 const motionKey='dpi-mascot-motion';
 function defaultMotion(){return window.matchMedia?.('(hover:hover) and (pointer:fine)').matches?'full':'auto'}
 function getMotion(){try{const value=localStorage.getItem(motionKey);return ['auto','full','off'].includes(value)?value:defaultMotion()}catch{return defaultMotion()}}
-function applyMotion(){if(document.documentElement)document.documentElement.dataset.dpiMascotMotion=getMotion();const control=document.getElementById?.('dpi-mascot-motion-setting');if(control)control.value=getMotion()}
+const previewMotion=new URLSearchParams(window.location?.search||'').get('movimentos')==='ativados';
+function applyMotion(){if(document.documentElement)document.documentElement.dataset.dpiMascotMotion=previewMotion?'full':getMotion();const control=document.getElementById?.('dpi-mascot-motion-setting');if(control)control.value=getMotion()}
 function setMotion(value){if(!['auto','full','off'].includes(value))throw new Error('Invalid mascot motion preference');try{localStorage.setItem(motionKey,value)}catch{}if(document.documentElement)document.documentElement.dataset.dpiMascotMotion=value;const control=document.getElementById?.('dpi-mascot-motion-setting');if(control)control.value=value}
 function installControl(){
  if(document.getElementById?.('dpi-mascot-motion-setting'))return;
