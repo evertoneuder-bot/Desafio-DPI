@@ -124,3 +124,10 @@ O catálogo bibliografia-dpi.json declara 300 questões, 32 grupos de referênci
 
 - Reteste da revisão `63cf7e6` pela interface da prévia: no Quiz como visitante, o controle **Ouvir as instruções** passou para **Fernanda está falando…** e depois para **Tom está falando…**, sem o HTTP 503 nesse trecho. Sintetização dos dois perfis verificada também com respostas simuladas do provedor.
 - Reexecução local: os dois testes existentes de operações privadas passaram. O envio simulado preservou um áudio e um anexo, e um teste com credencial fictícia listou e abriu um comentário privado com os dois arquivos. Isso não substitui a gravação real nem a conferência do painel autenticado na prévia.
+
+
+## Produção e contato — 15/12/2026 (Brasília)
+- Domínio oficial `desafio.elx-vet.com.br` vinculado ao ambiente Production na Vercel, sem mudança de DNS. Acesso público e `/api/dpi-comments` habilitada foram conferidos. Responsável relatou envio de texto, áudio e anexo pelo celular, sem protocolo apresentado para conciliação independente no Drive.
+- Produção `119198abdecd9aad1d06338172ae12343368d014` confirmada Ready. A capa perdeu a seta redundante, o conjunto de marcas foi centralizado e o WhatsApp recebeu a legenda CONTATO, com mensagem editável identificando a origem Desafio DPI. O endereço público da capa foi conferido sem a seta e com o link preenchido. Ajuste equivalente aplicado no rodapé das rodadas pelo roteador.
+- Os QR codes dos cinco relatórios de 15/12 já apontam ao domínio oficial. O destino com parâmetro de movimentos foi conferido no jogo publicado. A validação documentou dificuldade de leitura após redução a 50%. O QR de WhatsApp dos relatórios já informa unidade e data.
+- Site institucional separado `elx-vet-final-aprovada`, implantação manual sem Git conectado, mantém o botão de jogos em `jogo.elx-vet.com.br`. Recuperado backup de 08/10 no Drive, anterior à publicação de 29/10. Falta recuperar ou reconciliar a fonte vigente antes de trocar a URL do jogo e identificar a origem no WhatsApp institucional, preservando o restante do site.
