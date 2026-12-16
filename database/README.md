@@ -1,5 +1,5 @@
 # Cadastro central — Desafio DPI
-Status: **estrutura de dados preparada; banco NÃO provisionado nem conectado.**
+Status: **Banco de homologação provisionado, conectado exclusivamente a Preview e schema validado em 16/12/2026.**
 Base preservada: `fix/dpi-operacional-20261214` (projeto e domínio oficiais não modificados).
 ## Diagnóstico
 - `dpi-r18.1/voz-e-mascotes/dpi-profile-draft.js` registra apelido, perfil, e-mail obrigatório, WhatsApp opcional e CRMV/UF apenas quando aplicável; os dados ficam em localStorage/sessionStorage.
@@ -12,5 +12,8 @@ Base preservada: `fix/dpi-operacional-20261214` (projeto e domínio oficiais nã
 5. Sessão com token aleatório, apenas hash no banco e cookie HttpOnly, Secure, SameSite; a opção de lembrar permanece no formulário. Cadastro local prévio exige confirmação do aviso de privacidade central e verificação antes de sincronizar.
 6. Integrar leitura de cadastros somente ao painel protegido existente (/dpi-admin) usando a credencial administrativa já configurada e sem alterar o painel de comentários. Não incluir e-mail/WhatsApp/CRMV no ranking público.
 7. Testar inclusão, duplicidade concorrente, persistência, recuperação após verificação, visitante, bloqueio não autorizado, falha de rede, desktop/mobile e regressão das funcionalidades aprovadas. Usar registros fictícios; sem publicação oficial até aprovação.
-## Limitação atual
-Consultas Vercel via integração retornaram 404/zero projetos apesar de o navegador mostrar o projeto e o domínio. A sessão do navegador deixou de responder ao abrir Storage. Não houve alteração de produção nem criação de banco. Os scripts SQL ainda não foram executados em PostgreSQL.
+## Resultado da instalação — 16/12/2026
+- Neon `desafio-dpi-cadastros-homologacao`: plano Free, São Paulo (gru1), Managed Better Auth habilitado, Realtime desativado.
+- Conexão verificada no painel Vercel: projeto `desafio-dpi-veterinario-v40-preview`, ambiente **Preview** exclusivo, variáveis sensíveis. Production e Development não conectados.
+- Migração 001 executada como bloco `DO` único para compatibilidade com o editor SQL, que não aceita múltiplos comandos preparados. Criação confirmada. Teste de integridade equivalente ao script, com rollback em subtransação: bem-sucedido. Consulta final: 0 cadastros, 0 sessões, 2 tabelas com RLS habilitado. Editor devolvido a modo read-only.
+- Nenhum dado real inserido. Nenhuma alteração na publicação oficial. O formulário e o painel ainda precisam de integração e testes de ponta a ponta com autenticação gerenciada. Conferir documentação Neon Auth para implementação, evitando identificar usuários apenas por e-mail informado no navegador.
