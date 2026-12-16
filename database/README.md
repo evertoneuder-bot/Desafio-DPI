@@ -17,3 +17,10 @@ Base preservada: `fix/dpi-operacional-20261214` (projeto e domínio oficiais nã
 - Conexão verificada no painel Vercel: projeto `desafio-dpi-veterinario-v40-preview`, ambiente **Preview** exclusivo, variáveis sensíveis. Production e Development não conectados.
 - Migração 001 executada como bloco `DO` único para compatibilidade com o editor SQL, que não aceita múltiplos comandos preparados. Criação confirmada. Teste de integridade equivalente ao script, com rollback em subtransação: bem-sucedido. Consulta final: 0 cadastros, 0 sessões, 2 tabelas com RLS habilitado. Editor devolvido a modo read-only.
 - Nenhum dado real inserido. Nenhuma alteração na publicação oficial. O formulário e o painel ainda precisam de integração e testes de ponta a ponta com autenticação gerenciada. Conferir documentação Neon Auth para implementação, evitando identificar usuários apenas por e-mail informado no navegador.
+
+## Implementação candidata — 16/12/2026
+- API de cadastro, recuperação por OTP (Neon Managed Better Auth), sessão HttpOnly/Secure/SameSite, perfil vinculado à identidade verificada, painel administrativo paginado e atribuição de comentários por sessão.
+- A migração aditiva `002-autenticacao-cadastro.sql` precisa ser aplicada antes do teste conectado. O provedor precisa habilitar envio de OTP para login e allowlist da URL de Preview. Usar somente SMTP de teste compartilhado; configurar remetente dedicado antes de produção.
+- Nenhuma senha é criada ou armazenada pela aplicação. A API não retorna tokens nem dados de terceiros. O ranking público permanece como no jogo aprovado; nenhuma informação pessoal nova é exibida.
+- Testes locais `node --test tests/dpi-player.test.cjs`: 11 verificações com dependências simuladas. A entrega de código de e-mail e a persistência via API dependem do teste real em Preview. Não promover produção antes da validação e aprovação.
+- Ao abrir Neon Console por SSO, a conta solicitou verificação de e-mail. Não houve confirmação automática dessa identidade administrativa.

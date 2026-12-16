@@ -3,6 +3,8 @@ const byId=id=>document.getElementById(id);
 const status=byId('status'), inbox=byId('inbox'), items=byId('items'), details=byId('details');
 const more=byId('more'), logout=byId('logout');
 let key='', cursor='', session=0;
+const playersSection=byId('players-section'),playersList=byId('players-list'),playersStatus=byId('players-status'),playersMore=byId('players-more');
+let playerOffset=0;
 
 async function api(query='',body){
   const response=await fetch('/api/dpi-admin'+query,{
@@ -31,7 +33,7 @@ async function openComment(id,current){
   const data=await api('?id='+encodeURIComponent(id));
   if(current!==session)return;
   const heading=document.createElement('h3'), text=document.createElement('pre');
-  heading.textContent=data.stage||'Comentário';text.textContent=data.text;
+  heading.textContent=(data.stage||'Comentário')+(data.player?.nickname?' · '+data.player.nickname:'');text.textContent=data.text;
   details.replaceChildren(heading,text);
   for(const file of data.files){
     action(details,'Baixar '+file.name,()=>{
@@ -67,7 +69,19 @@ async function load(current,append=false){
   status.textContent=items.children.length?'':'Nenhum item recebido.';
 }
 
-function lock(){
+async function loadPlayers(current,append=false){
+ if(!playersSection)return;
+ try{
+  const response=await fetch('/api/dpi-player-admin?offset='+String(append?playerOffset:0),{credentials:'same-origin',cache:'no-store',headers:{Authorization:'Bearer '+key}});const data=await response.json();
+  if(current!==session)return;
+  if(!response.ok)throw Error(data.message||'Consulta indisponível.');
+  if(!append)playersList.replaceChildren();
+  for(const p of data.players){const li=document.createElement('li');const name=document.createElement('strong');name.textContent=p.nickname;li.append(name,document.createElement('br'),[p.role,p.email,p.whatsapp,p.crmv&&'CRMV-'+p.uf+' '+p.crmv].filter(Boolean).join(' · '),document.createElement('br'),'Cadastro: '+new Date(p.created_at).toLocaleString('pt-BR')+(p.last_seen_at?' · Último acesso: '+new Date(p.last_seen_at).toLocaleString('pt-BR'):'') );playersList.append(li)}
+  playersStatus.textContent=playersList.children.length?'':'Nenhum cadastro central recebido.';playerOffset=data.next??0;playersMore.hidden=data.next===null;playersSection.hidden=false;
+ }catch(e){if(current===session){playersSection.hidden=false;playersStatus.textContent=e.message;playersMore.hidden=true}}
+}
+if(playersMore)playersMore.onclick=()=>loadPlayers(session,true);
+function lock(){if(playersSection){playersSection.hidden=true;playersList.replaceChildren();playersStatus.textContent='';playersMore.hidden=true;playerOffset=0;}
   session++;key='';cursor='';inbox.hidden=true;logout.hidden=true;items.replaceChildren();details.replaceChildren();status.textContent='';
 }
 logout.onclick=lock;
@@ -82,5 +96,5 @@ document.querySelector('form').onsubmit=async event=>{
   const token=byId('token');
   lock();key=token.value;token.value='';
   const current=session;
-  try{await load(current);}catch(error){if(current===session){lock();status.textContent=error.message;}}
+  try{await load(current);await loadPlayers(current);}catch(error){if(current===session){lock();status.textContent=error.message;}}
 };

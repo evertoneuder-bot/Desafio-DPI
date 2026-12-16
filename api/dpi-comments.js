@@ -44,7 +44,9 @@ module.exports=async function handler(req,res){
     const boundary='dpi_'+randomUUID();
     // Store a single private record so the text and its attachments arrive together.
     // Keep attachments as inert data. The intake never renders or extracts them.
-    const payload=JSON.stringify({...comment,receipt,receivedAt:new Date().toISOString()});
+    let player=null;
+    try{const profile=await require('../server/dpi-player-store').lookup(req);if(profile)player={id:profile.id,nickname:profile.name};}catch{}
+    const payload=JSON.stringify({...comment,receipt,receivedAt:new Date().toISOString(),...(player?{player}:{})});
     const upload=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,shared,parents',{
       method:'POST',redirect:'error',signal:AbortSignal.timeout(25000),
       headers:{Authorization:'Bearer '+access,'Content-Type':'multipart/related; boundary='+boundary},

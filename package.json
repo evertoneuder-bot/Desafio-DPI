@@ -1,0 +1,11 @@
+{
+  "name": "desafio-dpi",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "@neondatabase/serverless": "1.0.2"
+  },
+  "scripts": {
+    "test:cadastro": "node --test tests/dpi-player.test.cjs"
+  }
+}
