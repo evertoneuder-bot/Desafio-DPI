@@ -77,8 +77,8 @@ async function loadPlayers(current,append=false){
   if(!response.ok)throw Error(data.message||'Consulta indisponível.');
   if(!append)playersList.replaceChildren();
   for(const p of data.players){const li=document.createElement('li');const name=document.createElement('strong');name.textContent=p.nickname;li.append(name,document.createElement('br'),[p.role,p.email,p.whatsapp,p.crmv&&'CRMV-'+p.uf+' '+p.crmv].filter(Boolean).join(' · '),document.createElement('br'),'Cadastro: '+new Date(p.created_at).toLocaleString('pt-BR')+(p.last_seen_at?' · Último acesso: '+new Date(p.last_seen_at).toLocaleString('pt-BR'):'') );playersList.append(li)}
-  playersStatus.textContent=playersList.children.length?'':'Nenhum cadastro central recebido.';playerOffset=data.next??0;playersMore.hidden=data.next===null;playersSection.hidden=false;
- }catch(e){if(current===session){playersSection.hidden=false;playersStatus.textContent=e.message;playersMore.hidden=true}}
+  playersStatus.textContent=playersList.children.length?'':'Nenhum cadastro central recebido.';playerOffset=data.next??0;playersMore.hidden=data.next===null;playersSection.hidden=false;return true;
+ }catch(e){if(current===session){playersSection.hidden=false;playersStatus.textContent=e.message;playersMore.hidden=true}return false}
 }
 if(playersMore)playersMore.onclick=()=>loadPlayers(session,true);
 function lock(){if(playersSection){playersSection.hidden=true;playersList.replaceChildren();playersStatus.textContent='';playersMore.hidden=true;playerOffset=0;}
@@ -96,5 +96,12 @@ document.querySelector('form').onsubmit=async event=>{
   const token=byId('token');
   lock();key=token.value;token.value='';
   const current=session;
-  try{await load(current);await loadPlayers(current);}catch(error){if(current===session){lock();status.textContent=error.message;}}
+  let inboxOK=false,inboxError='';
+  try{await load(current);inboxOK=true;}catch(error){inboxError=error.message;}
+  if(current!==session)return;
+  const playersOK=await loadPlayers(current);
+  if(current!==session)return;
+  if(!inboxOK&&!playersOK){const message=playersStatus.textContent||inboxError;lock();status.textContent=message;return;}
+  logout.hidden=false;
+  if(!inboxOK){inbox.hidden=true;status.textContent='Comentários e materiais: '+inboxError;}
 };
