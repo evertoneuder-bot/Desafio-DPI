@@ -27,7 +27,7 @@ function createHandler(store=db,provider=makeProvider()){
     if(!identity)return reply(res,401,{message:'Código inválido ou expirado. Solicite um novo.'});
     const existing=await store.findIdentity(identity.id,identity.email);
     await store.logout(req);
-    if(existing){store.setCookie(res,await store.startSession(existing.id,remember),remember);return reply(res,200,{profile:existing});}
+    if(existing){store.setCookie(res,await store.startSession(existing.id,remember),remember);return reply(res,200,{profile:existing,alreadyRegistered:true});}
     store.setCookie(res,await store.newPending(identity.id,identity.email),false);
     return reply(res,200,{needsProfile:true,pendingEmail:identity.email});
    }
@@ -49,7 +49,14 @@ function createHandler(store=db,provider=makeProvider()){
     await store.logout(req);store.setCookie(res,'',false,true);return reply(res,200,{ok:true});
    }
    return reply(res,400,{message:'Ação inválida.'});
-  }catch{return reply(res,503,{message:'O cadastro central não confirmou a operação. Tente novamente mais tarde.'});}
+  }catch(error){
+   if(error?.code==='DPI_PHONE_UNIQUENESS_PENDING')return reply(res,503,{message:'A proteção contra números duplicados ainda está em configuração. Aguarde para cadastrar ou alterar o WhatsApp.'});
+   if(error?.code==='23505'){
+    if(error.constraint==='dpi_players_whatsapp_unique_idx')return reply(res,409,{message:'Este WhatsApp já está vinculado a outro cadastro. Use outro número ou acesse o perfil existente pelo e-mail.'});
+    if(error.constraint==='players_email_key'||error.constraint==='dpi_players_auth_id_idx')return reply(res,409,{message:'Este e-mail já está cadastrado. Recupere o acesso solicitando um novo código.'});
+   }
+   return reply(res,503,{message:'O cadastro central não confirmou a operação. Tente novamente mais tarde.'});
+  }
  }
 }
 module.exports=createHandler();

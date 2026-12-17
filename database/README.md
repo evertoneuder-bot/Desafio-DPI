@@ -23,4 +23,11 @@ Base preservada: `fix/dpi-operacional-20261214` (projeto e domínio oficiais nã
 - A migração aditiva `002-autenticacao-cadastro.sql` precisa ser aplicada antes do teste conectado. O provedor precisa habilitar envio de OTP para login e allowlist da URL de Preview. Usar somente SMTP de teste compartilhado; configurar remetente dedicado antes de produção.
 - Nenhuma senha é criada ou armazenada pela aplicação. A API não retorna tokens nem dados de terceiros. O ranking público permanece como no jogo aprovado; nenhuma informação pessoal nova é exibida.
 - Testes locais `node --test tests/dpi-player.test.cjs`: 11 verificações com dependências simuladas. A entrega de código de e-mail e a persistência via API dependem do teste real em Preview. Não promover produção antes da validação e aprovação.
-- Ao abrir Neon Console por SSO, a conta solicitou verificação de e-mail. Não houve confirmação automática dessa identidade administrativa.
+- Ao abrir Neon Console por SSO, a conta solicitou verificação de e-mail. Não houve confirmação automática dessa identidade administrativa.DPI_EOF_734
+
+## Unicidade de contatos — 16/12/2026
+- E-mail já é UNIQUE no banco, normalizado em minúsculas. Depois de verificar o OTP, um e-mail existente recupera o cadastro original e informa que não foi criado outro perfil. Não revela se o e-mail existe antes de provar sua posse.
+- O WhatsApp é opcional. Ao ser informado, é normalizado para DDI 55, DDD e número; formatos equivalentes compartilham a mesma chave. Não é possível comprovar a posse do WhatsApp sem sua própria verificação; a autenticação continua exclusivamente por e-mail.
+- Antes de homologar, aplicar `003-whatsapp-unico.sql` no banco Neon **Preview** existente. A migração não apaga nem reescreve cadastros; aborta e informa apenas a quantidade de grupos duplicados caso haja conflitos. Não resolver conflitos removendo dados sem aprovação.
+- O servidor recusa novos cadastros/alterações com número informado até que o índice único válido exista. Uma colisão posterior ao OTP, inclusive durante edição, retorna 409 sem revelar dados do outro perfil. Permanece permitido registrar sem WhatsApp.
+- Executar `node --test tests/dpi-player.test.cjs tests/dpi-profile-central.test.cjs`. Testes simulados não substituem a conferência de duas tentativas simultâneas no banco de homologação, recuperação real e painel. Não aplicar em Production nem publicar sem autorização.

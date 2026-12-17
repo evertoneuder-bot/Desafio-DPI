@@ -72,7 +72,7 @@
   signup.addEventListener('click',()=>root.profile());
   feedback.append(signup)
  };
- let centralEnabled=false,centralProfile=null,centralPending=false,centralPendingEmail='',otpSent=false,busy=false;
+ let centralEnabled=false,centralProfile=null,centralPending=false,centralPendingEmail='',otpSent=false,busy=false,centralRecovered=false;
  const otpField=document.createElement('input');
  otpField.id='rcentralotp';otpField.className='field';otpField.inputMode='numeric';otpField.autocomplete='one-time-code';otpField.maxLength=6;otpField.placeholder='Código de 6 dígitos recebido por e-mail';otpField.setAttribute('aria-label','Código de verificação');otpField.hidden=true;otpField.style.display='none';
  saveButton?.before(otpField);
@@ -82,14 +82,14 @@
  function centralNotice(){
   if(!centralEnabled)return;
   const notice=document.getElementById('dpi-evaluation-profile-note');
-  if(notice)notice.textContent='Seu cadastro é armazenado em banco privado. O WhatsApp é opcional. O acesso e a recuperação do perfil são feitos por código enviado ao e-mail; marque a opção abaixo para lembrar seu acesso neste navegador.';
+  if(notice)notice.textContent='Seu cadastro é armazenado em banco privado. O e-mail e o WhatsApp informado são exclusivos de um perfil; o WhatsApp é opcional. O acesso e a recuperação do perfil são feitos por código enviado ao e-mail; marque a opção abaixo para lembrar seu acesso neste navegador.';
   const intro=document.getElementById('dpi-evaluation-profile-intro');
-  if(intro)intro.textContent=centralProfile?'Seu e-mail já foi verificado. Você pode atualizar os dados do perfil.':centralPending?'E-mail verificado. Complete seu cadastro.':'Informe seu e-mail para cadastrar ou recuperar seu perfil. Enviaremos um código para confirmar sua identidade. Você também pode experimentar como visitante.';
+  if(intro)intro.textContent=centralRecovered?'E-mail já cadastrado. Seu perfil original foi recuperado; nenhum novo cadastro foi criado.':centralProfile?'Seu e-mail já foi verificado. Você pode atualizar os dados do perfil.':centralPending?'E-mail verificado. Complete seu cadastro.':'Informe seu e-mail para cadastrar ou recuperar seu perfil. Enviaremos um código para confirmar sua identidade. Você também pode experimentar como visitante.';
   const consent=consentInput?.closest('label');if(consent){consent.hidden=false;consent.style.display='block';consent.removeAttribute('aria-hidden');const text=consent.lastChild;if(text?.nodeType===3)text.textContent=' Entendi que os dados informados serão armazenados em banco privado para cadastro, autenticação e suporte do Desafio DPI. No ranking, apenas o apelido identifica meu perfil.'}
   const label=rememberLabel.lastChild;if(label?.nodeType===3)label.textContent=' Lembrar meu acesso neste navegador';
   const email=document.getElementById('remail');if(email){email.readOnly=!!centralProfile||centralPending;if(centralProfile)email.value=centralProfile.email;if(centralPending)email.value=centralPendingEmail}
   otpField.hidden=!otpSent;otpField.style.display=otpSent?'':'none';resend.hidden=!otpSent;resend.style.display=otpSent?'':'none';
-  if(saveButton)saveButton.textContent=centralProfile?'Salvar alterações':centralPending?'Salvar cadastro e começar':otpSent?'Confirmar código':'Enviar código de acesso';
+  if(saveButton)saveButton.textContent=centralRecovered?'Continuar com meu perfil':centralProfile?'Salvar alterações':centralPending?'Salvar cadastro e começar':otpSent?'Confirmar código':'Enviar código de acesso';
  }
  async function centralApi(body){
   const response=await fetch('/api/dpi-player',{method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
@@ -104,7 +104,13 @@
   centralNotice();
  }
  const previousProf=root.prof;
- root.prof=()=>visitorTest?null:centralProfile||previousProf();
+ root.prof=()=>visitorTest?null:centralEnabled?centralProfile:previousProf();
+ function restoreVerifiedFields(profile){
+  for(const [id,value] of Object.entries({rn:profile.name,rc:profile.cat,remail:profile.email,rwhatsapp:profile.whatsapp,rcrmv:profile.crmv,ruf:profile.uf})){
+   const field=document.getElementById(id);if(field)field.value=value||'';
+  }
+  configureEvaluationForm();
+ }
  async function sendCode(){
   if(!consentInput?.checked)throw Error('Confirme o aviso de privacidade antes de enviar o código.');
   const email=document.getElementById('remail')?.value.trim();
@@ -116,6 +122,7 @@
  async function centralSave(){
   if(busy)return;busy=true;saveButton.disabled=true;const error=document.getElementById('regerr');
   try{
+   if(centralRecovered){centralRecovered=false;centralNotice();error.textContent='';root.continueAsGuest?.();return;}
    if(centralProfile||centralPending){
     const result=await centralApi({action:centralProfile?'update':'complete',profile:readFields(),remember:remember.checked});
     saveCentralProfile(result.profile);error.textContent='';root.continueAsGuest?.();return;
@@ -124,7 +131,7 @@
    const email=document.getElementById('remail')?.value.trim();
    const result=await centralApi({action:'verify',email,otp:otpField.value.trim(),remember:remember.checked});
    otpField.value='';otpSent=false;
-   if(result.profile){saveCentralProfile(result.profile);error.textContent='';root.continueAsGuest?.();return;}
+   if(result.profile){saveCentralProfile(result.profile);centralRecovered=true;restoreVerifiedFields(result.profile);error.textContent='E-mail já cadastrado. Acesso recuperado com sucesso.';return;}
    centralPending=!!result.needsProfile;centralPendingEmail=result.pendingEmail||'';centralNotice();
    if(centralPending){error.textContent='E-mail confirmado. Agora confira seus dados e salve o cadastro.';if(readFields().name&&readFields().cat){try{const completed=await centralApi({action:'complete',profile:readFields(),remember:remember.checked});saveCentralProfile(completed.profile);error.textContent='';root.continueAsGuest?.()}catch(e){error.textContent=e.message}}}
   }catch(e){error.textContent=e.message}
@@ -241,7 +248,7 @@
  configureEvaluationForm();
  for(const key of ['profile','editProfile']){
   const original=root[key];if(typeof original!=='function')continue;
-  root[key]=function(){if(key==='profile'&&centralEnabled&&!centralProfile&&savedProfile()&&!visitorTest){root.editProfile();centralNotice();return;}const value=original.apply(this,arguments);if(form.classList.contains('on')){if(key==='profile'&&!visitorTest)store.restore();configureEvaluationForm()}else if(key==='profile'){trimProfileDetails();if(centralProfile){const detail=[...document.querySelectorAll('#internal .panel p')].find(n=>n.textContent.includes('salvo apenas neste navegador'));if(detail)detail.textContent='Cadastro verificado e salvo no banco privado do Desafio DPI.';const panel=document.querySelector('#internal .panel');if(panel&&!panel.querySelector('[data-dpi-signout]')){const b=document.createElement('button');b.type='button';b.className='btn secondary';b.dataset.dpiSignout='true';b.textContent='SAIR DO CADASTRO';b.onclick=async()=>{try{await centralApi({action:'logout'});centralProfile=null;centralPending=false;root.localStorage.removeItem(profileKey);root.sessionStorage.removeItem(profileKey);root.showHome()}catch{b.textContent='Não foi possível sair. Tente novamente.'}};panel.append(b)}}}return value}
+  root[key]=function(){if(key==='editProfile')centralRecovered=false;if(key==='profile'&&centralEnabled&&!centralProfile&&savedProfile()&&!visitorTest){root.editProfile();centralNotice();return;}const value=original.apply(this,arguments);if(form.classList.contains('on')){if(key==='profile'&&!visitorTest)store.restore();configureEvaluationForm()}else if(key==='profile'){trimProfileDetails();if(centralProfile){const detail=[...document.querySelectorAll('#internal .panel p')].find(n=>n.textContent.includes('salvo apenas neste navegador'));if(detail)detail.textContent='Cadastro verificado e salvo no banco privado do Desafio DPI.';const panel=document.querySelector('#internal .panel');if(panel&&!panel.querySelector('[data-dpi-signout]')){const b=document.createElement('button');b.type='button';b.className='btn secondary';b.dataset.dpiSignout='true';b.textContent='SAIR DO CADASTRO';b.onclick=async()=>{try{await centralApi({action:'logout'});centralProfile=null;centralPending=false;centralRecovered=false;otpSent=false;root.localStorage.removeItem(profileKey);root.sessionStorage.removeItem(profileKey);root.showHome()}catch{b.textContent='Não foi possível sair. Tente novamente.'}};panel.append(b)}}}return value}
  }
  function trimProfileDetails(){
   const current=savedProfile();

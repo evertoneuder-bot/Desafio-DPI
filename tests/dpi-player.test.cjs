@@ -14,7 +14,7 @@ function mocked(overrides={}){let writes=0;return {enabled:()=>true,normalizeEma
 test('validacao e normalizacao, minimizacao de dados',()=>{
  assert.equal(store.normalizeEmail(' Player@Example.invalid '),'player@example.invalid');
  assert.equal(store.normalizeEmail('a@b'),null);
- assert.deepEqual(store.validProfile(valid),{name:'Teste',cat:'vet',crmv:'123',uf:'CE',whatsapp:'85999999999'});
+ assert.deepEqual(store.validProfile(valid),{name:'Teste',cat:'vet',crmv:'123',uf:'CE',whatsapp:'5585999999999'});
  assert.equal(store.validProfile({...valid,privacy:false}),null);
  assert.equal(store.validProfile({...valid,crmv:''}),null);
  assert.equal(store.validProfile({...valid,uf:'XX'}),null);
@@ -40,7 +40,7 @@ test('OTP errado não cria sessão',async()=>{
 test('usuário verificado existente recupera o perfil sem recadastro',async()=>{
  const db=mocked(),res=response();
  await createHandler(db,{verify:async()=>({id:'auth-id',email:p.email})})(request({action:'verify',email:p.email,otp:'123456',remember:true}),res);
- assert.equal(res.code,200);assert.deepEqual(res.data.profile,p);assert.equal(db.writes,1);
+ assert.equal(res.code,200);assert.deepEqual(res.data.profile,p);assert.equal(res.data.alreadyRegistered,true);assert.equal(db.writes,1);
 });
 test('usuário novo recebe sessão pendente antes de completar cadastro',async()=>{
  const db=mocked({findIdentity:async()=>null}),res=response();
@@ -72,4 +72,40 @@ test('admin bloqueia pedido sem credencial antes de acessar dados',async()=>{
 });
 test('admin consulta paginada autenticada',async()=>{
  const res=response();await admin.createHandler(mocked(),()=>true)(request(null),res);assert.equal(res.code,200);assert.deepEqual(res.data,{players:[],next:null});
+});
+
+test('WhatsApp com ou sem DDI possui a mesma chave; ausência continua opcional',()=>{
+ assert.equal(store.normalizePhone('(85) 99999-9999'),store.normalizePhone('+55 85 99999-9999'));
+ assert.equal(store.normalizePhone('85999999999'),'5585999999999');
+ assert.equal(store.normalizePhone('+1 123456789012'),null);
+ assert.equal(store.validProfile({...valid,whatsapp:''}).whatsapp,null);
+});
+test('proteção de duplicidade falha fechada antes de aceitar telefone sem índice válido',async()=>{
+ let calls=0;const q={query:async(sql)=>{calls++;assert.match(sql,/indisunique AND indisvalid/);return []}};
+ await store.requirePhoneUniqueness(q,null);assert.equal(calls,0);
+ await assert.rejects(store.requirePhoneUniqueness(q,'5585999999999'),{code:'DPI_PHONE_UNIQUENESS_PENDING'});assert.equal(calls,1);
+ await store.requirePhoneUniqueness({query:async()=>[{ok:1}]},'5585999999999');
+});
+test('cadastro e edição com WhatsApp duplicado retornam 409 sem revelar outro perfil',async()=>{
+ const conflict=Object.assign(new Error('private postgres detail'),{code:'23505',constraint:'dpi_players_whatsapp_unique_idx'});
+ const db=mocked({register:async()=>{throw conflict},updateProfile:async()=>{throw conflict}});
+ for(const action of ['complete','update']){
+  const res=response();await createHandler(db,{})(request({action,profile:valid}),res);
+  assert.equal(res.code,409);assert.match(res.data.message,/WhatsApp já está vinculado/);assert.doesNotMatch(res.data.message,/private postgres detail/);
+ }
+});
+test('conflito de e-mail verificado não cria segundo cadastro',async()=>{
+ const conflict=Object.assign(new Error('private'),{code:'23505',constraint:'players_email_key'});
+ const res=response();await createHandler(mocked({register:async()=>{throw conflict}}),{})(request({action:'complete',profile:valid}),res);
+ assert.equal(res.code,409);assert.match(res.data.message,/e-mail já está cadastrado/);
+});
+test('mensagem controlada quando migração de WhatsApp ainda não foi aplicada',async()=>{
+ const res=response();await createHandler(mocked({register:async()=>{throw Object.assign(Error('index'),{code:'DPI_PHONE_UNIQUENESS_PENDING'})}}),{})(request({action:'complete',profile:valid}),res);
+ assert.equal(res.code,503);assert.match(res.data.message,/proteção contra números duplicados/);
+});
+test('identidade de e-mail só é consultada após código correto',async()=>{
+ let lookup=0;const db=mocked({findIdentity:async()=>{lookup++;return p}});
+ let res=response();await createHandler(db,{send:async()=>true})(request({action:'send',email:p.email}),res);
+ assert.equal(res.code,200);assert.deepEqual(res.data,{sent:true});assert.equal(lookup,0);
+ res=response();await createHandler(db,{verify:async()=>null})(request({action:'verify',email:p.email,otp:'123456'}),res);assert.equal(lookup,0);
 });

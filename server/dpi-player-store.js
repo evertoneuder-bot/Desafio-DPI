@@ -4,6 +4,18 @@ const COOKIE='__Host-dpi_player';
 const PRIVACY='2026-12-16-v1';
 const enabled=()=>!!process.env.DATABASE_URL&&!!process.env.NEON_AUTH_BASE_URL;
 const normalizeEmail=v=>typeof v==='string'&&v.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())?v.trim().toLowerCase():null;
+// Brazilian phone numbers supplied with or without +55 share one canonical value.
+function normalizePhone(value){
+ if(typeof value!=='string'||value.length>40||!/^[\d\s()+.-]+$/.test(value))return null;
+ const digits=value.replace(/\D/g,'');
+ return /^\d{10,11}$/.test(digits)?'55'+digits:/^55\d{10,11}$/.test(digits)?digits:null;
+}
+const PHONE_INDEX='dpi_players_whatsapp_unique_idx';
+async function requirePhoneUniqueness(q,whatsapp){
+ if(!whatsapp)return;
+ const rows=await q.query("SELECT 1 FROM pg_index WHERE indexrelid=to_regclass('dpi_private."+PHONE_INDEX+"') AND indrelid='dpi_private.players'::regclass AND indisunique AND indisvalid",[]);
+ if(!rows.length){const e=Error('phone uniqueness migration required');e.code='DPI_PHONE_UNIQUENESS_PENDING';throw e}
+}
 const states=new Set('AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' '));
 function validProfile(b){
  if(!b||typeof b!=='object'||b.privacy!==true)return null;
@@ -11,9 +23,8 @@ function validProfile(b){
  if(!name||name.length>80||/[\p{Cc}\p{Cf}]/u.test(name)||!['academic','vet','dpi'].includes(cat))return null;
  let whatsapp=null,crmv=null,uf=null;
  if(b.whatsapp!==undefined&&b.whatsapp!==null&&b.whatsapp!==''){
-  if(typeof b.whatsapp!=='string'||b.whatsapp.length>40||!/^[\d\s()+.-]+$/.test(b.whatsapp))return null;
-  whatsapp=b.whatsapp.replace(/\D/g,'');
-  if(!/^\d{10,11}$/.test(whatsapp)&&!/^55\d{10,11}$/.test(whatsapp))return null;
+  whatsapp=normalizePhone(b.whatsapp);
+  if(!whatsapp)return null;
  }
  if(cat!=='academic'){
   crmv=typeof b.crmv==='string'?b.crmv.trim():'';
@@ -71,6 +82,7 @@ async function pending(req){
 async function register(req,b,remember){
  const t=cookieToken(req);if(!t)return null;
  const q=await db(),newToken=token();
+ await requirePhoneUniqueness(q,b.whatsapp);
  const rows=await q.query(`WITH identity AS (
   DELETE FROM dpi_private.pending_player_sessions p WHERE token_hash=decode($1,'hex') AND expires_at>now() AND EXISTS (SELECT 1 FROM neon_auth."user" u WHERE u.id::text=p.auth_user_id AND lower(u.email)=p.email AND u."emailVerified" IS TRUE AND COALESCE(u.banned,false)=false) RETURNING auth_user_id,email
  ), registered AS (
@@ -87,7 +99,8 @@ async function register(req,b,remember){
 }
 async function updateProfile(req,b){
  const p=await lookup(req);if(!p)return null;
- const q=await db(),rows=await q.query('UPDATE dpi_private.players SET nickname=$2,role=$3,whatsapp=$4,crmv=$5,uf=$6,updated_at=now(),last_seen_at=now() WHERE id=$1 RETURNING id,nickname,role,email,whatsapp,crmv,uf,updated_at',[p.id,b.name,b.cat,b.whatsapp,b.crmv,b.uf]);
+ const q=await db();await requirePhoneUniqueness(q,b.whatsapp);
+ const rows=await q.query('UPDATE dpi_private.players SET nickname=$2,role=$3,whatsapp=$4,crmv=$5,uf=$6,updated_at=now(),last_seen_at=now() WHERE id=$1 RETURNING id,nickname,role,email,whatsapp,crmv,uf,updated_at',[p.id,b.name,b.cat,b.whatsapp,b.crmv,b.uf]);
  return rows[0]?publicProfile(rows[0]):null;
 }
 async function logout(req){
@@ -98,4 +111,4 @@ async function listPlayers(offset=0){
  const q=await db(),rows=await q.query('SELECT id,nickname,role,email,whatsapp,crmv,uf,created_at,last_seen_at,email_verified_at FROM dpi_private.players ORDER BY created_at DESC,id LIMIT 51 OFFSET $1',[offset]);
  return {players:rows.slice(0,50),next:rows.length>50?offset+50:null};
 }
-module.exports={enabled,normalizeEmail,validProfile,cookieToken,setCookie,lookup,findIdentity,startSession,newPending,pending,register,updateProfile,logout,listPlayers};
+module.exports={enabled,normalizeEmail,normalizePhone,requirePhoneUniqueness,validProfile,cookieToken,setCookie,lookup,findIdentity,startSession,newPending,pending,register,updateProfile,logout,listPlayers};
