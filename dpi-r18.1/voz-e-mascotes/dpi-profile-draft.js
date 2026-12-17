@@ -82,10 +82,10 @@
  function centralNotice(){
   if(!centralEnabled)return;
   const notice=document.getElementById('dpi-evaluation-profile-note');
-  if(notice)notice.textContent='O e-mail será verificado uma vez. O perfil ficará no banco privado; você poderá acessar de outro aparelho com um novo código. Marque a opção abaixo para lembrar este acesso.';
+  if(notice)notice.textContent='Seu cadastro é armazenado em banco privado. O WhatsApp é opcional. O acesso e a recuperação do perfil são feitos por código enviado ao e-mail; marque a opção abaixo para lembrar seu acesso neste navegador.';
   const intro=document.getElementById('dpi-evaluation-profile-intro');
-  if(intro)intro.textContent=centralPending?'E-mail verificado. Complete seu cadastro.':'Informe o e-mail para cadastrar ou recuperar seu perfil. Um código será enviado para confirmar a identidade.';
-  const consent=consentInput?.closest('label');if(consent){consent.hidden=false;consent.style.display='block';consent.removeAttribute('aria-hidden');const text=consent.lastChild;if(text?.nodeType===3)text.textContent=' Entendi que os dados informados serão armazenados no banco privado para identificação, progresso e suporte do Desafio DPI. Apenas o apelido aparece publicamente.'}
+  if(intro)intro.textContent=centralProfile?'Seu e-mail já foi verificado. Você pode atualizar os dados do perfil.':centralPending?'E-mail verificado. Complete seu cadastro.':'Informe seu e-mail para cadastrar ou recuperar seu perfil. Enviaremos um código para confirmar sua identidade. Você também pode experimentar como visitante.';
+  const consent=consentInput?.closest('label');if(consent){consent.hidden=false;consent.style.display='block';consent.removeAttribute('aria-hidden');const text=consent.lastChild;if(text?.nodeType===3)text.textContent=' Entendi que os dados informados serão armazenados em banco privado para cadastro, autenticação e suporte do Desafio DPI. No ranking, apenas o apelido identifica meu perfil.'}
   const label=rememberLabel.lastChild;if(label?.nodeType===3)label.textContent=' Lembrar meu acesso neste navegador';
   const email=document.getElementById('remail');if(email){email.readOnly=!!centralProfile||centralPending;if(centralProfile)email.value=centralProfile.email;if(centralPending)email.value=centralPendingEmail}
   otpField.hidden=!otpSent;otpField.style.display=otpSent?'':'none';resend.hidden=!otpSent;resend.style.display=otpSent?'':'none';
@@ -220,7 +220,7 @@
   if(consent&&!centralEnabled){consent.hidden=true;consent.style.display='none';consent.setAttribute('aria-hidden','true')}
   const intro=form.querySelector('p.muted');
   if(intro){intro.id='dpi-evaluation-profile-intro';intro.textContent='Cadastro temporário para avaliação. Preencha e-mail, apelido e perfil. Médicos-veterinários devem informar o CRMV e a UF do registro.'}
-  const oldNotice=[...form.querySelectorAll('p.muted')].find(node=>node.id==='dpi-evaluation-profile-note'||node.textContent.includes('e-mail')||node.textContent.includes('contatos'));
+  const oldNotice=[...form.querySelectorAll('p.muted')].find(node=>node!==intro&&node.id!=='regerr'&&(node.id==='dpi-evaluation-profile-note'||node.textContent.includes('e-mail')||node.textContent.includes('contatos')));
   if(oldNotice){oldNotice.id='dpi-evaluation-profile-note';oldNotice.textContent='Se marcar a caixa, o cadastro fica salvo neste navegador para este endereço. Sem marcar, vale só para esta sessão.'}
   const vetFields=document.getElementById('vetfields'),crmv=document.getElementById('rcrmv'),uf=document.getElementById('ruf');
   const isVet=role?.value==='dpi'||role?.value==='vet';
