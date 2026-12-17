@@ -9,7 +9,7 @@ class Elem {
  constructor(text=''){this.textContent=text;this.style={removeProperty(){}};this.value='';this.checked=false;this.id='';this.lastChild={nodeType:3,textContent:''};this.classList={contains:()=>true};}
  setAttribute(){} removeAttribute(){} before(){} after(){} append(){} focus(){} addEventListener(){} closest(){return this.parent}
 }
-async function fixture(enabled=true){
+async function fixture(enabled=true,sendResult={sent:true}){
  const intro=new Elem('Escolha um perfil para salvar seu progresso.');
  const note=new Elem('Os contatos são opcionais e ficam salvos apenas neste navegador; não são enviados a um relatório central.');
  const err=new Elem();err.id='regerr';
@@ -24,7 +24,7 @@ async function fixture(enabled=true){
  const actions=[];let continued=0;
  const window={location:{search:''},sessionStorage:storage(),localStorage:storage(),prof:()=>({name:'Local não verificado'}),addEventListener(){},profile(){},editProfile(){},continueAsGuest(){continued++}};
  const fetch=async(_url,options)=>{const action=options.body?JSON.parse(options.body).action:'get';actions.push(action);
-  return {ok:enabled,json:async()=>action==='get'?{enabled,profile:null}:action==='send'?{sent:true}:{profile,alreadyRegistered:true}};
+  return {ok:enabled&&(action!=='send'||sendResult.sent===true),json:async()=>action==='get'?{enabled,profile:null}:action==='send'?sendResult:{profile,alreadyRegistered:true}};
  };
  vm.runInNewContext(js,{window,document,URLSearchParams,fetch});
  await new Promise(setImmediate);
@@ -33,7 +33,7 @@ async function fixture(enabled=true){
 test('avisos distintos no modo central, sem aceitar registro exclusivamente local',async()=>{
  const f=await fixture();
  assert.equal(f.intro.id,'dpi-evaluation-profile-intro');assert.equal(f.note.id,'dpi-evaluation-profile-note');
- assert.match(f.note.textContent,/banco privado/);assert.match(f.note.textContent,/exclusivos de um perfil/);
+ assert.match(f.note.textContent,/DDD/);assert.match(f.note.textContent,/apenas um perfil/);assert.doesNotMatch(f.note.textContent,/banco privado/);assert.match(f.label.lastChild.textContent,/banco privado/);assert.match(f.nodes.rwhatsapp.placeholder,/com DDD/);
  assert.doesNotMatch(f.note.textContent,/não são enviados/);assert.equal(f.window.prof(),null);
 });
 test('mesmo e-mail verificado recupera apelido original e prossegue sem editar nem cadastrar',async()=>{
@@ -50,4 +50,21 @@ test('modo histórico local permanece distinto quando serviço central não est�
  const f=await fixture(false);
  assert.equal(f.intro.id,'dpi-evaluation-profile-intro');assert.equal(f.note.id,'dpi-evaluation-profile-note');
  assert.match(f.note.textContent,/cadastro fica salvo neste navegador/);assert.equal(f.label.hidden,true);
+});
+
+test('clique no botão envia OTP, mostra retorno e permite confirmar',async()=>{
+ const f=await fixture();
+ f.nodes.remail.value=f.profile.email;f.nodes.rconsent.checked=true;
+ await f.save.onclick({preventDefault(){}});
+ assert.deepEqual(f.actions,['get','send']);assert.equal(f.save.textContent,'Confirmar código');assert.equal(f.save.disabled,false);assert.match(f.err.textContent,/Código enviado/);assert.equal(f.err.hidden,false);
+});
+test('falha de envio aparece junto ao botão e permite tentar novamente',async()=>{
+ const f=await fixture(true,{message:'Não foi possível enviar o código. Aguarde e tente novamente.'});
+ f.nodes.remail.value=f.profile.email;f.nodes.rconsent.checked=true;
+ await f.save.onclick({preventDefault(){}});
+ assert.equal(f.save.disabled,false);assert.equal(f.save.textContent,'Enviar código de acesso');assert.match(f.err.textContent,/Não foi possível enviar/);assert.equal(f.err.hidden,false);
+});
+test('e-mail ausente recebe orientação sem disparar envio',async()=>{
+ const f=await fixture();f.nodes.rconsent.checked=true;f.nodes.remail.value='';
+ await f.save.onclick({preventDefault(){}});assert.deepEqual(f.actions,['get']);assert.match(f.err.textContent,/e-mail válido/);assert.equal(f.save.disabled,false);
 });

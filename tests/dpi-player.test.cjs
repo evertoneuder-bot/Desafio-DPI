@@ -10,7 +10,7 @@ function request(body,headers={}){
 }
 function response(){return {headers:{},setHeader(k,v){this.headers[k]=v},status(v){this.code=v;return this},json(v){this.data=v;return this}}}
 const p={id:'internal-player',email:'player@example.invalid',name:'Teste'};
-function mocked(overrides={}){let writes=0;return {enabled:()=>true,normalizeEmail:store.normalizeEmail,validProfile:store.validProfile,lookup:async()=>null,pending:async()=>null,findIdentity:async()=>p,logout:async()=>{},startSession:async()=>{writes++;return 'token'},newPending:async()=>{writes++;return 'pending'},setCookie:(res,t)=>res.setHeader('Set-Cookie',t),register:async()=>({profile:p,token:'token'}),updateProfile:async()=>p,listPlayers:async()=>({players:[],next:null}),get writes(){return writes},...overrides}}
+function mocked(overrides={}){let writes=0;return {enabled:()=>true,normalizeEmail:store.normalizeEmail,normalizePhone:store.normalizePhone,validProfile:store.validProfile,lookup:async()=>null,pending:async()=>null,findIdentity:async()=>p,logout:async()=>{},startSession:async()=>{writes++;return 'token'},newPending:async()=>{writes++;return 'pending'},setCookie:(res,t)=>res.setHeader('Set-Cookie',t),register:async()=>({profile:p,token:'token'}),updateProfile:async()=>p,listPlayers:async()=>({players:[],next:null}),get writes(){return writes},...overrides}}
 test('validacao e normalizacao, minimizacao de dados',()=>{
  assert.equal(store.normalizeEmail(' Player@Example.invalid '),'player@example.invalid');
  assert.equal(store.normalizeEmail('a@b'),null);
@@ -77,6 +77,8 @@ test('admin consulta paginada autenticada',async()=>{
 test('WhatsApp com ou sem DDI possui a mesma chave; ausência continua opcional',()=>{
  assert.equal(store.normalizePhone('(85) 99999-9999'),store.normalizePhone('+55 85 99999-9999'));
  assert.equal(store.normalizePhone('85999999999'),'5585999999999');
+ assert.equal(store.normalizePhone('999999999'),null);
+ assert.equal(store.normalizePhone('00999999999'),null);
  assert.equal(store.normalizePhone('+1 123456789012'),null);
  assert.equal(store.validProfile({...valid,whatsapp:''}).whatsapp,null);
 });
@@ -108,4 +110,10 @@ test('identidade de e-mail só é consultada após código correto',async()=>{
  let res=response();await createHandler(db,{send:async()=>true})(request({action:'send',email:p.email}),res);
  assert.equal(res.code,200);assert.deepEqual(res.data,{sent:true});assert.equal(lookup,0);
  res=response();await createHandler(db,{verify:async()=>null})(request({action:'verify',email:p.email,otp:'123456'}),res);assert.equal(lookup,0);
+});
+
+test('número sem DDD retorna orientação explícita e não registra',async()=>{
+ let writes=0;const db=mocked({register:async()=>{writes++;return null}});
+ const res=response();await createHandler(db,{})(request({action:'complete',profile:{...valid,whatsapp:'999999999'}}),res);
+ assert.equal(res.code,400);assert.match(res.data.message,/DDD/);assert.equal(writes,0);
 });

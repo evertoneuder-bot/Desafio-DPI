@@ -31,6 +31,10 @@ function createHandler(store=db,provider=makeProvider()){
     store.setCookie(res,await store.newPending(identity.id,identity.email),false);
     return reply(res,200,{needsProfile:true,pendingEmail:identity.email});
    }
+   if(body.action==='complete'||body.action==='update'){
+    const phone=body.profile?.whatsapp;
+    if(phone!==undefined&&phone!==null&&phone!==''&&!store.normalizePhone(phone))return reply(res,400,{message:'Informe o WhatsApp com DDD e número (10 ou 11 dígitos), com ou sem +55, ou deixe o campo vazio.'});
+   }
    if(body.action==='complete'){
     const profile=store.validProfile(body.profile);
     if(!profile)return reply(res,400,{message:'Confira apelido, perfil, CRMV/UF e aviso de privacidade.'});

@@ -5,7 +5,7 @@ function makeProvider(fetcher=fetch,env=process.env){
   const base=new URL(env.NEON_AUTH_BASE_URL);
   if(base.protocol!=='https:'||base.username||base.password||base.search||base.hash)throw Error('auth config');
   const r=await fetcher(base.href.replace(/\/$/,'')+path,{method:'POST',headers:{'Content-Type':'application/json','Origin':origin},body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(12000)});
-  if(!r.ok)return null;
+  if(!r.ok){if(path==='/email-otp/send-verification-otp')console.warn('[dpi-auth] OTP send rejected by provider, HTTP '+r.status);return null;}
   return r.json();
  }
  return {
