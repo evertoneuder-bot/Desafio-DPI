@@ -33,7 +33,7 @@ async function fixture(enabled=true,sendResult={sent:true}){
 test('avisos distintos no modo central, sem aceitar registro exclusivamente local',async()=>{
  const f=await fixture();
  assert.equal(f.intro.id,'dpi-evaluation-profile-intro');assert.equal(f.note.id,'dpi-evaluation-profile-note');
- assert.match(f.note.textContent,/DDD/);assert.match(f.note.textContent,/apenas um perfil/);assert.doesNotMatch(f.note.textContent,/banco privado/);assert.match(f.label.lastChild.textContent,/banco privado/);assert.match(f.nodes.rwhatsapp.placeholder,/com DDD/);
+ assert.match(f.note.textContent,/DDD/);assert.match(f.note.textContent,/apenas um perfil/);assert.doesNotMatch(f.note.textContent,/banco privado/);assert.match(f.label.lastChild.textContent,/cadastro e acesso/);assert.doesNotMatch(f.label.lastChild.textContent,/banco privado/);assert.match(f.nodes.rwhatsapp.placeholder,/com DDD/);
  assert.doesNotMatch(f.note.textContent,/não são enviados/);assert.equal(f.window.prof(),null);
 });
 test('mesmo e-mail verificado recupera apelido original e prossegue sem editar nem cadastrar',async()=>{
