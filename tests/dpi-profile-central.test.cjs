@@ -6,10 +6,10 @@ const path=require('node:path');
 const js=fs.readFileSync(path.join(__dirname,'../dpi-r18.1/voz-e-mascotes/dpi-profile-draft.js'),'utf8');
 function storage(){const values=new Map();return {getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)}}
 class Elem {
- constructor(text=''){this.textContent=text;this.style={removeProperty(){}};this.value='';this.checked=false;this.id='';this.lastChild={nodeType:3,textContent:''};this.classList={contains:()=>true};}
+ constructor(text=''){this.textContent=text;this.style={removeProperty(){}};this.value='';this.checked=false;this.id='';this.dataset={};this.lastChild={nodeType:3,textContent:''};this.classList={contains:()=>true};}
  setAttribute(){} removeAttribute(){} before(){} after(){} append(){} focus(){} addEventListener(){} closest(){return this.parent}
 }
-async function fixture(enabled=true,sendResult={sent:true}){
+async function fixture(enabled=true,sendResult={sent:true},options={}){
  const intro=new Elem('Escolha um perfil para salvar seu progresso.');
  const note=new Elem('Os contatos são opcionais e ficam salvos apenas neste navegador; não são enviados a um relatório central.');
  const err=new Elem();err.id='regerr';
@@ -19,16 +19,24 @@ async function fixture(enabled=true,sendResult={sent:true}){
  form.querySelectorAll=()=>[intro,note,err];
  const role=new Elem();role.options=[];
  const nodes={register:form,rc:role,remail:new Elem(),rn:new Elem(),rwhatsapp:new Elem(),rphone:new Elem(),rcrmv:new Elem(),ruf:new Elem(),rconsent:consent,regerr:err,contactfields:new Elem(),vetfields:new Elem()};
- const document={createElement(tag){const el=new Elem();if(tag==='label')el.querySelector=()=>remember;if(tag==='input')nodes.otp=el;return el;},getElementById(id){return nodes[id]||Object.values(nodes).find(n=>n.id===id)||[intro,note,err].find(n=>n.id===id)},body:new Elem()};
+ const profileNotice=new Elem('Este perfil está salvo apenas neste navegador.');
+ const profileDetail=new Elem('E-mail: antigo@example.invalid');const nickname=new Elem('Apelido antigo');
+ const edit=new Elem('EDITAR PERFIL');const panel=new Elem(),internal=new Elem();let visible=!!options.openProfile,observer,home=0;
+ const appended=[];form.classList.contains=()=>!visible;
+ panel.querySelectorAll=s=>s==='button'?[edit,...appended]:s==='p'?[profileDetail,profileNotice]:[];
+ panel.querySelector=s=>s==='p b'?nickname:appended.find(b=>b.dataset.dpiSignout);
+ panel.append=b=>appended.push(b);
+ nodes.internal=internal;
+ const document={querySelector:s=>visible&&s==='#internal .panel'?panel:null,querySelectorAll:s=>visible&&s==='#internal .panel p'?[profileDetail,profileNotice]:[],createElement(tag){const el=new Elem();if(tag==='label')el.querySelector=()=>remember;if(tag==='input')nodes.otp=el;return el;},getElementById(id){return nodes[id]||Object.values(nodes).find(n=>n.id===id)||[intro,note,err].find(n=>n.id===id)},body:new Elem()};
  const profile={id:'p1',name:'Apelido Original',cat:'academic',email:'registro@example.invalid',whatsapp:'',crmv:'',uf:'',storageScope:'central'};
- const actions=[];let continued=0;
- const window={location:{search:''},sessionStorage:storage(),localStorage:storage(),prof:()=>({name:'Local não verificado'}),addEventListener(){},profile(){},editProfile(){},continueAsGuest(){continued++}};
- const fetch=async(_url,options)=>{const action=options.body?JSON.parse(options.body).action:'get';actions.push(action);
-  return {ok:enabled&&(action!=='send'||sendResult.sent===true),json:async()=>action==='get'?{enabled,profile:null}:action==='send'?sendResult:{profile,alreadyRegistered:true}};
+ const actions=[];let continued=0;let releaseGet;const waitGet=options.defer?new Promise(resolve=>{releaseGet=resolve}):Promise.resolve();
+ const window={location:{search:''},sessionStorage:storage(),localStorage:storage(),prof:()=>({name:'Local não verificado'}),addEventListener(){},profile(){},editProfile(){},continueAsGuest(){continued++},showHome(){home++;visible=false},MutationObserver:class {constructor(callback){observer=callback}observe(){}}};
+ const fetch=async(_url,requestOptions)=>{const action=requestOptions.body?JSON.parse(requestOptions.body).action:'get';actions.push(action);if(action==='get')await waitGet;
+  return {ok:enabled&&(action!=='send'||sendResult.sent===true)&&(action!=='logout'||!options.logoutFailure),json:async()=>action==='get'?{enabled,profile:options.authenticated?profile:null}:action==='send'?sendResult:action==='logout'?{ok:!options.logoutFailure}:{profile,alreadyRegistered:true}};
  };
  vm.runInNewContext(js,{window,document,URLSearchParams,fetch});
  await new Promise(setImmediate);
- return {window,nodes,save,intro,note,label,err,profile,actions,get continued(){return continued}};
+ return {window,nodes,save,intro,note,label,err,profile,actions,profileNotice,nickname,appended,releaseGet,redraw(){visible=true;appended.length=0;profileNotice.textContent='Este perfil está salvo apenas neste navegador.';observer()},get home(){return home},get continued(){return continued}};
 }
 test('avisos distintos no modo central, sem aceitar registro exclusivamente local',async()=>{
  const f=await fixture();
@@ -67,4 +75,27 @@ test('falha de envio aparece junto ao botão e permite tentar novamente',async()
 test('e-mail ausente recebe orientação sem disparar envio',async()=>{
  const f=await fixture();f.nodes.rconsent.checked=true;f.nodes.remail.value='';
  await f.save.onclick({preventDefault(){}});assert.deepEqual(f.actions,['get']);assert.match(f.err.textContent,/e-mail válido/);assert.equal(f.save.disabled,false);
+});
+
+
+test('perfil renderizado antes da consulta central é atualizado e recebe saída única',async()=>{
+ const f=await fixture(true,{sent:true},{openProfile:true,authenticated:true,defer:true});
+ assert.match(f.profileNotice.textContent,/salvo apenas/);assert.equal(f.appended.length,0);
+ f.releaseGet();await new Promise(setImmediate);
+ assert.equal(f.profileNotice.textContent,'Cadastro verificado.');assert.equal(f.nickname.textContent,f.profile.name);
+ assert.equal(f.appended.length,1);assert.equal(f.appended[0].textContent,'SAIR DO CADASTRO');
+ f.window.profile();assert.equal(f.appended.length,1);
+ f.redraw();assert.equal(f.profileNotice.textContent,'Cadastro verificado.');assert.equal(f.appended.length,1);
+});
+test('saída confirmada revoga sessão, limpa só os dados locais de acesso e preserva demais dados',async()=>{
+ const f=await fixture(true,{sent:true},{openProfile:true,authenticated:true});
+ for(const s of [f.window.localStorage,f.window.sessionStorage]){s.setItem('dpiProfileV8',JSON.stringify(f.profile));s.setItem('dpiProfileDraftV1','privado');s.setItem('score','42')}
+ f.nodes.remail.value=f.profile.email;await f.appended[0].onclick();
+ assert.deepEqual(f.actions,['get','logout']);assert.equal(f.window.prof(),null);assert.equal(f.home,1);assert.equal(f.nodes.remail.value,'');
+ for(const s of [f.window.localStorage,f.window.sessionStorage]){assert.equal(s.getItem('dpiProfileV8'),null);assert.equal(s.getItem('dpiProfileDraftV1'),null);assert.equal(s.getItem('score'),'42')}
+});
+test('falha ao sair mantém a sessão e oferece nova tentativa',async()=>{
+ const f=await fixture(true,{sent:true},{openProfile:true,authenticated:true,logoutFailure:true});
+ await f.appended[0].onclick();assert.equal(f.home,0);assert.equal(f.window.prof().id,f.profile.id);
+ assert.equal(f.appended[0].disabled,false);assert.match(f.appended[0].textContent,/Tente novamente/);
 });

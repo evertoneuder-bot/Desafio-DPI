@@ -164,6 +164,11 @@
    if(result.profile&&!visitorTest){centralProfile=result.profile;try{const previous=savedProfile();if(previous?.email===centralProfile.email&&root.localStorage.getItem(profileKey))root.localStorage.setItem(profileKey,JSON.stringify(centralProfile));else root.sessionStorage.setItem(profileKey,JSON.stringify(centralProfile))}catch{}}
    else if(!result.profile){try{for(const storage of [root.localStorage,root.sessionStorage]){const old=JSON.parse(storage.getItem(profileKey)||'null');if(old?.storageScope==='central')storage.removeItem(profileKey)}}catch{}}
    centralNotice();
+   // The route can render the cached profile before the session request finishes.
+   if(activeProfilePanel()){
+    if(centralProfile){const nickname=activeProfilePanel().querySelector('p b');if(nickname)nickname.textContent=centralProfile.name;trimProfileDetails();syncProfilePanel();}
+    else if(!visitorTest)root.profile();
+   }
   }catch{} // preserved local mode while central service is not configured
  }
  const states=new Set('AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' '));
@@ -269,10 +274,50 @@
  configureEvaluationForm();
  for(const key of ['profile','editProfile']){
   const original=root[key];if(typeof original!=='function')continue;
-  root[key]=function(){if(key==='editProfile')centralRecovered=false;if(key==='profile'&&centralEnabled&&!centralProfile&&savedProfile()&&!visitorTest){root.editProfile();centralNotice();return;}const value=original.apply(this,arguments);if(form.classList.contains('on')){if(key==='profile'&&!visitorTest)store.restore();configureEvaluationForm()}else if(key==='profile'){trimProfileDetails();if(centralProfile){const detail=[...document.querySelectorAll('#internal .panel p')].find(n=>n.textContent.includes('salvo apenas neste navegador'));if(detail)detail.textContent='Cadastro verificado.';const panel=document.querySelector('#internal .panel');if(panel&&!panel.querySelector('[data-dpi-signout]')){const b=document.createElement('button');b.type='button';b.className='btn secondary';b.dataset.dpiSignout='true';b.textContent='SAIR DO CADASTRO';b.onclick=async()=>{try{await centralApi({action:'logout'});centralProfile=null;centralPending=false;centralRecovered=false;otpSent=false;root.localStorage.removeItem(profileKey);root.sessionStorage.removeItem(profileKey);root.showHome()}catch{b.textContent='Não foi possível sair. Tente novamente.'}};panel.append(b)}}}return value}
+  root[key]=function(){
+   if(key==='editProfile')centralRecovered=false;
+   if(key==='profile'&&centralEnabled&&!centralProfile&&savedProfile()&&!visitorTest){root.editProfile();centralNotice();return;}
+   const value=original.apply(this,arguments);
+   if(form.classList.contains('on')){if(key==='profile'&&!visitorTest)store.restore();configureEvaluationForm()}
+   else if(key==='profile'){trimProfileDetails();syncProfilePanel()}
+   return value;
+  }
  }
+ function activeProfilePanel(){
+  const panel=document.querySelector('#internal .panel');
+  if(!panel)return null;
+  const edit=[...panel.querySelectorAll('button')].some(button=>button.textContent.trim()==='EDITAR PERFIL');
+  return edit?panel:null;
+ }
+ function syncProfilePanel(){
+  if(!centralProfile||visitorTest)return;
+  const panel=activeProfilePanel();if(!panel)return;
+  const detail=[...panel.querySelectorAll('p')].find(n=>n.textContent.includes('salvo apenas neste navegador'));
+  if(detail)detail.textContent='Cadastro verificado.';
+  if(panel.querySelector('[data-dpi-signout]'))return;
+  const b=document.createElement('button');b.type='button';b.className='btn secondary';b.dataset.dpiSignout='true';b.textContent='SAIR DO CADASTRO';
+  b.onclick=async()=>{
+   if(b.disabled)return;
+   b.disabled=true;b.textContent='Saindo…';
+   try{
+    const result=await centralApi({action:'logout'});if(result?.ok!==true)throw Error('Saída não confirmada');
+    centralProfile=null;centralPending=false;centralPendingEmail='';centralRecovered=false;otpSent=false;otpField.value='';visitorTest=false;
+    for(const storage of [root.localStorage,root.sessionStorage]){
+     try{for(const key of [profileKey,draftKey,guestSessionKey])storage.removeItem(key)}catch{}
+    }
+    for(const id of ['rn','rc','remail','rwhatsapp','rphone','rcrmv','ruf']){const field=document.getElementById(id);if(field)field.value='';}
+    if(consentInput)consentInput.checked=false;
+    root._dpiMatchedProfile=null;
+    centralFeedback('');centralNotice();root.showHome();
+   }catch{b.disabled=false;b.textContent='Não foi possível sair. Tente novamente.'}
+  };
+  panel.append(b);
+ }
+ // The navigation layer may redraw the panel independently of the original profile function.
+ const internal=document.getElementById('internal');
+ if(internal&&typeof root.MutationObserver==='function')new root.MutationObserver(syncProfilePanel).observe(internal,{childList:true,subtree:true});
  function trimProfileDetails(){
-  const current=savedProfile();
+  const current=centralProfile||savedProfile();
   if(!current)return;
   const detail=[...document.querySelectorAll('#internal .panel p')].find(node=>node.textContent.includes('E-mail:'));
   if(!detail)return;

@@ -117,3 +117,10 @@ test('número sem DDD retorna orientação explícita e não registra',async()=>
  const res=response();await createHandler(db,{})(request({action:'complete',profile:{...valid,whatsapp:'999999999'}}),res);
  assert.equal(res.code,400);assert.match(res.data.message,/DDD/);assert.equal(writes,0);
 });
+
+
+test('sair revoga a sessão e expira o cookie sem modificar o perfil',async()=>{
+ let loggedOut=0;const db=mocked({logout:async()=>{loggedOut++},setCookie:store.setCookie,register:async()=>{throw Error('não deve registrar')},updateProfile:async()=>{throw Error('não deve editar')}});
+ const res=response();await createHandler(db,{})(request({action:'logout'}),res);
+ assert.equal(res.code,200);assert.deepEqual(res.data,{ok:true});assert.equal(loggedOut,1);assert.match(res.headers['Set-Cookie'],/Max-Age=0/);
+});
