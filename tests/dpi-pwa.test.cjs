@@ -26,7 +26,7 @@ test('release endpoint exposes only valid build fingerprint and prevents cache',
   try{process.env.VERCEL_GIT_COMMIT_SHA='a'.repeat(40);assert.deepEqual(handler({method:'GET'},res),{release:'a'.repeat(40)});assert.match(headers['Cache-Control'],/no-store/);process.env.VERCEL_GIT_COMMIT_SHA='invalid';assert.deepEqual(handler({method:'GET'},res),{release:null});handler({method:'POST'},res);assert.equal(res.code,405);}finally{if(previous===undefined)delete process.env.VERCEL_GIT_COMMIT_SHA;else process.env.VERCEL_GIT_COMMIT_SHA=previous}
 });
 test('install UI follows registration once, uses native prompt and hides after install',async()=>{
- const events={},nodes=new Map(),storage=new Map();let prompted=0,registered=0;
+ const events={},nodes=new Map(),storage=new Map();let prompted=0,registered=0,opened='',copied='';
  class Node{
   constructor(tag){this.tag=tag;this.children=[];this.style={};this.dataset={};this.handlers={};this.textContent=''}
   append(...children){for(const n of children){n.parent=this;this.children.push(n);if(n.id)nodes.set(n.id,n)}}
@@ -38,17 +38,24 @@ test('install UI follows registration once, uses native prompt and hides after i
  }
  const head=new Node('head'),body=new Node('body'),panel=new Node('div'),edit=new Node('button');edit.textContent='EDITAR PERFIL';panel.append(edit);
  const doc={head,body,visibilityState:'visible',createElement:t=>new Node(t),getElementById:id=>id==='internal'?panel:nodes.get(id),querySelector:s=>s==='#internal .panel'?panel:null,addEventListener(){}};
- const window={matchMedia:()=>({matches:false}),addEventListener:(n,fn)=>events[n]=fn,isSecureContext:true,setInterval(){},alert(){},confirm:()=>false};
- const navigator={userAgent:'Android',serviceWorker:{register:async()=>{registered++}}};
+ const window={matchMedia:()=>({matches:false}),addEventListener:(n,fn)=>events[n]=fn,isSecureContext:true,setInterval(){},alert(){throw Error('Unexpected alert')},confirm:()=>false,location:{origin:'https://test.example',href:'https://test.example/game?email=private',assign:url=>opened=url}};
+ const navigator={userAgent:'Android',clipboard:{writeText:async url=>{copied=url}},serviceWorker:{register:async()=>{registered++}}};
  let release='a'.repeat(40);
- vm.runInNewContext(read('assets/dpi-pwa.js'),{window,document:doc,navigator,MutationObserver:class{observe(){}},sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},fetch:async()=>({ok:true,json:async()=>({release})})});
+ vm.runInNewContext(read('assets/dpi-pwa.js'),{window,document:doc,navigator,URL,MutationObserver:class{observe(){}},sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},fetch:async()=>({ok:true,json:async()=>({release})})});
  await new Promise(setImmediate);
  assert.equal(registered,1);assert.ok(panel.querySelector('[data-dpi-pwa-install]'));assert.ok(head.children.some(n=>n.rel==='manifest'));
  events['dpi:registration-saved']();assert.ok(nodes.get('dpi-install-offer'));
  const offer=nodes.get('dpi-install-offer');offer.children[1].children[1].handlers.click();assert.equal(nodes.has('dpi-install-offer'),false);
  events['dpi:registration-saved']();assert.equal(nodes.has('dpi-install-offer'),false);
+ await panel.querySelector('[data-dpi-pwa-install]').handlers.click();
+ const help=nodes.get('dpi-install-help'); assert.ok(help);
+ assert.match(opened,/^intent:\/\/test\.example\/dpi-home\?instalar=1#Intent;/);
+ assert.ok(!opened.includes('package=') && !opened.includes('private'));
+ await help.children[1].children.find(n=>n.textContent==='Copiar link').handlers.click();
+ assert.equal(copied,'https://test.example/dpi-home?instalar=1');
  events.beforeinstallprompt({preventDefault(){},prompt:async()=>{prompted++},userChoice:Promise.resolve({outcome:'accepted'})});
- await panel.querySelector('[data-dpi-pwa-install]').handlers.click();assert.equal(prompted,1);
+ assert.equal(help.children[1].children[0].textContent,'Instalar agora');
+ await help.children[1].children[0].handlers.click();assert.equal(prompted,1);
  events.appinstalled();assert.equal(panel.querySelector('[data-dpi-pwa-install]'),undefined);
  release='b'.repeat(40);await events.pageshow();assert.ok(nodes.get('dpi-update-offer'));
 });
