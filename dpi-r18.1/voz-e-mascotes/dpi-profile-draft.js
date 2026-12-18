@@ -4,6 +4,9 @@
  const api=factory();
  const integration=document.createElement('script');integration.src='/assets/dpi-approved-rounds.js';integration.async=false;document.body.append(integration);
  const form=document.getElementById('register');if(!form)return;
+ const pwaScript=document.createElement('script');pwaScript.src='/assets/dpi-pwa.js';pwaScript.async=false;document.body.append(pwaScript);
+ function offerPwa(){root.dpiPwaOfferPending=true;root.dispatchEvent(new Event('dpi:registration-saved'));}
+
  const saveButton=form.querySelector('button[onclick="saveProfile()"]');
  const rememberLabel=document.createElement('label');
  rememberLabel.innerHTML='<input type="checkbox" checked> Salvar meus dados neste navegador';
@@ -142,10 +145,10 @@
  async function centralSave(){
   if(busy)return;centralBusy(true,centralRecovered?'Continuando…':centralProfile||centralPending?'Salvando…':otpSent?'Confirmando código…':'Enviando código…');
   try{
-   if(centralRecovered){centralRecovered=false;centralNotice();centralFeedback('');root.continueAsGuest?.();return;}
+   if(centralRecovered){centralRecovered=false;centralNotice();centralFeedback('');root.continueAsGuest?.();offerPwa();return;}
    if(centralProfile||centralPending){
     const result=await centralApi({action:centralProfile?'update':'complete',profile:readFields(),remember:remember.checked});
-    saveCentralProfile(result.profile);centralFeedback('');root.continueAsGuest?.();return;
+    saveCentralProfile(result.profile);centralFeedback('');root.continueAsGuest?.();offerPwa();return;
    }
    if(!otpSent){await sendCode();return;}
    const email=document.getElementById('remail')?.value.trim();
@@ -153,7 +156,7 @@
    otpField.value='';otpSent=false;
    if(result.profile){saveCentralProfile(result.profile);centralRecovered=true;restoreVerifiedFields(result.profile);centralFeedback('Acesso recuperado com sucesso.');return;}
    centralPending=!!result.needsProfile;centralPendingEmail=result.pendingEmail||'';centralNotice();
-   if(centralPending){centralFeedback('E-mail confirmado. Agora confira seus dados e salve o cadastro.');if(readFields().name&&readFields().cat){try{const completed=await centralApi({action:'complete',profile:readFields(),remember:remember.checked});saveCentralProfile(completed.profile);centralFeedback('');root.continueAsGuest?.()}catch(e){centralFeedback(e.message)}}}
+   if(centralPending){centralFeedback('E-mail confirmado. Agora confira seus dados e salve o cadastro.');if(readFields().name&&readFields().cat){try{const completed=await centralApi({action:'complete',profile:readFields(),remember:remember.checked});saveCentralProfile(completed.profile);centralFeedback('');root.continueAsGuest?.();offerPwa()}catch(e){centralFeedback(e.message)}}}
   }catch(e){centralFeedback(e.message)}
   finally{centralBusy(false)}
  }
@@ -217,7 +220,7 @@
    store.save();
   }catch{if(error)error.textContent='Não foi possível salvar o perfil neste navegador.';return}
   if(error)error.textContent='';
-  root.continueAsGuest?.();
+  root.continueAsGuest?.();offerPwa();
  };
  function parseCrmv(raw){
   const value=String(raw||'').trim().toUpperCase().replace(/^CRMV\s*/,'');
@@ -339,3 +342,4 @@
  }}
  return{createStore};
 });
+
