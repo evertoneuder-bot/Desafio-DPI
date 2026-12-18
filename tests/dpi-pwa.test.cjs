@@ -49,12 +49,12 @@ test('install UI follows registration once, uses native prompt and hides after i
  events['dpi:registration-saved']();assert.equal(nodes.has('dpi-install-offer'),false);
  await panel.querySelector('[data-dpi-pwa-install]').handlers.click();
  const help=nodes.get('dpi-install-help'); assert.ok(help);
- assert.match(opened,/^intent:\/\/test\.example\/dpi-home\?instalar=1#Intent;/);
- assert.ok(!opened.includes('package=') && !opened.includes('private'));
- await help.children[1].children.find(n=>n.textContent==='Copiar link').handlers.click();
- assert.equal(copied,'https://test.example/dpi-home?instalar=1');
+ assert.equal(opened,'');assert.equal(copied,'');
+ assert.equal(help.children[1].children[0].hidden,true);
+ assert.equal(help.children[1].children[1].textContent,'Continuar jogando');
+ assert.match(help.children[0].textContent,/ainda não foi disponibilizada/);
  events.beforeinstallprompt({preventDefault(){},prompt:async()=>{prompted++},userChoice:Promise.resolve({outcome:'accepted'})});
- assert.equal(help.children[1].children[0].textContent,'Instalar agora');
+ assert.equal(help.children[1].children[0].textContent,'Instalar na tela inicial');assert.equal(help.children[1].children[0].hidden,false);
  await help.children[1].children[0].handlers.click();assert.equal(prompted,1);
  events.appinstalled();assert.equal(panel.querySelector('[data-dpi-pwa-install]'),undefined);
  release='b'.repeat(40);await events.pageshow();assert.ok(nodes.get('dpi-update-offer'));

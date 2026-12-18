@@ -5,6 +5,9 @@
   const installed = () => window.matchMedia('(display-mode: standalone)').matches ||
     navigator.standalone === true || installedDuringVisit;
   let installedDuringVisit = false, deferredPrompt = null, baseline = null, checking = false;
+  let diagnostic = null;
+  const diagnostics = {manifest:'Verificando',worker:'Verificando',native:'Ainda não disponibilizada'};
+  function report(key,value) {diagnostics[key]=value;if(diagnostic)diagnostic.textContent=Object.entries(diagnostics).map(([k,v])=>k+': '+v).join(' | ');}
   function link(rel, href) {
     if (document.head.querySelector('link[rel="' + rel + '"]')) return;
     const node = document.createElement('link'); node.rel = rel; node.href = href; document.head.append(node);
@@ -12,7 +15,6 @@
   link('manifest', '/manifest.webmanifest');
   link('apple-touch-icon', '/assets/dpi-icon-180.png');
   const ua = navigator.userAgent || '';
-  const android = /Android/i.test(ua);
   const ios = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   function notice(id, message, actionText, action) {
     if (document.getElementById(id)) return;
@@ -38,71 +40,26 @@
       } catch { /* fallback instructions */ }
     }
     showInstallHelp();
-    if (android && !arrivedForInstall()) openForInstall();
-  }
-  // Use the same official/preview origin; never carry authentication or profile data in the URL.
-  function installUrl() {
-    const url = new URL('/dpi-home', window.location.origin);
-    url.searchParams.set('instalar','1');
-    return url;
   }
   function arrivedForInstall() {
     try { return new URL(window.location.href).searchParams.get('instalar') === '1'; }
     catch { return false; }
   }
-  function openForInstall() {
-    const url = installUrl();
-    // An Android VIEW intent asks the OS to open the HTTPS page using an available browser.
-    // No specific browser/package, and no attempt to bypass an app's navigation policy.
-    const intent = 'intent://' + url.host + url.pathname + url.search +
-      '#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url=' +
-      encodeURIComponent(url.href) + ';end';
-    try { window.location.assign(intent); } catch { /* copy link remains available */ }
-  }
   function showInstallHelp() {
-    if (installed()) return;
-    const old = document.getElementById('dpi-install-help');
-    if (old) return;
+    if (installed() || document.getElementById('dpi-install-help')) return;
     document.getElementById('dpi-install-offer')?.remove();
-    const handoff = arrivedForInstall();
     const message = ios
-      ? 'Toque em Compartilhar e em Adicionar à Tela de Início. Se essa opção não aparecer, copie o link e abra-o no navegador do celular.'
-      : android
-        ? (handoff ? 'Toque em ⋮ e escolha Instalar aplicativo ou Adicionar à tela inicial.' : 'Continuando a instalação. Se nada acontecer, toque em Abrir para instalar.')
-        : 'Use a opção Instalar aplicativo ou Adicionar à tela inicial no menu do navegador.';
-    const help = notice('dpi-install-help',message,'Instalar agora',() => {
-      if (deferredPrompt) { help.box.remove(); return install(); }
-      if (android && !handoff) openForInstall();
+      ? 'Se a opção estiver disponível no menu Compartilhar, escolha Adicionar à Tela de Início. Caso contrário, continue jogando normalmente.'
+      : 'A instalação na tela inicial ainda não foi disponibilizada por este navegador. Você pode continuar jogando normalmente.';
+    const help = notice('dpi-install-help',message,'Instalar na tela inicial',() => {
+      if (deferredPrompt) {help.box.remove();return install();}
     });
     if (!help) return;
-    help.btn.textContent = deferredPrompt ? 'Instalar agora' : 'Abrir para instalar';
-    help.btn.hidden = !deferredPrompt && (!android || handoff);
-    if (help.btn.hidden) help.btn.style.display='none';
-    const copy = document.createElement('button');
-    copy.type='button'; copy.textContent='Copiar link';
-    Object.assign(copy.style,{font:'inherit',padding:'8px 12px',borderRadius:'8px',cursor:'pointer',border:'1px solid #73d83d',color:'#fff',background:'transparent'});
-    const feedback = document.createElement('p'); feedback.setAttribute('aria-live','polite'); feedback.style.margin='8px 0 0';
-    copy.addEventListener('click', async () => {
-      const url = installUrl().href;
-      try {
-        await navigator.clipboard.writeText(url);
-        feedback.textContent = 'Link copiado. Cole-o no navegador do celular.';
-      } catch {
-        if (!help.box.querySelector('[data-dpi-install-link]')) {
-          const input = document.createElement('input');
-          input.type='text'; input.readOnly=true; input.value=url; input.dataset.dpiInstallLink='true';
-          input.setAttribute('aria-label','Link do Desafio DPI');
-          Object.assign(input.style,{width:'100%',boxSizing:'border-box',marginTop:'8px'});
-          help.box.append(input);input.focus();input.select();
-        }
-        feedback.textContent = 'Selecione e copie o link abaixo.';
-      }
-    });
-    help.row.append(copy);help.box.append(feedback);
-    // Upgrade immediately if the browser subsequently makes the native prompt available.
-    help.box.dpiNativeReady = () => {
-      help.btn.hidden=false;help.btn.style.display='';help.btn.textContent='Instalar agora';
-      help.text.textContent='Tudo pronto! Toque em Instalar agora e confirme.';
+    help.close.textContent='Continuar jogando';
+    help.btn.hidden=true;help.btn.style.display='none';
+    help.box.dpiNativeReady=()=>{
+      help.btn.hidden=false;help.btn.style.display='';
+      help.text.textContent='Tudo pronto! Instale o Desafio DPI na tela inicial.';
     };
     if (deferredPrompt) help.box.dpiNativeReady();
   }
@@ -114,7 +71,7 @@
     if (existing || ![...panel.querySelectorAll('button')].some(b => b.textContent.trim() === 'EDITAR PERFIL')) return;
     const button = document.createElement('button');
     button.type = 'button'; button.className = 'btn secondary'; button.dataset.dpiPwaInstall = 'true';
-    button.textContent = 'INSTALAR APLICATIVO'; button.addEventListener('click', install); panel.append(button);
+    button.textContent = 'INSTALAR NA TELA INICIAL'; button.addEventListener('click', install); panel.append(button);
   }
   function offer() {
     if (installed() || document.getElementById('dpi-install-help')) return;
@@ -122,17 +79,37 @@
       if (sessionStorage.getItem('dpiInstallOfferedV1')) return;
       sessionStorage.setItem('dpiInstallOfferedV1','1');
     } catch {}
-    notice('dpi-install-offer','Adicione o Desafio DPI à tela inicial para abrir como aplicativo.','Instalar aplicativo',install);
+    notice('dpi-install-offer','Adicione o Desafio DPI à tela inicial para abrir como aplicativo.','Instalar na tela inicial',install);
   }
-  window.addEventListener('beforeinstallprompt', event => {event.preventDefault(); deferredPrompt = event; syncProfile(); document.getElementById('dpi-install-help')?.dpiNativeReady?.();});
-  window.addEventListener('appinstalled', () => {installedDuringVisit = true; deferredPrompt = null; document.getElementById('dpi-install-offer')?.remove(); document.getElementById('dpi-install-help')?.remove(); syncProfile();});
+  window.addEventListener('beforeinstallprompt', event => {event.preventDefault(); deferredPrompt = event; report('native','Disponível'); syncProfile(); document.getElementById('dpi-install-help')?.dpiNativeReady?.();});
+  window.addEventListener('appinstalled', () => {installedDuringVisit = true; deferredPrompt = null; report('native','Instalado'); document.getElementById('dpi-install-offer')?.remove(); document.getElementById('dpi-install-help')?.remove(); syncProfile();});
   window.addEventListener('dpi:registration-saved', offer);
   const internal = document.getElementById('internal');
   if (internal) new MutationObserver(syncProfile).observe(internal,{childList:true,subtree:true});
   syncProfile();
   if (arrivedForInstall()) showInstallHelp();
   else if (window.dpiPwaOfferPending) offer();
-  if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('/dpi-sw.js',{scope:'/',updateViaCache:'none'}).catch(()=>{});
+  // Explicit diagnostic view, no telemetry and no account data.
+  try {
+    if (new URL(window.location.href).searchParams.get('diagnostico-instalacao')==='1') {
+      diagnostic=document.createElement('aside');diagnostic.id='dpi-install-diagnostic';
+      diagnostic.setAttribute('role','status');
+      Object.assign(diagnostic.style,{position:'fixed',top:'12px',left:'12px',right:'12px',padding:'12px',color:'#fff',background:'#031a2c',border:'1px solid #73d83d',zIndex:2147483001});
+      document.body.append(diagnostic);report('native',deferredPrompt?'Disponível':'Ainda não disponibilizada');
+      fetch('/manifest.webmanifest',{cache:'no-store'}).then(async r=>{
+        const mime=r.headers.get('content-type')||'';
+        if(!r.ok)throw Error('HTTP '+r.status);
+        const m=await r.json();
+        report('manifest','HTTP '+r.status+' '+mime+' | '+m.display+' | '+m.icons?.length+' ícones');
+      }).catch(e=>report('manifest','Falha: '+e.message));
+    }
+  } catch {}
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    navigator.serviceWorker.register('/dpi-sw.js',{scope:'/',updateViaCache:'none'}).then(reg=>{
+      report('worker','Registrado: '+(reg.active?.state||reg.installing?.state||reg.waiting?.state||'pendente'));
+      navigator.serviceWorker.ready?.then(()=>report('worker','Ativo'));
+    }).catch(e=>report('worker','Falha: '+e.name));
+  } else report('worker','Não disponível');
   // Reload only after an explicit action. No game state, storage or auth is reset by this script.
   async function checkRelease() {
     if (checking || document.visibilityState !== 'visible') return;
