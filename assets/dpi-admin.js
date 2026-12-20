@@ -3,13 +3,14 @@ const byId=id=>document.getElementById(id);
 const status=byId('status'), inbox=byId('inbox'), items=byId('items'), details=byId('details');
 const more=byId('more'), logout=byId('logout');
 let key='', cursor='', session=0;
+const authHeaders=()=>key?{Authorization:'Bearer '+key}:{};
 const playersSection=byId('players-section'),playersList=byId('players-list'),playersStatus=byId('players-status'),playersMore=byId('players-more');
 let playerOffset=0;
 
 async function api(query='',body){
   const response=await fetch('/api/dpi-admin'+query,{
     method:body?'POST':'GET',cache:'no-store',credentials:'same-origin',
-    headers:{Authorization:'Bearer '+key,...(body?{'Content-Type':'application/json'}:{})},
+    headers:{...authHeaders(),...(body?{'Content-Type':'application/json'}:{})},
     ...(body?{body:JSON.stringify(body)}:{})
   });
   const data=await response.json();
@@ -63,13 +64,27 @@ async function load(current,append=false){
   if(!append){items.replaceChildren();details.replaceChildren();}
   for(const file of page.files){
     const row=document.createElement('li');
-    row.textContent=file.name+' ';
-    if(file.appProperties.kind==='dpi-comment'){
+    const review=file.appProperties?.review;
+    const labels={pending:'Aguardando avaliação',accepted:'Aceito (privado)',rejected:'Recusado (privado)'};
+    row.textContent=file.name+' '+(file.appProperties?.kind==='dpi-comment'?'':(labels[review]||''))+(file.createdTime?' · '+new Date(file.createdTime).toLocaleString('pt-BR'):'')+(file.size?' · '+Math.ceil(Number(file.size)/1024)+' KB':'')+' ';
+    if(file.appProperties?.kind==='dpi-comment'){
       action(row,'Abrir comentário',active=>openComment(file.id,active));
     }else{
       if(/\.pdf$/i.test(file.name||'')){
         action(row,'Visualizar PDF',()=>openPrivatePdf(file.id));
         action(row,'Baixar PDF',()=>openPrivatePdf(file.id,true));
+      }else if(/\.zip$/i.test(file.name||'')){
+        action(row,'Baixar ZIP',()=>openPrivatePdf(file.id,true));
+      }
+      if(review==='pending'){
+        for(const [label,decision] of [['Aceitar','accept'],['Recusar','reject']]){
+          action(row,label,async active=>{
+            if(!confirm(label+' o material? Ele permanecerá privado e não será publicado automaticamente.'))return;
+            const result=await api('',{id:file.id,action:decision});
+            if(result.review!==(decision==='accept'?'accepted':'rejected'))throw Error('Avaliação não confirmada.');
+            if(active===session){await load(active);if(active===session)status.textContent='Avaliação registrada. O material continua privado.';}
+          });
+        }
       }
       action(row,'Mover para a lixeira',async active=>{
         if(!confirm('Mover este material recebido para a lixeira do Drive?'))return;
@@ -86,7 +101,7 @@ async function load(current,append=false){
 async function loadPlayers(current,append=false){
  if(!playersSection)return;
  try{
-  const response=await fetch('/api/dpi-player-admin?offset='+String(append?playerOffset:0),{credentials:'same-origin',cache:'no-store',headers:{Authorization:'Bearer '+key}});const data=await response.json();
+  const response=await fetch('/api/dpi-player-admin?offset='+String(append?playerOffset:0),{credentials:'same-origin',cache:'no-store',headers:authHeaders()});const data=await response.json();
   if(current!==session)return;
   if(!response.ok)throw Error(data.message||'Consulta indisponível.');
   if(!append)playersList.replaceChildren();
@@ -107,8 +122,11 @@ more.onclick=async()=>{
 };
 document.querySelector('form').onsubmit=async event=>{
   event.preventDefault();
-  const token=byId('token');
-  lock();key=token.value;token.value='';
+  const token=byId('token'), supplied=token.value;
+  token.value='';await enter(supplied);
+};
+async function enter(supplied=''){
+  lock();key=supplied;
   const current=session;
   let inboxOK=false,inboxError='';
   try{await load(current);inboxOK=true;}catch(error){inboxError=error.message;}
@@ -118,4 +136,14 @@ document.querySelector('form').onsubmit=async event=>{
   if(!inboxOK&&!playersOK){const message=playersStatus.textContent||inboxError;lock();status.textContent=message;return;}
   logout.hidden=false;
   if(!inboxOK){inbox.hidden=true;status.textContent='Comentários e materiais: '+inboxError;}
-};
+} 
+// A verified, configured administrator may use their existing player session.
+(async()=>{
+ const initial=session;
+ try{
+  const r=await fetch('/api/dpi-player',{cache:'no-store',credentials:'same-origin'});
+  if(!r.ok)return;
+  const data=await r.json();
+  if(data.canOpenAdmin===true&&initial===session)await enter();
+ }catch{}
+})();

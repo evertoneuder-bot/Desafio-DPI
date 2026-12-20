@@ -15,7 +15,9 @@
 </head>
 <body>
   <main>
-    <h1>Administração do Desafio DPI</h1>
+    <h1>Central Administrativa — Desafio DPI</h1>
+    <p><a href="/dpi-home" style="color:#f1fbff">Voltar ao Desafio DPI</a></p>
+    <p>Se seu perfil administrativo estiver conectado, o painel será aberto automaticamente. A chave administrativa continua disponível como alternativa.</p>
     <form>
       <label for="token">Chave administrativa</label>
       <input type="password" id="token" required minlength="32" maxlength="256" autocomplete="off">
@@ -31,6 +33,7 @@
     </section>
     <section id="inbox" hidden aria-label="Comentários e materiais recebidos">
       <h2>Comentários e materiais recebidos</h2>
+      <p>Aceitar ou recusar registra a avaliação privada. Nenhum arquivo é publicado automaticamente.</p>
       <ul id="items"></ul>
       <button id="more" hidden>Carregar mais</button>
       <article id="details" aria-live="polite"></article>

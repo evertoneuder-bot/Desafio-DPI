@@ -95,7 +95,7 @@
       const data=response.ok?await response.json():null;
       const existing=panel.querySelector('[data-dpi-admin-entry]');
       if(data?.canOpenAdmin!==true){existing?.remove();return;}
-      if(existing||!panel.isConnected||![...panel.querySelectorAll('button')].some(b=>b.textContent.trim()==='EDITAR PERFIL'))return;
+      if(existing||!panel.isConnected||document.querySelector('#internal .panel')!==panel||![...panel.querySelectorAll('button')].some(b=>b.textContent.trim()==='EDITAR PERFIL'))return;
       const b=document.createElement('button');b.type='button';b.className='btn secondary';b.dataset.dpiAdminEntry='true';b.textContent='CENTRAL ADMINISTRATIVA';
       b.addEventListener('click',()=>window.location.assign('/dpi-admin'));panel.append(b);
     } catch {panel.querySelector('[data-dpi-admin-entry]')?.remove();}

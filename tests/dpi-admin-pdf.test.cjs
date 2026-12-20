@@ -8,8 +8,8 @@ test('PDF buttons target private Drive links and never carry ADM credentials',()
  vm.runInContext(fs.readFileSync('assets/dpi-admin.js','utf8'),context);
  return vm.runInContext('load(0)',context).then(async()=>{
  const rows=elements.get('items').children;
- assert.deepEqual(rows[0].children.map(b=>b.textContent),['Visualizar PDF','Baixar PDF','Mover para a lixeira']);
- assert.deepEqual(rows[1].children.map(b=>b.textContent),['Mover para a lixeira']);
+ assert.deepEqual(rows[0].children.map(b=>b.textContent),['Visualizar PDF','Baixar PDF','Aceitar','Recusar','Mover para a lixeira']);
+ assert.deepEqual(rows[1].children.map(b=>b.textContent),['Baixar ZIP','Aceitar','Recusar','Mover para a lixeira']);
  assert.deepEqual(rows[2].children.map(b=>b.textContent),['Abrir comentário']);
  await rows[0].children[0].onclick();await rows[0].children[1].onclick();
  assert.deepEqual(clicks,[{href:'https://drive.google.com/file/d/private_id/view',target:'_blank',rel:'noopener noreferrer'},{href:'https://drive.google.com/uc?export=download&id=private_id',target:'_blank',rel:'noopener noreferrer'}]);
