@@ -47,6 +47,16 @@ async function openComment(id,current){
   }
 }
 
+function openPrivatePdf(id,download=false){
+  if(typeof id!=='string'||!/^[\w-]{1,200}$/.test(id))throw Error('Arquivo inválido.');
+  // Google Drive enforces the original private file permissions. Never attach the ADM key.
+  const link=document.createElement('a');
+  link.href=download?'https://drive.google.com/uc?export=download&id='+encodeURIComponent(id):
+    'https://drive.google.com/file/d/'+encodeURIComponent(id)+'/view';
+  link.target='_blank';link.rel='noopener noreferrer';
+  document.body.append(link);link.click();link.remove();
+}
+
 async function load(current,append=false){
   const page=await api(append?'?cursor='+encodeURIComponent(cursor):'');
   if(current!==session)return;
@@ -57,6 +67,10 @@ async function load(current,append=false){
     if(file.appProperties.kind==='dpi-comment'){
       action(row,'Abrir comentário',active=>openComment(file.id,active));
     }else{
+      if(/\.pdf$/i.test(file.name||'')){
+        action(row,'Visualizar PDF',()=>openPrivatePdf(file.id));
+        action(row,'Baixar PDF',()=>openPrivatePdf(file.id,true));
+      }
       action(row,'Mover para a lixeira',async active=>{
         if(!confirm('Mover este material recebido para a lixeira do Drive?'))return;
         await api('',{id:file.id,action:'trash'});

@@ -48,9 +48,12 @@
   function showInstallHelp() {
     if (installed() || document.getElementById('dpi-install-help')) return;
     document.getElementById('dpi-install-offer')?.remove();
+    const android = /Android/i.test(ua);
     const message = ios
-      ? 'Se a opção estiver disponível no menu Compartilhar, escolha Adicionar à Tela de Início. Caso contrário, continue jogando normalmente.'
-      : 'A instalação na tela inicial ainda não foi disponibilizada por este navegador. Você pode continuar jogando normalmente.';
+      ? 'No Safari, toque em Compartilhar e, se disponível, em Adicionar à Tela de Início.'
+      : android
+        ? 'A instalação automática ainda não foi disponibilizada. Abra o jogo no Chrome, toque nos três pontos e procure Instalar app ou Adicionar à tela inicial. Se não aparecer, continue jogando normalmente.'
+        : 'A instalação automática ainda não foi disponibilizada. No Chrome ou Edge, abra o menu de três pontos e procure Instalar página como app ou Aplicativos. No Windows, também pode criar um atalho para https://desafio.elx-vet.com.br/ na área de trabalho.';
     const help = notice('dpi-install-help',message,'Instalar na tela inicial',() => {
       if (deferredPrompt) {help.box.remove();return install();}
     });
