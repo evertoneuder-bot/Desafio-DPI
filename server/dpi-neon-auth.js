@@ -15,7 +15,7 @@ async function logSendRejection(response,base,origin){
 // Managed Better Auth REST endpoints; send and verify happen server-side.
 function makeProvider(fetcher=fetch,env=process.env){
  async function call(path,body,origin){
-  const base=new URL(env.NEON_AUTH_BASE_URL);
+  const base=new URL(env.VERCEL_ENV==='preview' && env.DPI_PREVIEW_AUTH_BASE_URL ? env.DPI_PREVIEW_AUTH_BASE_URL : env.NEON_AUTH_BASE_URL);
   if(base.protocol!=='https:'||base.username||base.password||base.search||base.hash)throw Error('auth config');
   const r=await fetcher(base.href.replace(/\/$/,'')+path,{method:'POST',headers:{'Content-Type':'application/json','Origin':origin},body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(12000)});
   if(!r.ok){if(path==='/email-otp/send-verification-otp')await logSendRejection(r,base,origin);return null;}
