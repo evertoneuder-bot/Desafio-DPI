@@ -9,7 +9,9 @@ function createHandler(store=db,provider=makeProvider()){
    if(req.method==='GET'){
     const profile=await store.lookup(req);
     const pending=profile?null:await store.pending(req);
-    return reply(res,200,{enabled:true,profile,needsProfile:!!pending,pendingEmail:pending?.email||null});
+    const adminId=process.env.DPI_ADMIN_PLAYER_ID;
+    const canOpenAdmin=!!(profile&&adminId&&String(profile.id)===adminId&&profile.emailVerified===true);
+    return reply(res,200,{enabled:true,profile,needsProfile:!!pending,pendingEmail:pending?.email||null,canOpenAdmin});
    }
    if(req.method!=='POST')return reply(res,405,{message:'Método não permitido.'});
    if(!validOrigin(req))return reply(res,403,{message:'Origem não autorizada.'});
