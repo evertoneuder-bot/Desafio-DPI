@@ -86,10 +86,26 @@
     }
   }
   function syncRegistration(){syncAccess(document.querySelector('#register .modalbox'));}
+  const adminChecks = new WeakSet();
+  async function syncAdmin(panel) {
+    if(adminChecks.has(panel))return;
+    adminChecks.add(panel);
+    try {
+      const response=await fetch('/api/dpi-player',{cache:'no-store',credentials:'same-origin'});
+      const data=response.ok?await response.json():null;
+      const existing=panel.querySelector('[data-dpi-admin-entry]');
+      if(data?.canOpenAdmin!==true){existing?.remove();return;}
+      if(existing||!panel.isConnected||![...panel.querySelectorAll('button')].some(b=>b.textContent.trim()==='EDITAR PERFIL'))return;
+      const b=document.createElement('button');b.type='button';b.className='btn secondary';b.dataset.dpiAdminEntry='true';b.textContent='CENTRAL ADMINISTRATIVA';
+      b.addEventListener('click',()=>window.location.assign('/dpi-admin'));panel.append(b);
+    } catch {panel.querySelector('[data-dpi-admin-entry]')?.remove();}
+    finally {adminChecks.delete(panel);}
+  }
   function syncProfile() {
     const panel = document.querySelector('#internal .panel');
     if (!panel || ![...panel.querySelectorAll('button')].some(b => b.textContent.trim() === 'EDITAR PERFIL')) return;
     syncAccess(panel);
+    void syncAdmin(panel);
   }
   function offer() {
     if (installed() || document.getElementById('dpi-install-help')) return;
