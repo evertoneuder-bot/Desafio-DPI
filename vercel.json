@@ -39,7 +39,40 @@
           "value": "no-cache"
         }
       ]
+    },
+    {
+      "source": "/Desafio-DPI.url",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/internet-shortcut"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"Desafio-DPI.url\""
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/Desafio-DPI-Homologacao.url",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/internet-shortcut"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"Desafio-DPI.url\""
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
     }
   ]
 }
-

@@ -69,7 +69,7 @@
     if (deferredPrompt) help.box.dpiNativeReady();
   }
   function shortcutLink() {
-    const a=document.createElement('a');a.href='/Desafio-DPI.url';a.download='Desafio-DPI.url';
+    const a=document.createElement('a');a.href=window.location.origin==='https://desafio-dpi-veterinario-v40-previe-git-0c5d76-evertoneuder-6390.vercel.app' ? '/Desafio-DPI-Homologacao.url' : '/Desafio-DPI.url';a.download='Desafio-DPI.url';
     a.className='btn secondary';a.dataset.dpiPwaShortcut='true';a.textContent='Salvar na área de trabalho';
     Object.assign(a.style,{display:'block',boxSizing:'border-box',textAlign:'center',textDecoration:'none',color:'#fff'});
     return a;
