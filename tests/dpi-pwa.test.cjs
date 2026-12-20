@@ -44,14 +44,8 @@ test('install UI follows registration once, uses native prompt and hides after i
  vm.runInNewContext(read('assets/dpi-pwa.js'),{window,document:doc,navigator,URL,MutationObserver:class{observe(){}},sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},fetch:async()=>({ok:true,json:async()=>({release})})});
  await new Promise(setImmediate);
  assert.equal(registered,1);assert.ok(panel.querySelector('[data-dpi-pwa-install]'));assert.ok(head.children.some(n=>n.rel==='manifest'));
- assert.ok(register.querySelector('[data-dpi-pwa-install]'));assert.ok(register.querySelector('[data-dpi-pwa-share]'));
+ assert.ok(register.querySelector('[data-dpi-pwa-install]'));assert.equal(register.querySelector('[data-dpi-pwa-share]'),undefined);
  assert.equal(register.querySelector('[data-dpi-pwa-shortcut]'),undefined);
- await register.querySelector('[data-dpi-pwa-share]').handlers.click();
- const share=nodes.get('dpi-share-access');assert.ok(share);
- assert.ok(share.children[1].children.some(n=>n.textContent==='WhatsApp'&&decodeURIComponent(n.href).includes('https://desafio.elx-vet.com.br/')));
- assert.ok(share.children[1].children.some(n=>n.textContent==='E-mail'&&decodeURIComponent(n.href).includes('https://desafio.elx-vet.com.br/')));
- await share.children[1].children[0].handlers.click();assert.equal(copied,'https://desafio.elx-vet.com.br/');copied='';
- share.children[1].children[1].handlers.click();
  events['dpi:registration-saved']();assert.ok(nodes.get('dpi-install-offer'));
  const offer=nodes.get('dpi-install-offer');offer.children[1].children[1].handlers.click();assert.equal(nodes.has('dpi-install-offer'),false);
  events['dpi:registration-saved']();assert.equal(nodes.has('dpi-install-offer'),false);
@@ -64,10 +58,10 @@ test('install UI follows registration once, uses native prompt and hides after i
  events.beforeinstallprompt({preventDefault(){},prompt:async()=>{prompted++},userChoice:Promise.resolve({outcome:'accepted'})});
  assert.equal(help.children[1].children[0].textContent,'Instalar na tela inicial');assert.equal(help.children[1].children[0].hidden,false);
  await help.children[1].children[0].handlers.click();assert.equal(prompted,1);
- events.appinstalled();assert.equal(panel.querySelector('[data-dpi-pwa-install]'),undefined);assert.equal(register.querySelector('[data-dpi-pwa-install]'),undefined);assert.ok(register.querySelector('[data-dpi-pwa-share]'));
+ events.appinstalled();assert.equal(panel.querySelector('[data-dpi-pwa-install]'),undefined);assert.equal(register.querySelector('[data-dpi-pwa-install]'),undefined);assert.equal(register.querySelector('[data-dpi-pwa-share]'),undefined);
  release='b'.repeat(40);await events.pageshow();assert.ok(nodes.get('dpi-update-offer'));
 });
-test('Windows shortcut and sharing exist before registration; only the public official URL is used',async()=>{
+test('Windows uses a single install control with official shortcut fallback',async()=>{
  const events={},nodes=new Map(),shared=[];
  class Node{
   constructor(tag){this.tag=tag;this.children=[];this.style={};this.dataset={};this.handlers={};this.textContent=''}
@@ -81,13 +75,8 @@ test('Windows shortcut and sharing exist before registration; only the public of
  const window={matchMedia:()=>({matches:false}),addEventListener:(n,fn)=>events[n]=fn,isSecureContext:true,setInterval(){},location:{origin:'https://preview.example',href:'https://preview.example/game?email=private'}};
  const navigator={userAgent:'Mozilla Windows NT 10.0',platform:'Win32',share:async data=>shared.push(data)};
  vm.runInNewContext(read('assets/dpi-pwa.js'),{window,document,navigator,URL,fetch:async()=>({ok:false})});
- const shortcut=register.querySelector('[data-dpi-pwa-shortcut]');assert.ok(shortcut);assert.equal(shortcut.href,'/Desafio-DPI.url');assert.equal(shortcut.download,'Desafio-DPI.url');
+ assert.ok(register.querySelector('[data-dpi-pwa-install]'));assert.equal(register.querySelector('[data-dpi-pwa-shortcut]'),undefined);assert.equal(register.querySelector('[data-dpi-pwa-share]'),undefined);
  assert.equal(read('Desafio-DPI.url'),'[InternetShortcut]\nURL=https://desafio.elx-vet.com.br/\n');
- await register.querySelector('[data-dpi-pwa-share]').handlers.click();
- const share=nodes.get('dpi-share-access');const send=share.children[1].children.find(n=>n.textContent==='Enviar link');assert.ok(send);await send.handlers.click();
- assert.equal(shared.length,1);assert.equal(shared[0].url,'https://desafio.elx-vet.com.br/');
- assert.ok(share.children[1].children.every(n=>!String(n.href||'').includes('private')&&!String(n.href||'').includes('preview.example')));
- await share.children[1].children[0].handlers.click();assert.match(share.children[0].textContent,/Copie o endereço: https:\/\/desafio\.elx-vet\.com\.br\//);
  await register.querySelector('[data-dpi-pwa-install]').handlers.click();
  const help=nodes.get('dpi-install-help');assert.ok(help.children[1].children.some(n=>n.download==='Desafio-DPI.url'));
 });
