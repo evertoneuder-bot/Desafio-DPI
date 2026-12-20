@@ -18,7 +18,6 @@
   const ios = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const android = /Android/i.test(ua);
   const windows = !android && !ios && /Windows|Win32/i.test(ua+' '+(navigator.platform||''));
-  const officialUrl = 'https://desafio.elx-vet.com.br/';
   function notice(id, message, actionText, action) {
     if (document.getElementById(id)) return;
     const box = document.createElement('aside'); box.id = id; box.setAttribute('role', 'status');
@@ -71,43 +70,20 @@
   }
   function shortcutLink() {
     const a=document.createElement('a');a.href='/Desafio-DPI.url';a.download='Desafio-DPI.url';
-    a.className='btn secondary';a.dataset.dpiPwaShortcut='true';a.textContent='BAIXAR ATALHO (WINDOWS)';
-    Object.assign(a.style,{display:'block',boxSizing:'border-box',textAlign:'center',textDecoration:'none'});
+    a.className='btn secondary';a.dataset.dpiPwaShortcut='true';a.textContent='Salvar na área de trabalho';
+    Object.assign(a.style,{display:'block',boxSizing:'border-box',textAlign:'center',textDecoration:'none',color:'#fff'});
     return a;
-  }
-  function showShare() {
-    const share=notice('dpi-share-access','Compartilhe o endereço oficial: '+officialUrl,'Copiar link',async()=>{
-      try {await navigator.clipboard.writeText(officialUrl);share.text.textContent='Link oficial copiado.';}
-      catch {share.text.textContent='Copie o endereço: '+officialUrl;}
-    });
-    if(!share)return;
-    share.close.textContent='Fechar';
-    const message='Conheça o Desafio DPI — EL-X VET: '+officialUrl;
-    for(const [label,href] of [['WhatsApp','https://wa.me/?text='+encodeURIComponent(message)],['E-mail','mailto:?subject='+encodeURIComponent('Desafio DPI — EL-X VET')+'&body='+encodeURIComponent(message)]]) {
-      const a=document.createElement('a');a.href=href;a.textContent=label;
-      if(label==='WhatsApp'){a.target='_blank';a.rel='noopener noreferrer';}
-      Object.assign(a.style,{font:'inherit',padding:'8px 12px',borderRadius:'8px',border:'1px solid #73d83d',color:'#fff',textDecoration:'none'});
-      share.row.append(a);
-    }
-    if(typeof navigator.share==='function') {
-      const b=document.createElement('button');b.type='button';b.textContent='Enviar link';
-      Object.assign(b.style,{font:'inherit',padding:'8px 12px',borderRadius:'8px',border:'1px solid #73d83d',background:'transparent',color:'#fff'});
-      b.addEventListener('click',async()=>{try{await navigator.share({title:'Desafio DPI — EL-X VET',url:officialUrl});}catch{/* retain the other explicit choices */}});share.row.append(b);
-    }
   }
   function syncAccess(panel) {
     if(!panel)return;
-    if(!panel.querySelector('[data-dpi-pwa-share]')) {
-      const b=document.createElement('button');b.type='button';b.className='btn secondary';b.dataset.dpiPwaShare='true';
-      b.textContent='COMPARTILHAR LINK';b.addEventListener('click',showShare);panel.append(b);
-    }
+    panel.querySelector('[data-dpi-pwa-share]')?.remove();
+    panel.querySelector('[data-dpi-pwa-shortcut]')?.remove();
     const existing=panel.querySelector('[data-dpi-pwa-install]');
     if(installed())existing?.remove();
     else if(!existing) {
       const b=document.createElement('button');b.type='button';b.className='btn secondary';b.dataset.dpiPwaInstall='true';
       b.textContent='INSTALAR NA TELA INICIAL';b.addEventListener('click',install);panel.append(b);
     }
-    if(windows&&!panel.querySelector('[data-dpi-pwa-shortcut]'))panel.append(shortcutLink());
   }
   function syncRegistration(){syncAccess(document.querySelector('#register .modalbox'));}
   function syncProfile() {
