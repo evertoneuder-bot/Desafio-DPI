@@ -34,7 +34,9 @@ test('one click places a single X, with the hint kept out of the question screen
 test('a miss allows retry, and a hit shows and narrates the explanation', () => {
   const mark = source.slice(source.indexOf('function markHotspot('), source.indexOf('function nextHotspot('));
   assert.match(mark, /lastHotspot = hit \? \{ hit \} : null/);
-  assert.match(mark, /Próxima|next\.disabled = voiceOn \|\| !hit/);
+  // fb551ea permits moving on during narration, so only a miss disables Next.
+  assert.match(mark, /next\.disabled = !hit/);
+  assert.doesNotMatch(mark, /next\.disabled = voiceOn/);
   assert.match(mark, /Entenda o achado/);
   assert.match(mark, /speak\?\.\(explanation\)/);
   assert.doesNotMatch(mark, /dpiReadQuestion/);

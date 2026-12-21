@@ -48,8 +48,12 @@ test('Plantão correctness follows displayed answer text after option reordering
 });
 
 test('short thematic rounds report their actual completed decision count',async()=>{
- for(const [track,count] of [['cranio',4],['pelve',9]]){
+ for(const [track,count] of [['cranio',4],['pelve',8]]){
   const f=fixture();f.run(`BANK=BANK.filter(q=>CASE_TRACKS['${track}'].match.test(caseNormalize(q.tema+' '+q.subtema)));caseStart('${track}')`);
+  // The restricted fixture excludes shared fundamentals and keeps distinct answers only.
+  const distinct=f.run('new Set(BANK.map(q=>caseNormalize(q.resposta_correta_extenso||q.id))).size');
+  assert.equal(distinct,count);
+  assert.equal(f.c.window._caseDeck.length,count);
   for(let i=0;i<count;i++){await f.run('caseStep(window._caseCorrectIndex)');f.run('caseRender()');}
   assert.match(f.body(),new RegExp('Você concluiu as '+count+' decisões'));
   assert.doesNotMatch(f.body(),/Você concluiu as 12 decisões/);

@@ -12,7 +12,9 @@ test('entrega DPI é individual e não contém rotas ou logos de outras áreas',
   assert.match(fs.readFileSync(path.join(root,'index.html'),'utf8'),/new URL\('\/dpi-home\.html'/);
   const app = fs.readFileSync(path.join(root,'dpi-home.html'),'utf8');
   assert.match(app,/EL-X VET/);
-  assert.match(app,/DESAFIO DPI/);
+  // The approved branding uses SVG lettering with accessible text, not a text span.
+  assert.match(app,/<img class="dpi-brand-title" src="\.\/assets\/dpi-lettering-aprovado\.svg" alt="Desafio DPI">/);
+  assert.match(fs.readFileSync(path.join(root,'assets/dpi-lettering-aprovado.svg'),'utf8'),/<title id="title">Desafio DPI<\/title>/);
   assert.doesNotMatch(app,/HSL|HSR|Helder Soares|direito-audiencia/i);
   const runtime = fs.readFileSync(path.join(root,'dpi-r18.1/ABRA-ESTA-PREVIA.html'),'utf8');
   assert.doesNotMatch(runtime,/Helder Soares Advocacia/);
