@@ -345,3 +345,6 @@ RECUPERE → VERIFIQUE → INVESTIGUE → RESOLVA → EXECUTE → VALIDE → ENT
 A decisão final permanece exclusivamente com Euder.
 
 Registro adicional de continuidade: Euder autorizou expressamente a publicação e solicitou substituir/cancelar links provisórios desatualizados, preservando domínio oficial e rollback. A conferência final de produção e o encerramento da revisão de links devem ser verificados em fontes originais; não declarar conclusão sem evidência. Não repetir homologação já comprovada sem motivo técnico.
+
+### Política transversal de créditos — 20/12/2026
+Priorizar recursos sem consumo adicional de créditos. Antes de utilizar créditos, pedir autorização expressa, salvo autorização vigente e específica para executar tudo o que for possível independentemente de créditos no projeto em questão. Não interpretar autorização genérica de execução como autorização de consumo. Usar créditos somente quando estritamente necessários, informar limitações de visibilidade da cobrança e não prometer gratuidade não verificável. Aplicar a todos os checkpoints pertinentes. Realizar varredura baseada em fontes originais, distinguir pendências reais, validações e melhorias opcionais, sem repetir trabalho comprovado.
