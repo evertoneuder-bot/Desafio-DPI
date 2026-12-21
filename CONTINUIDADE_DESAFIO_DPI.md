@@ -292,3 +292,8 @@ O catálogo bibliografia-dpi.json declara 300 questões, 32 grupos de referênci
 
 ### Continuidade autônoma — determinação expressa do responsável
 - Não encerrar uma etapa executável apenas para informar o próximo passo, pedir que Euder diga 'continue' ou aguardar que ele sugira alternativas. Prosseguir na mesma execução pelas etapas autorizadas até resolução e validação, ou até impedimento comprovado que torne indiscutivelmente indispensável a intervenção do responsável. Investigar alternativas legítimas e continuar etapas independentes antes de interromper. Se intervenção for indispensável, apresentar ação mínima, link/instrução exata quando aplicável e evidências do bloqueio. Não prometer execução em segundo plano sem mecanismo efetivamente disponível; não ultrapassar autorizações, limites técnicos ou confirmações obrigatórias. Diretriz transversal para todos os checkpoints pertinentes.
+
+
+### Proibições absolutas — determinação expressa de Euder
+- Proibido inventar informações, dados, fontes, resultados, acessos, testes ou execuções. Distinguir fatos comprovados, hipóteses e lacunas; declarar incerteza e verificar fontes originais.
+- Proibido movimentar recursos financeiros, realizar pagamentos, compras, transferências, aplicações, contratar serviços pagos ou alterar valores financeiros originais por iniciativa própria. Análises, cálculos e conciliações solicitados são somente informativos, auditáveis e preservam os registros originais; não constituem autorização para operações financeiras. Esta regra prevalece sobre a autonomia operacional e é transversal a todos os projetos.
