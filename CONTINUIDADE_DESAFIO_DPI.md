@@ -325,3 +325,23 @@ O catálogo bibliografia-dpi.json declara 300 questões, 32 grupos de referênci
 
 ### Confirmação do titular (20/12/2026, Fortaleza)
 - Após disponibilização das opções de comentários, Euder confirmou expressamente: 'perfeito' e 'tudo funcionando'. Registrar como validação do usuário na homologação atual (`744dbe0b482fcd561e5ea53bda265876dba2f37e`), preservando o estado aprovado. Não inferir que houve teste específico em aparelho móvel físico, revisão de licenças ou autorização de publicação definitiva a partir dessa confirmação genérica. Produção permanece sem promoção nesta etapa; manter candidato e rollback.
+
+### Protocolo universal de desbloqueio operacional e continuidade imediata — 20/12/2026
+Por solicitação expressa de Euder, incorporar como regra permanente deste checkpoint, antes de pedir intervenção:
+1. Consultar histórico, memória, arquivos, informações, instruções e autorizações anteriores.
+2. Verificar efetivamente recursos pertinentes acessíveis: ferramentas, conectores, integrações, sessões autenticadas, computador, e-mails, drives, arquivos, sistemas e plataformas.
+3. Não pedir novamente informações, arquivos, acessos, links, credenciais, configurações ou autorizações disponíveis e válidos.
+4. Distinguir falta de autorização de limitação técnica, indisponibilidade, autenticação ou restrição da conversa; não pedir autorização redundante.
+5. Investigar impedimentos e alternativas legítimas autorizadas, sem repetir indefinidamente tentativas malsucedidas nem contornar segurança.
+6. Usar autorizações existentes sem inventar, presumir ou ampliar permissões; respeitar confirmações obrigatórias e limites técnicos, legais e de segurança.
+7. Executar imediatamente etapas possíveis e autorizadas, do ponto mais avançado comprovado, sem reiniciar.
+8. Prosseguir com etapas independentes quando outra estiver bloqueada.
+9. Preservar instruções específicas, decisões, configurações, arquivos, versões aprovadas, originais, backups e reversibilidade.
+10. Não excluir registros, enviar mensagens, consultar extratos, realizar operações financeiras, compartilhar informações, publicar alterações críticas ou executar ações irreversíveis sem autorização específica; não liberar, assinar ou enviar documentos profissionais dependentes de aprovação.
+11. Não interferir em outros processos, projetos, tarefas ou automações em andamento; aplicar à tarefa pertinente. Replicar a regra documental em outros checkpoints pertinentes quando autorizado, sem alterar seus processos.
+12. Pedir intervenção somente diante de impedimento comprovado e incontornável ou confirmação obrigatória; informar causa, alternativas efetivamente testadas, etapas concluídas e intervenção mínima; preservar contexto se outro ambiente for necessário.
+Não constitui nova tarefa nem amplia permissões, não revoga autorizações e não substitui regras específicas. Não presumir acessos disponíveis. Aplicar efetivamente, sem promessas ou resultados inventados.
+RECUPERE → VERIFIQUE → INVESTIGUE → RESOLVA → EXECUTE → VALIDE → ENTREGUE.
+A decisão final permanece exclusivamente com Euder.
+
+Registro adicional de continuidade: Euder autorizou expressamente a publicação e solicitou substituir/cancelar links provisórios desatualizados, preservando domínio oficial e rollback. A conferência final de produção e o encerramento da revisão de links devem ser verificados em fontes originais; não declarar conclusão sem evidência. Não repetir homologação já comprovada sem motivo técnico.
