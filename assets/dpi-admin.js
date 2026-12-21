@@ -2,7 +2,7 @@
 const byId=id=>document.getElementById(id);
 const status=byId('status'), inbox=byId('inbox'), items=byId('items'), details=byId('details');
 const more=byId('more'), logout=byId('logout');
-let key='', cursor='', session=0;
+let key='', cursor='', session=0, detailId=null;
 const authHeaders=()=>key?{Authorization:'Bearer '+key}:{};
 const playersSection=byId('players-section'),playersList=byId('players-list'),playersStatus=byId('players-status'),playersMore=byId('players-more');
 let playerOffset=0;
@@ -32,8 +32,10 @@ function action(parent,label,run){
 }
 
 async function openComment(id,current){
+  detailId=id;
+  details.replaceChildren();
   const data=await api('?id='+encodeURIComponent(id));
-  if(current!==session)return;
+  if(current!==session||detailId!==id)return;
   const heading=document.createElement('h3'), text=document.createElement('pre');
   heading.textContent=(data.stage||'Comentário')+(data.player?.nickname?' · '+data.player.nickname:'');text.textContent=data.text;
   details.replaceChildren(heading,text);
@@ -49,6 +51,17 @@ async function openComment(id,current){
   }
 }
 
+async function downloadComment(file,current){
+  const data=await api('?id='+encodeURIComponent(file.id));
+  if(current!==session)return;
+  const name=/^comentario-[\w-]+\.json$/i.test(file.name||'')?file.name:'comentario-'+file.id+'.json';
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  const link=document.createElement('a');
+  link.href=url;link.download=name;
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
 function openPrivatePdf(id,download=false){
   if(typeof id!=='string'||!/^[\w-]{1,200}$/.test(id))throw Error('Arquivo inválido.');
   // Google Drive enforces the original private file permissions. Never attach the ADM key.
@@ -62,7 +75,7 @@ function openPrivatePdf(id,download=false){
 async function load(current,append=false){
   const page=await api(append?'?cursor='+encodeURIComponent(cursor):'');
   if(current!==session)return;
-  if(!append){items.replaceChildren();details.replaceChildren();}
+  if(!append){items.replaceChildren();details.replaceChildren();detailId=null;}
   for(const file of page.files){
     const row=document.createElement('li');
     const review=file.appProperties?.review;
@@ -70,6 +83,7 @@ async function load(current,append=false){
     row.textContent=file.name+' '+(file.appProperties?.kind==='dpi-comment'?'':(labels[review]||''))+(file.createdTime?' · '+new Date(file.createdTime).toLocaleString('pt-BR'):'')+(file.size?' · '+Math.ceil(Number(file.size)/1024)+' KB':'')+' ';
     if(file.appProperties?.kind==='dpi-comment'){
       action(row,'Abrir comentário',active=>openComment(file.id,active));
+      action(row,'Baixar comentário',active=>downloadComment(file,active));
     }else{
       if(/\.pdf$/i.test(file.name||'')){
         action(row,'Visualizar PDF',()=>openPrivatePdf(file.id));
@@ -87,12 +101,18 @@ async function load(current,append=false){
           });
         }
       }
-      action(row,'Mover para a lixeira',async active=>{
-        if(!confirm('Mover este material recebido para a lixeira do Drive?'))return;
-        await api('',{id:file.id,action:'trash'});
-        if(active===session){row.remove();status.textContent='Material movido para a lixeira.';}
-      });
     }
+    action(row,'Mover para a lixeira',async active=>{
+      const comment=file.appProperties?.kind==='dpi-comment';
+      if(!confirm(comment?'Mover este comentário e seus anexos para a lixeira do Drive? Será possível restaurá-los.':'Mover este material recebido para a lixeira do Drive?'))return;
+      const result=await api('',{id:file.id,action:'trash'});
+      if(result.trashed!==true)throw Error('Envio à lixeira não confirmado.');
+      if(active===session){
+        row.remove();
+        if(detailId===file.id){details.replaceChildren();detailId=null;}
+        status.textContent=comment?'Comentário movido para a lixeira.':'Material movido para a lixeira.';
+      }
+    });
     items.append(row);
   }
   cursor=page.cursor;more.hidden=!cursor;inbox.hidden=false;logout.hidden=false;
@@ -112,7 +132,7 @@ async function loadPlayers(current,append=false){
 }
 if(playersMore)playersMore.onclick=()=>loadPlayers(session,true);
 function lock(){if(catalogSection){catalogSection.hidden=true;window.DPILibraryCatalog?.clear(catalogItems);}if(playersSection){playersSection.hidden=true;playersList.replaceChildren();playersStatus.textContent='';playersMore.hidden=true;playerOffset=0;}
-  session++;key='';cursor='';inbox.hidden=true;logout.hidden=true;items.replaceChildren();details.replaceChildren();status.textContent='';
+  session++;key='';cursor='';detailId=null;inbox.hidden=true;logout.hidden=true;items.replaceChildren();details.replaceChildren();status.textContent='';
 }
 logout.onclick=lock;
 more.onclick=async()=>{

@@ -4,6 +4,7 @@ const {enabled,reply,validOrigin,driveToken,privateFolder}=require('../server/dp
 
 const states=new Set(['pending','accepted','rejected']);
 function isMaterial(file){return file?.appProperties?.kind!=='dpi-comment'&&states.has(file?.appProperties?.review)&&typeof file?.appProperties?.receipt==='string';}
+function isComment(file){return file?.appProperties?.kind==='dpi-comment'&&states.has(file.appProperties.review)&&typeof file.appProperties.receipt==='string'&&file.appProperties.receipt.length>0;}
 function createHandler({identity=adminIdentity,storageEnabled=enabled,getToken=driveToken,getFolder=privateFolder,fetcher=fetch}={}){
  return async function handler(req,res){
   const actor=await identity(req);
@@ -34,8 +35,10 @@ function createHandler({identity=adminIdentity,storageEnabled=enabled,getToken=d
       return reply(res,404,{message:'Arquivo indisponível.'});
     }
     if(req.method==='POST'){
-      if(!isMaterial(file))return reply(res,403,{message:'Operação não autorizada para este arquivo.'});
-      const action=body?.action, timestamp=new Date().toISOString(), properties={...file.appProperties};
+      const action=body?.action;
+      // Comments are private intake records; only the reversible trash action is allowed on them.
+      if(!isMaterial(file)&&!(action==='trash'&&isComment(file)))return reply(res,403,{message:'Operação não autorizada para este arquivo.'});
+      const timestamp=new Date().toISOString(), properties={...file.appProperties};
       let patch;
       if(action==='trash'){
         patch={trashed:true,appProperties:{...properties,trashedAt:timestamp,trashedBy:actor}};

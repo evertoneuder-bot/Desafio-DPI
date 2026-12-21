@@ -52,7 +52,7 @@ test('accept and reject change private review status, preserve receipt, record t
   assert.equal(f.patches[1].appProperties.review,expected);assert.ok(f.patches[1].appProperties.trashedAt);
  }
 });
-test('nonadmin, external origin, shared/outside folder, unknown material and comments cannot mutate files',async()=>{
+test('nonadmin, external origin, shared/outside folder, unknown material and comments cannot accept or reject files',async()=>{
  const action={id:'sample',action:'accept'};
  for(const [f,r,status] of [
   [driveFixture({},null),req(action),401],
@@ -61,5 +61,31 @@ test('nonadmin, external origin, shared/outside folder, unknown material and com
   [driveFixture({parents:['another_folder']}),req(action),404],
   [driveFixture({appProperties:{review:'pending'}}),req(action),403],
   [driveFixture({appProperties:{receipt:'test',review:'pending',kind:'dpi-comment'}}),req(action),403]
+ ]){const out=res();await f.handler(r,out);assert.equal(out.code,status);assert.equal(f.patches.length,0);}
+});
+
+test('administrator can trash a private received comment without changing its receipt or review',async()=>{
+ const props={kind:'dpi-comment',review:'pending',receipt:'comment-receipt'};
+ const f=driveFixture({appProperties:props});
+ const a=res();await f.handler(req({id:'sample',action:'trash'}),a);
+ assert.equal(a.code,200);assert.deepEqual(a.data,{trashed:true});
+ assert.equal(f.patches.length,1);
+ const patch=f.patches[0];assert.equal(patch.trashed,true);
+ for(const [key,value] of Object.entries(props))assert.equal(patch.appProperties[key],value);
+ assert.equal(patch.appProperties.trashedBy,'verified-player');assert.ok(Date.parse(patch.appProperties.trashedAt));
+ const again=res();await f.handler(req({id:'sample',action:'trash'}),again);assert.equal(again.code,404);
+ const read=res();await f.handler(req(null,{}, {id:'sample'}),read);assert.equal(read.code,404);
+ assert.equal(f.patches.length,1);
+});
+test('comment trash requires admin, same origin, private intake folder and original comment receipt',async()=>{
+ const props={kind:'dpi-comment',review:'pending',receipt:'comment-receipt'};
+ const action={id:'sample',action:'trash'};
+ for(const [f,r,status] of [
+  [driveFixture({appProperties:props},null),req(action),401],
+  [driveFixture({appProperties:props}),req(action,{origin:'https://another.example'}),403],
+  [driveFixture({appProperties:props,shared:true}),req(action),404],
+  [driveFixture({appProperties:props,parents:['other_folder']}),req(action),404],
+  [driveFixture({appProperties:{kind:'dpi-comment',review:'pending'}}),req(action),403],
+  [driveFixture({appProperties:props}),req({id:'sample',action:'reject'}),403]
  ]){const out=res();await f.handler(r,out);assert.equal(out.code,status);assert.equal(f.patches.length,0);}
 });
