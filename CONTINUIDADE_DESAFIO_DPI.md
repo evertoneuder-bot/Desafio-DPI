@@ -395,3 +395,6 @@ Integrar as bibliotecas do Control e Desafio DPI por uma base lógica compartilh
 
 ## Inteligência transversal EL-X VET
 Diretriz: conhecimento científico validado compartilhável deve enriquecer projetos pertinentes; separar conteúdo educacional de dados clínicos, administrativos, jurídicos e pessoais privados. Não publicar automaticamente nem alterar conteúdo aprovado. Preservar proveniência, permissões, direitos autorais e revisão humana. Integração técnica pendente.
+
+## Protocolo transversal de autonomia e recursos — 21/12/2026
+Autorização permanente de Euder para execução autônoma, persistente por ciclos assíncronos quando disponíveis: esgotar alternativas convencionais/gratuitas viáveis, usar recursos avançados e créditos de utilização já disponíveis no ChatGPT quando necessários, sem nova autorização, respeitando limites da plataforma. Reavaliar disponibilidade a cada ciclo. Proibido comprar créditos, gerar débitos, contratar serviços, efetuar pagamentos, enviar/liberar documentos ou divulgar informações a terceiros, publicar alterações críticas ou executar operações irreversíveis sem autorização específica. Preservar demais restrições, projetos concluídos e dormentes, evidências, testes e decisão final humana. Não reativar projetos encerrados por esta diretriz.
