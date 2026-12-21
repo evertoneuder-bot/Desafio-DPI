@@ -377,3 +377,7 @@ EL-X Control e EL-X VET Orçamentos são conjuntamente as prioridades máximas d
 
 ### Dependência do site institucional — decisão expressa de 20/12/2026
 O site institucional EL-X VET fica em segundo plano, como projeto integrador dependente da conclusão dos demais projetos prioritários (EL-X Control e EL-X VET Orçamentos). Adaptá-lo incrementalmente conforme avanços comprovados e aprovados dos projetos vinculados, sem antecipar funcionalidades inexistentes nem declarar conclusão prematura. Manter aviso EM CONSTRUÇÃO até aprovação final; aplicação do aviso ainda não comprovada. Não desviar recursos das prioridades máximas. Preservar layout e funcionamento existentes; publicações críticas seguem autorizações específicas.
+
+
+### Site institucional ativo em segundo plano — esclarecimento do titular
+Manter site institucional publicado, acessível no domínio oficial, com geração e funcionamento do QR Code, serviços, contatos, links e funcionalidades existentes. Segundo plano significa prioridade secundária de desenvolvimento, nunca desativação. Alimentar progressivamente conforme evolução dos demais projetos. Preservar domínio e QR Code existente. Aviso EM CONSTRUÇÃO solicitado, ainda sem aplicação comprovada.
