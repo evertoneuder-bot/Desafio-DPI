@@ -373,3 +373,7 @@ Projeto considerado concluído funcionalmente e publicado pelo titular. Baseline
 
 ### Prioridades máximas do portfólio — determinação expressa de 20/12/2026
 EL-X Control e EL-X VET Orçamentos são conjuntamente as prioridades máximas de desenvolvimento. Recuperar versões mais avançadas comprovadas, preservar layouts aprovados, auditar pendências e concluir sem reconstrução desnecessária. Não impor ordem exclusiva entre os dois sem decisão do titular. Site institucional em construção, propriedade intelectual em paralelo, Desafio DPI em manutenção e EL-X Desafios e Treinamentos dormente/desativado. Não reativar este último. Priorizar recursos sem custos adicionais. Sincronizar nos checkpoints específicos quando localizados e acessíveis.
+
+
+### Dependência do site institucional — decisão expressa de 20/12/2026
+O site institucional EL-X VET fica em segundo plano, como projeto integrador dependente da conclusão dos demais projetos prioritários (EL-X Control e EL-X VET Orçamentos). Adaptá-lo incrementalmente conforme avanços comprovados e aprovados dos projetos vinculados, sem antecipar funcionalidades inexistentes nem declarar conclusão prematura. Manter aviso EM CONSTRUÇÃO até aprovação final; aplicação do aviso ainda não comprovada. Não desviar recursos das prioridades máximas. Preservar layout e funcionamento existentes; publicações críticas seguem autorizações específicas.
