@@ -247,7 +247,7 @@
       "title": "POP de Radiologia Veterinária — Daniel dos Santos Baptista",
       "type": "Manual PDF; inclui bibliografia na p. 84",
       "url": "/api/dpi-library?action=open&id=acervo-03",
-      "duplicate_copy_url": "https://drive.google.com/file/d/17a6mCtWc77mpNveBz6E6rOd9WNycxv2l/view",
+      "duplicate_copy_url": "/api/dpi-library?action=open&id=fora-do-acervo",
       "folder": "Duas pastas de radiologia no Drive",
       "license_status": "unverified",
       "download_allowed_in_public_preview": false,
@@ -286,7 +286,7 @@
     {
       "title": "diagnostico-de-radiologia-veterinario-donald-e-thrall-dvm-phd_compress.pdf",
       "type": "Livro PDF no Drive; direitos/licença a confirmar antes de republicação",
-      "url": "https://drive.google.com/file/d/1Q1gtoiPRJ3TvK4r9X3WKMijSKoXEsXdR/view",
+      "url": "/api/dpi-library?action=open&id=fora-do-acervo",
       "folder": "Biblioteca de radiologia no Drive",
       "license_status": "unverified",
       "download_allowed_in_public_preview": false,
@@ -468,7 +468,7 @@
     {
       "title": "TERMO CISTOCENTESE GUIADA PS.pdf",
       "type": "Termo clínico PDF; fora da bibliografia principal do jogo",
-      "url": "https://drive.google.com/file/d/1dqnZQL8Wj1cayPwJqtlJpkUAb-hdddQC/view",
+      "url": "/api/dpi-library?action=open&id=fora-do-acervo",
       "folder": "Biblioteca de radiologia no Drive",
       "license_status": "unverified",
       "download_allowed_in_public_preview": false,

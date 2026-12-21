@@ -4,17 +4,17 @@ Estado: inventário de metadados e triagem; **não equivale a validação cient�
 
 ## Hierarquia confirmada no Google Drive (consulta de 19/11/2026)
 
-- [04_Biblioteca Veterinária](https://drive.google.com/drive/folders/1tYmA5wEd2FtLP3lJNwzUIHI_DOSgiSIX)
-  - [01 - Radiologia Veterinária](https://drive.google.com/drive/folders/1upH1eYw6JXb7aByL0wNFrFgcsGybsjni)
-    - [01 - Livros e Atlas](https://drive.google.com/drive/folders/1PSUIN4zFVelca4kX6HZK40dBeIH6V7pf)
-    - [02 - Posicionamento e Anatomia](https://drive.google.com/drive/folders/1B1YLziTvOBX8guFj08aBQ4edEHELuU4q)
-    - [03 - Ortopedia e Trauma](https://drive.google.com/drive/folders/1ml-5WzonCeqzRMWB-AgIxz47Q-FqilMv)
-    - [04 - Tórax e Cardiopulmonar](https://drive.google.com/drive/folders/190YV5L9Z3zJ8BGwBVAluZjLRw2aq16fA)
-    - [05 - POPs, Protocolos e Treinamentos](https://drive.google.com/drive/folders/15HR98fLWkS1hjqObE0C9tti-SS3a7BxT)
-  - [02 - Ultrassonografia](https://drive.google.com/drive/folders/1BponZOErhYHYO1mUdzzCfNwHCgnq6v7U) — sem itens retornados na consulta direta; não concluir que esteja definitivamente vazia
-  - [03 - FAST, POCUS e Emergência](https://drive.google.com/drive/folders/1G6ciDbAxdkVHGi8DZ6vQtjkqRnAlDfG3) — arquivo FAST.docx identificado, sem análise científica
-  - [04 - Modelos e Espelhos de Laudo](https://drive.google.com/drive/folders/1KOkmmoTTv4IykkyYeEguaQ8rudJbJ-R8)
-  - [05 - Saúde Pública e Preventiva](https://drive.google.com/drive/folders/1D-8vaCHsZUmokkmtmPJzVx_QmOmmJeM6)
+- 04_Biblioteca Veterinária
+  - 01 - Radiologia Veterinária
+    - 01 - Livros e Atlas
+    - 02 - Posicionamento e Anatomia
+    - 03 - Ortopedia e Trauma
+    - 04 - Tórax e Cardiopulmonar
+    - 05 - POPs, Protocolos e Treinamentos
+  - 02 - Ultrassonografia — sem itens retornados na consulta direta; não concluir que esteja definitivamente vazia
+  - 03 - FAST, POCUS e Emergência — arquivo FAST.docx identificado, sem análise científica
+  - 04 - Modelos e Espelhos de Laudo
+  - 05 - Saúde Pública e Preventiva
 
 ## Nomes de fontes anteriormente registrados (pendentes de reconfirmação do arquivo e páginas)
 

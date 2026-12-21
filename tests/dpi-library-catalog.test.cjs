@@ -1,16 +1,16 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const {createHandler}=require('../api/dpi-library');
+const {createHandler,sourceFor}=require('../api/dpi-library');
 const {scope}=require('../server/dpi-library-policy');
 const catalog=require('../api/dpi-library').catalog;
 const {adminIdentity}=require('../server/dpi-admin-auth');
 const testEnv={DPI_ADMIN_PLAYER_ID:'ADM-verified',DPI_ADMIN_TOKEN:'k'.repeat(40)};
-const id=catalog[0].id, source=catalog[0].source;
+const id=catalog[0].id, source='https://drive.google.com/file/d/fixture-file-not-real/view';
 const response=()=>({headers:{},setHeader(k,v){this.headers[k]=v},status(n){this.code=n;return this},json(data){this.data=data;return this},end(){return this}});
 function fixture(){
  const states=new Map();let writes=0,fail=false;
  const store={list:async()=>{if(fail)throw Error('db unavailable');return [...states.values()]},change:async(id,action)=>{writes++;const row={item_id:id,allowed:action==='allow',archived:action==='archive',updated_at:'2026-12-20'};states.set(id,row);return row}};
- const handler=createHandler({store,identity:req=>adminIdentity(req,{enabled:()=>true,lookup:async()=>req.admin?{id:'ADM-verified',emailVerified:true}:{id:'ordinary',name:'ADM',emailVerified:true}},testEnv)});
+ const handler=createHandler({store,resolveSource:()=>source,identity:req=>adminIdentity(req,{enabled:()=>true,lookup:async()=>req.admin?{id:'ADM-verified',emailVerified:true}:{id:'ordinary',name:'ADM',emailVerified:true}},testEnv)});
  async function call({admin=false,method='GET',body,query={},headers={}}={}){
   const res=response();await handler({method,query,body,admin,headers:{origin:'https://preview.example',host:'preview.example',...headers}},res);return res;
  }
@@ -18,9 +18,12 @@ function fixture(){
 }
 test('all 19 library files have stable IDs and original URLs are server-only',()=>{
  assert.equal(catalog.length,19);assert.equal(new Set(catalog.map(r=>r.id)).size,19);
- for(const row of catalog)assert.match(row.source,/^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view$/);
+ assert.ok(catalog.every(row=>!('source' in row)));
+ assert.equal(sourceFor(id,{DPI_LIBRARY_ORIGIN_MAP:JSON.stringify({[id]:source})}),source);
+ assert.equal(sourceFor(id,{DPI_LIBRARY_ORIGIN_MAP:JSON.stringify({[id]:'https://evil.example/'})}),null);
+ assert.equal(sourceFor(id,{}),null);
  for(const p of ['dpi-r18.1/ABRA-ESTA-PREVIA.html','dpi-r18.1/dados/banco-dpi-adicional.js','dpi-r18.1/biblioteca/biblioteca-veterinaria/artigos-cientificos-dpi.js','dpi-r18.1/biblioteca/biblioteca-veterinaria/bibliografia-dpi.json','piloto-roleta.html','dados/rodadas-aprovadas/desafio-dpi-70.json']){
-  const data=fs.readFileSync(p,'utf8');for(const item of catalog)assert.ok(!data.includes(item.source.split('/')[5]),p+' leaks origin ID');
+  const data=fs.readFileSync(p,'utf8');assert.ok(!/https:\/\/drive\.google\.com\/file\/d\/[\w-]{15,}\/view/.test(data),p+' leaks origin ID');
  }
 });
 test('public catalogue defaults to all blocked; direct URL and ADM source unavailable',async()=>{

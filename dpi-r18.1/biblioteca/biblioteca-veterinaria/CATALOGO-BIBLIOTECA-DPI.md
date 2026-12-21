@@ -33,7 +33,7 @@ Os links seguem as permissões da conta proprietária. Materiais protegidos por 
 | POP de Radiologia Veterinária — Daniel dos Santos Baptista | Manual PDF; inclui bibliografia na p. 84 | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-03) |
 | Posicionamentos radiográficos.pptx | Apresentação de posicionamentos | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-04) |
 | Padrão Solicitações..pdf | Documento de solicitações | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-05) |
-| diagnostico-de-radiologia-veterinario-donald-e-thrall-dvm-phd_compress.pdf | Livro PDF no Drive; direitos/licença a confirmar antes de republicação | [Abrir no Drive](https://drive.google.com/file/d/1Q1gtoiPRJ3TvK4r9X3WKMijSKoXEsXdR/view) |
+| diagnostico-de-radiologia-veterinario-donald-e-thrall-dvm-phd_compress.pdf | Livro PDF no Drive; direitos/licença a confirmar antes de republicação | Acesso não liberado |
 | Identificação das imagens radiográficas.pptx | Apresentação de identificação das imagens | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-07) |
 | EBOOK - 200 Descrições de Alterações Radiográficas.pdf | E-book; direitos/licença a confirmar antes de republicação | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-08) |
 | Identificação das imagens radiográficas.pdf | Material de estudo em PDF | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-09) |
@@ -47,9 +47,9 @@ Os links seguem as permissões da conta proprietária. Materiais protegidos por 
 | Instruções para realização de exame radiográfico — Meireles.mp4 | Vídeo de instruções radiográficas | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-17) |
 | CR. Meireles e Messejana.zip | Arquivo de apoio de radiologia digital | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-18) |
 | CR. Meireles e Messejana.mp4 | Vídeo de apoio de radiologia digital | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-19) |
-| TERMO CISTOCENTESE GUIADA PS.pdf | Termo clínico PDF; fora da bibliografia principal do jogo | [Abrir no Drive](https://drive.google.com/file/d/1dqnZQL8Wj1cayPwJqtlJpkUAb-hdddQC/view) |
+| TERMO CISTOCENTESE GUIADA PS.pdf | Termo clínico PDF; fora da bibliografia principal do jogo | Acesso não liberado |
 
-Pastas de origem: [Biblioteca de radiologia](https://drive.google.com/drive/folders/1aFJUWHR2KzqR6S20Xe8IzJSU7x_rB850) · [POPs e protocolos radiográficos](https://drive.google.com/drive/folders/15HR98fLWkS1hjqObE0C9tti-SS3a7BxT)
+Pastas de origem: Biblioteca de radiologia · POPs e protocolos radiográficos
 
 ## Referências registradas nas questões
 

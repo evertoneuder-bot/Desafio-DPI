@@ -2,131 +2,115 @@
 const {adminIdentity}=require('../server/dpi-admin-auth');
 const {reply,validOrigin}=require('../server/dpi-private-drive');
 const policy=require('../server/dpi-library-policy');
-// This mapping is compiled into the API function, never a standalone static asset.
+// Only bibliographic metadata is versioned. Original URLs are supplied via a branch-scoped server secret.
 const catalog=[
   {
     "id": "acervo-01",
     "title": "POP TRAUMA.pptx",
-    "type": "Apresentação de protocolo/trauma",
-    "source": "https://drive.google.com/file/d/1bt7NSlqzTE1Zec5yn_KfZutPOrUM_x5G/view"
+    "type": "Apresentação de protocolo/trauma"
   },
   {
     "id": "acervo-02",
     "title": "Instruções raio-x.pptx",
-    "type": "Apresentação de instruções radiográficas",
-    "source": "https://drive.google.com/file/d/1m9AMWygLYZO0icEkTmaUJDl3LaJ6nwgW/view"
+    "type": "Apresentação de instruções radiográficas"
   },
   {
     "id": "acervo-03",
     "title": "POP de Radiologia Veterinária — Daniel dos Santos Baptista",
-    "type": "Manual PDF; inclui bibliografia na p. 84",
-    "source": "https://drive.google.com/file/d/15CBAzZyxKUkEdt8SKt88qiR8xYNf3Trx/view"
+    "type": "Manual PDF; inclui bibliografia na p. 84"
   },
   {
     "id": "acervo-04",
     "title": "Posicionamentos radiográficos.pptx",
-    "type": "Apresentação de posicionamentos",
-    "source": "https://drive.google.com/file/d/1BWU8K0LXKusCzz0b4Dg1eMqF1LGlSFbT/view"
+    "type": "Apresentação de posicionamentos"
   },
   {
     "id": "acervo-05",
     "title": "Padrão Solicitações..pdf",
-    "type": "Documento de solicitações",
-    "source": "https://drive.google.com/file/d/14O2aDEFmn3fLtWpPCm9fJgJIBRgjmIS2/view"
+    "type": "Documento de solicitações"
   },
   {
     "id": "acervo-06",
     "title": "diagnostico-de-radiologia-veterinario-donald-e-thrall-dvm-phd_compress.pdf",
-    "type": "Livro PDF no Drive; direitos/licença a confirmar antes de republicação",
-    "source": "https://drive.google.com/file/d/1djs62fxBu-qG-r5c7M55ZTYGuf0fhmx6/view"
+    "type": "Livro PDF no Drive; direitos/licença a confirmar antes de republicação"
   },
   {
     "id": "acervo-07",
     "title": "Identificação das imagens radiográficas.pptx",
-    "type": "Apresentação de identificação das imagens",
-    "source": "https://drive.google.com/file/d/1fBo3iNKf81BSnFRwv_kcT-D2dXOPgCmx/view"
+    "type": "Apresentação de identificação das imagens"
   },
   {
     "id": "acervo-08",
     "title": "EBOOK - 200 Descrições de Alterações Radiográficas.pdf",
-    "type": "E-book; direitos/licença a confirmar antes de republicação",
-    "source": "https://drive.google.com/file/d/18hEIL89clnlpxpp2iHV0vaKfK2BilQig/view"
+    "type": "E-book; direitos/licença a confirmar antes de republicação"
   },
   {
     "id": "acervo-09",
     "title": "Identificação das imagens radiográficas.pdf",
-    "type": "Material de estudo em PDF",
-    "source": "https://drive.google.com/file/d/1qNF-bCdgiWPlXdykZriENFkTg3xejMDG/view"
+    "type": "Material de estudo em PDF"
   },
   {
     "id": "acervo-10",
     "title": "EBOOK_200_Descrições_de_Alterações_Ultrassonográficas (atalho)",
-    "type": "Atalho para material de ultrassonografia; requer abrir no Drive",
-    "source": "https://drive.google.com/file/d/13CS94mfD_6UMMYQR9p9N6PJyUKAfo22y/view"
+    "type": "Atalho para material de ultrassonografia; requer abrir no Drive"
   },
   {
     "id": "acervo-11",
     "title": "Protocolos DPI-CMA.pptx",
-    "type": "Apresentação de protocolos DPI",
-    "source": "https://drive.google.com/file/d/1iiAGTFmul5PzdhbodTknhT4GJcDNfImA/view"
+    "type": "Apresentação de protocolos DPI"
   },
   {
     "id": "acervo-12",
     "title": "Protocolos DPI.pptx",
-    "type": "Apresentação de protocolos DPI",
-    "source": "https://drive.google.com/file/d/19bmO4rbEHOqqQU2OUoqPJ1oh3NaLpu_X/view"
+    "type": "Apresentação de protocolos DPI"
   },
   {
     "id": "acervo-13",
     "title": "Preparo ultrassonografico-CMA.pptx",
-    "type": "Apresentação de preparo para ultrassonografia",
-    "source": "https://drive.google.com/file/d/1ELOLtBbdeuDKecz-n30pMs9lY_QKw24u/view"
+    "type": "Apresentação de preparo para ultrassonografia"
   },
   {
     "id": "acervo-14",
     "title": "Preparo ultrassonografico.pptx",
-    "type": "Apresentação de preparo para ultrassonografia",
-    "source": "https://drive.google.com/file/d/1mmjQrqvxZ2vb2FJSbJark3y1f98krLsH/view"
+    "type": "Apresentação de preparo para ultrassonografia"
   },
   {
     "id": "acervo-15",
     "title": "Prazo para entrega de RX e US-CMA.pptx",
-    "type": "Apresentação de prazos/fluxo",
-    "source": "https://drive.google.com/file/d/1za9TK_C2SsJWaIi4NSlsNyIe4vQL20Yu/view"
+    "type": "Apresentação de prazos/fluxo"
   },
   {
     "id": "acervo-16",
     "title": "Prazo para entrega de RX e US.pptx",
-    "type": "Apresentação de prazos/fluxo",
-    "source": "https://drive.google.com/file/d/1oKSIugZN67LTQVWo1Nc7E8JDw2jVuGPB/view"
+    "type": "Apresentação de prazos/fluxo"
   },
   {
     "id": "acervo-17",
     "title": "Instruções para realização de exame radiográfico — Meireles.mp4",
-    "type": "Vídeo de instruções radiográficas",
-    "source": "https://drive.google.com/file/d/1O8YE7NT8O7d_dzahVL1Otlv6bcXRXRAW/view"
+    "type": "Vídeo de instruções radiográficas"
   },
   {
     "id": "acervo-18",
     "title": "CR. Meireles e Messejana.zip",
-    "type": "Arquivo de apoio de radiologia digital",
-    "source": "https://drive.google.com/file/d/1TdcP6VM1rQySN5xHsz5lN2aER3wZQ2dr/view"
+    "type": "Arquivo de apoio de radiologia digital"
   },
   {
     "id": "acervo-19",
     "title": "CR. Meireles e Messejana.mp4",
-    "type": "Vídeo de apoio de radiologia digital",
-    "source": "https://drive.google.com/file/d/1hmzffZ5jETnEDwHwS8brLmzmd2Wp8rB4/view"
+    "type": "Vídeo de apoio de radiologia digital"
   }
 ];
+function sourceFor(id,env=process.env){
+ try{const value=JSON.parse(env.DPI_LIBRARY_ORIGIN_MAP||'{}')[id];return typeof value==='string'&&/^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view$/.test(value)?value:null}catch{return null}
+}
 const items=new Map(catalog.map(r=>[r.id,r]));
 const actions=new Set(['allow','block','archive','restore']);
-function rowView(item,state,admin){
- const archived=state?.archived===true,allowed=!archived&&state?.allowed===true;
+function rowView(item,state,admin,source){
+ const archived=state?.archived===true,allowed=!archived&&state?.allowed===true&&!!source;
  return {id:item.id,title:item.title,type:item.type,allowed,archived,
-  ...(admin?{source:item.source,updatedAt:state?.updated_at||null}:{})};
+  ...(admin?{source,updatedAt:state?.updated_at||null}:{})};
 }
-function createHandler({identity=adminIdentity,store=policy}={}){
+function createHandler({identity=adminIdentity,store=policy,resolveSource=sourceFor}={}){
  return async function handler(req,res){
   res.setHeader('Cache-Control','private, no-store, max-age=0');
   res.setHeader('Referrer-Policy','no-referrer');
@@ -143,6 +127,7 @@ function createHandler({identity=adminIdentity,store=policy}={}){
      return reply(res,400,{message:'Material ou ação inválida.'});
     const item=items.get(body.id);
     // Explicit owner verification is required: unknown or branded materials stay blocked.
+    if(body.action==='allow'&&!resolveSource(item.id))return reply(res,503,{message:'Origem não configurada.'});
     if(body.action==='allow'&&(body.confirmNonElx!==true||body.confirmRights!==true||/\bEL[- ]?X\b/i.test(item.title)))
      return reply(res,403,{message:'Confirme a licença e que o documento não é assinado pela EL-X VET.'});
     const current=(await store.list()).find(r=>r.item_id===body.id);
@@ -151,7 +136,7 @@ function createHandler({identity=adminIdentity,store=policy}={}){
     const state=await store.change(body.id,body.action,actor);
     if(!state)return reply(res,409,{message:'O material foi arquivado. Atualize a biblioteca.'});
     if(state.item_id!==body.id||state.allowed!==(body.action==='allow')||state.archived!==(body.action==='archive'))throw Error('Policy not confirmed');
-    return reply(res,200,{item:rowView(item,state,true)});
+    return reply(res,200,{item:rowView(item,state,true,resolveSource(item.id))});
    }
    // Invalid credentials never grant access to the private catalogue.
    if(req.query?.admin==='1'&&!actor)return reply(res,401,{message:'Acesso administrativo necessário.'});
@@ -159,14 +144,15 @@ function createHandler({identity=adminIdentity,store=policy}={}){
    if(req.query?.action==='open'){
     const item=items.get(req.query.id);
     if(!item)return reply(res,404,{message:'Material inexistente.'});
-    const row=rowView(item,states.get(item.id),!!actor);
+    const row=rowView(item,states.get(item.id),!!actor,resolveSource(item.id));
     if(!actor&&(row.archived||!row.allowed))return reply(res,403,{message:'Link não liberado pelo administrador.'});
     // Redirect only to a trusted, hard-coded original URL; never transmit the file.
-    res.setHeader('Location',item.source);
+    const source=resolveSource(item.id);if(!source)return reply(res,503,{message:'Origem não configurada.'});
+    res.setHeader('Location',source);
     return res.status(302).end();
    }
    if(req.query?.action)return reply(res,400,{message:'Ação inválida.'});
-   const visible=catalog.map(r=>rowView(r,states.get(r.id),!!actor)).filter(r=>actor||!r.archived);
+   const visible=catalog.map(r=>rowView(r,states.get(r.id),!!actor,resolveSource(r.id))).filter(r=>actor||!r.archived);
    return reply(res,200,{admin:!!actor,items:visible});
   }catch{
    return reply(res,503,{message:'Acervo indisponível. Nenhum link foi liberado.'});
@@ -176,3 +162,4 @@ function createHandler({identity=adminIdentity,store=policy}={}){
 module.exports=createHandler();
 module.exports.createHandler=createHandler;
 module.exports.catalog=catalog;
+module.exports.sourceFor=sourceFor;

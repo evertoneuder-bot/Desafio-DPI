@@ -2238,7 +2238,7 @@
             "locator": "Página 1, Nomenclatura - Posicionamentos",
             "verified": true,
             "source_path": "/Google Drive/04_Biblioteca Veterinária/01 - Radiologia Veterinária/02 - Posicionamento e Anatomia/POSICIONAMENTO RADIOGRÁFICO E ANATOMIA RADIOGRÁFICA EM PEQUENOS ANIMAIS.pdf",
-            "url": "https://drive.google.com/file/d/1goNl34PwFLNoMjvQJiIei8TSAJP3eyRT/view"
+            "url": "/api/dpi-library?action=open&id=fora-do-acervo"
           }
         ],
         "review_status": "pendente_revisao_editorial",
@@ -2283,7 +2283,7 @@
             "locator": "Página 19, posicionamento radiográfico da região",
             "verified": true,
             "source_path": "/Google Drive/04_Biblioteca Veterinária/01 - Radiologia Veterinária/02 - Posicionamento e Anatomia/POSICIONAMENTO RADIOGRÁFICO E ANATOMIA RADIOGRÁFICA EM PEQUENOS ANIMAIS.pdf",
-            "url": "https://drive.google.com/file/d/1goNl34PwFLNoMjvQJiIei8TSAJP3eyRT/view"
+            "url": "/api/dpi-library?action=open&id=fora-do-acervo"
           }
         ],
         "review_status": "pendente_revisao_editorial",
@@ -2328,7 +2328,7 @@
             "locator": "Página 12, legenda de projeção mediolateral do carpo",
             "verified": true,
             "source_path": "/Google Drive/04_Biblioteca Veterinária/01 - Radiologia Veterinária/02 - Posicionamento e Anatomia/POSICIONAMENTO RADIOGRÁFICO E ANATOMIA RADIOGRÁFICA EM PEQUENOS ANIMAIS.pdf",
-            "url": "https://drive.google.com/file/d/1goNl34PwFLNoMjvQJiIei8TSAJP3eyRT/view"
+            "url": "/api/dpi-library?action=open&id=fora-do-acervo"
           }
         ],
         "review_status": "requer_aprofundamento_clinico",
@@ -2373,7 +2373,7 @@
             "locator": "Página 14, legenda de projeção dorsopalmar do carpo",
             "verified": true,
             "source_path": "/Google Drive/04_Biblioteca Veterinária/01 - Radiologia Veterinária/02 - Posicionamento e Anatomia/POSICIONAMENTO RADIOGRÁFICO E ANATOMIA RADIOGRÁFICA EM PEQUENOS ANIMAIS.pdf",
-            "url": "https://drive.google.com/file/d/1goNl34PwFLNoMjvQJiIei8TSAJP3eyRT/view"
+            "url": "/api/dpi-library?action=open&id=fora-do-acervo"
           },
           {
             "title": "Diagnóstico de Radiologia Veterinária",
@@ -2428,7 +2428,7 @@
             "locator": "Página 18, legenda de projeção mediolateral da coxa e joelho",
             "verified": true,
             "source_path": "/Google Drive/04_Biblioteca Veterinária/01 - Radiologia Veterinária/02 - Posicionamento e Anatomia/POSICIONAMENTO RADIOGRÁFICO E ANATOMIA RADIOGRÁFICA EM PEQUENOS ANIMAIS.pdf",
-            "url": "https://drive.google.com/file/d/1goNl34PwFLNoMjvQJiIei8TSAJP3eyRT/view"
+            "url": "/api/dpi-library?action=open&id=fora-do-acervo"
           }
         ],
         "review_status": "requer_aprofundamento_clinico",
@@ -2473,7 +2473,7 @@
             "locator": "Página 19, legenda de projeção craniocaudal do joelho",
             "verified": true,
             "source_path": "/Google Drive/04_Biblioteca Veterinária/01 - Radiologia Veterinária/02 - Posicionamento e Anatomia/POSICIONAMENTO RADIOGRÁFICO E ANATOMIA RADIOGRÁFICA EM PEQUENOS ANIMAIS.pdf",
-            "url": "https://drive.google.com/file/d/1goNl34PwFLNoMjvQJiIei8TSAJP3eyRT/view"
+            "url": "/api/dpi-library?action=open&id=fora-do-acervo"
           }
         ],
         "review_status": "requer_aprofundamento_clinico",
@@ -2518,7 +2518,7 @@
             "locator": "Página 20, legenda de projeção tangencial do joelho",
             "verified": true,
             "source_path": "/Google Drive/04_Biblioteca Veterinária/01 - Radiologia Veterinária/02 - Posicionamento e Anatomia/POSICIONAMENTO RADIOGRÁFICO E ANATOMIA RADIOGRÁFICA EM PEQUENOS ANIMAIS.pdf",
-            "url": "https://drive.google.com/file/d/1goNl34PwFLNoMjvQJiIei8TSAJP3eyRT/view"
+            "url": "/api/dpi-library?action=open&id=fora-do-acervo"
           }
         ],
         "review_status": "requer_aprofundamento_clinico",
@@ -2563,7 +2563,7 @@
             "locator": "Página 21, legenda de projeção mediolateral do tarso",
             "verified": true,
             "source_path": "/Google Drive/04_Biblioteca Veterinária/01 - Radiologia Veterinária/02 - Posicionamento e Anatomia/POSICIONAMENTO RADIOGRÁFICO E ANATOMIA RADIOGRÁFICA EM PEQUENOS ANIMAIS.pdf",
-            "url": "https://drive.google.com/file/d/1goNl34PwFLNoMjvQJiIei8TSAJP3eyRT/view"
+            "url": "/api/dpi-library?action=open&id=fora-do-acervo"
           }
         ],
         "review_status": "requer_aprofundamento_clinico",
@@ -2608,7 +2608,7 @@
             "locator": "Página 22, legenda de projeção dorsoplantar do tarso",
             "verified": true,
             "source_path": "/Google Drive/04_Biblioteca Veterinária/01 - Radiologia Veterinária/02 - Posicionamento e Anatomia/POSICIONAMENTO RADIOGRÁFICO E ANATOMIA RADIOGRÁFICA EM PEQUENOS ANIMAIS.pdf",
-            "url": "https://drive.google.com/file/d/1goNl34PwFLNoMjvQJiIei8TSAJP3eyRT/view"
+            "url": "/api/dpi-library?action=open&id=fora-do-acervo"
           },
           {
             "title": "Diagnóstico de Radiologia Veterinária",
@@ -2663,7 +2663,7 @@
             "locator": "Página 34, legenda da projeção radiográfica",
             "verified": true,
             "source_path": "/Google Drive/04_Biblioteca Veterinária/01 - Radiologia Veterinária/02 - Posicionamento e Anatomia/POSICIONAMENTO RADIOGRÁFICO E ANATOMIA RADIOGRÁFICA EM PEQUENOS ANIMAIS.pdf",
-            "url": "https://drive.google.com/file/d/1goNl34PwFLNoMjvQJiIei8TSAJP3eyRT/view"
+            "url": "/api/dpi-library?action=open&id=fora-do-acervo"
           }
         ],
         "review_status": "pendente_revisao_editorial",
