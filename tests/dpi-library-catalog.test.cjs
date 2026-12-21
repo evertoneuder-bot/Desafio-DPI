@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const {createHandler}=require('../api/dpi-library');
 const {scope}=require('../server/dpi-library-policy');
-const catalog=require('../server/dpi-library-catalog.json');
+const catalog=require('../api/dpi-library').catalog;
 const {adminIdentity}=require('../server/dpi-admin-auth');
 const testEnv={DPI_ADMIN_PLAYER_ID:'ADM-verified',DPI_ADMIN_TOKEN:'k'.repeat(40)};
 const id=catalog[0].id, source=catalog[0].source;
