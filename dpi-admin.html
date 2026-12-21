@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>Administração · Desafio DPI</title>
+  <script defer src="/assets/dpi-library-catalog.js"></script>
   <script src="/assets/dpi-admin.js" defer></script>
   <style>
     body{max-width:64rem;margin:auto;padding:1rem;background:#052439;color:#f1fbff;font:1rem/1.5 system-ui}
@@ -30,6 +31,10 @@
       <p id="players-status" role="status"></p>
       <ul id="players-list"></ul>
       <button type="button" id="players-more" hidden>Carregar mais cadastros</button>
+    </section>
+    <section id="catalog-section" hidden aria-label="Acervo bibliográfico">
+      <h2>Acervo bibliográfico</h2>
+      <div id="catalog-items"></div>
     </section>
     <section id="inbox" hidden aria-label="Comentários e materiais recebidos">
       <h2>Comentários e materiais recebidos</h2>

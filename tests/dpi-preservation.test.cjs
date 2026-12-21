@@ -5,21 +5,21 @@ const crypto=require('node:crypto');
 const vm=require('node:vm');
 const html=fs.readFileSync('dpi-r18.1/ABRA-ESTA-PREVIA.html','utf8');
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
-test('all 300 approved base questions remain byte-for-byte identical to 42f5ae4',()=>{
+test('all 300 approved base questions retain the reviewed 10789d8 content with protected source URLs',()=>{
  const bank=html.match(/const DPI_BANCO_BASE=(\[[^\n]+\]);/)[1];
  assert.equal(JSON.parse(bank).length,300);
- assert.equal(hash(bank),'27538788f2d9480456a2827a80d91be976ef2176faa91470d592b848fedaa302');
+ assert.equal(hash(bank),'137dfdc854082b5a8941454627adb1c52188582dddd1574c135182a6557b9a37');
 });
 test('every inline stylesheet remains identical to the recovered candidate baseline',()=>{
  assert.equal(hash([...html.matchAll(/<style\b[^>]*>.*?<\/style>/gis)].map(m=>m[0]).join('\n')),'010bfaba82fbe301a3496267b0eeb2844a22ba145ab8a8feaa5653b94bfdcbbf');
 });
-test('gameplay, registration, scoring, review, ranking and legacy minigames retain the recovered candidate code',()=>{
+test('gameplay, registration, scoring, review, ranking and legacy minigames retain the candidate code with server-managed library',()=>{
  const start=html.indexOf('function enterGame('),end=html.indexOf('</script>',start);
  assert.ok(start>0&&end>start);
  // Normalize the approved Plantão exceptions; the snapshot includes arena navigation updates.
  const originalPool="function casePoolForTrack(trackId){const track=CASE_TRACKS[trackId]||CASE_TRACKS.misto;const pool=BANK.filter(q=>track.match.test(caseNormalize((q.tema||'')+' '+(q.subtema||''))));return [...new Map(pool.map(q=>[caseNormalize(q.resposta_correta_extenso||q.id),q])).values()]}\n";
  const gameplay=html.slice(start,end).replace(/function casePoolForTrack\([\s\S]*?(?=function caseStageForQuestion)/,originalPool).replace("'Você concluiu as '+window._caseDeck.length+' decisões com vitalidade simulada em '","'Você concluiu as 12 decisões com vitalidade simulada em '");
- assert.equal(hash(gameplay),'b586999f995609723448fcfefff0c82b959266239446b629ee8a4fb7fac1c25d');
+ assert.equal(hash(gameplay),'0f81c46b2d5e88db9b070f684ee624d79ec47cd9ae8ed5ee308830207392b234');
 });
 test('all inline executable scripts compile without syntax errors',()=>{
  for(const [i,m] of [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].entries()){

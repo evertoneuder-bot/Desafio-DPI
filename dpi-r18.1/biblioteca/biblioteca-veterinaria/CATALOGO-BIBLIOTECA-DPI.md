@@ -28,25 +28,25 @@ Os links seguem as permissões da conta proprietária. Materiais protegidos por 
 
 | Material | Tipo / observação | Link |
 |---|---|---|
-| POP TRAUMA.pptx | Apresentação de protocolo/trauma | [Abrir no Drive](https://drive.google.com/file/d/1bt7NSlqzTE1Zec5yn_KfZutPOrUM_x5G/view) |
-| Instruções raio-x.pptx | Apresentação de instruções radiográficas | [Abrir no Drive](https://drive.google.com/file/d/1m9AMWygLYZO0icEkTmaUJDl3LaJ6nwgW/view) |
-| POP de Radiologia Veterinária — Daniel dos Santos Baptista | Manual PDF; inclui bibliografia na p. 84 | [Abrir no Drive](https://drive.google.com/file/d/15CBAzZyxKUkEdt8SKt88qiR8xYNf3Trx/view) |
-| Posicionamentos radiográficos.pptx | Apresentação de posicionamentos | [Abrir no Drive](https://drive.google.com/file/d/1BWU8K0LXKusCzz0b4Dg1eMqF1LGlSFbT/view) |
-| Padrão Solicitações..pdf | Documento de solicitações | [Abrir no Drive](https://drive.google.com/file/d/14O2aDEFmn3fLtWpPCm9fJgJIBRgjmIS2/view) |
+| POP TRAUMA.pptx | Apresentação de protocolo/trauma | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-01) |
+| Instruções raio-x.pptx | Apresentação de instruções radiográficas | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-02) |
+| POP de Radiologia Veterinária — Daniel dos Santos Baptista | Manual PDF; inclui bibliografia na p. 84 | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-03) |
+| Posicionamentos radiográficos.pptx | Apresentação de posicionamentos | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-04) |
+| Padrão Solicitações..pdf | Documento de solicitações | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-05) |
 | diagnostico-de-radiologia-veterinario-donald-e-thrall-dvm-phd_compress.pdf | Livro PDF no Drive; direitos/licença a confirmar antes de republicação | [Abrir no Drive](https://drive.google.com/file/d/1Q1gtoiPRJ3TvK4r9X3WKMijSKoXEsXdR/view) |
-| Identificação das imagens radiográficas.pptx | Apresentação de identificação das imagens | [Abrir no Drive](https://drive.google.com/file/d/1fBo3iNKf81BSnFRwv_kcT-D2dXOPgCmx/view) |
-| EBOOK - 200 Descrições de Alterações Radiográficas.pdf | E-book; direitos/licença a confirmar antes de republicação | [Abrir no Drive](https://drive.google.com/file/d/18hEIL89clnlpxpp2iHV0vaKfK2BilQig/view) |
-| Identificação das imagens radiográficas.pdf | Material de estudo em PDF | [Abrir no Drive](https://drive.google.com/file/d/1qNF-bCdgiWPlXdykZriENFkTg3xejMDG/view) |
-| EBOOK_200_Descrições_de_Alterações_Ultrassonográficas (atalho) | Atalho para material de ultrassonografia; requer abrir no Drive | [Abrir no Drive](https://drive.google.com/file/d/13CS94mfD_6UMMYQR9p9N6PJyUKAfo22y/view) |
-| Protocolos DPI-CMA.pptx | Apresentação de protocolos DPI | [Abrir no Drive](https://drive.google.com/file/d/1iiAGTFmul5PzdhbodTknhT4GJcDNfImA/view) |
-| Protocolos DPI.pptx | Apresentação de protocolos DPI | [Abrir no Drive](https://drive.google.com/file/d/19bmO4rbEHOqqQU2OUoqPJ1oh3NaLpu_X/view) |
-| Preparo ultrassonografico-CMA.pptx | Apresentação de preparo para ultrassonografia | [Abrir no Drive](https://drive.google.com/file/d/1ELOLtBbdeuDKecz-n30pMs9lY_QKw24u/view) |
-| Preparo ultrassonografico.pptx | Apresentação de preparo para ultrassonografia | [Abrir no Drive](https://drive.google.com/file/d/1mmjQrqvxZ2vb2FJSbJark3y1f98krLsH/view) |
-| Prazo para entrega de RX e US-CMA.pptx | Apresentação de prazos/fluxo | [Abrir no Drive](https://drive.google.com/file/d/1za9TK_C2SsJWaIi4NSlsNyIe4vQL20Yu/view) |
-| Prazo para entrega de RX e US.pptx | Apresentação de prazos/fluxo | [Abrir no Drive](https://drive.google.com/file/d/1oKSIugZN67LTQVWo1Nc7E8JDw2jVuGPB/view) |
-| Instruções para realização de exame radiográfico — Meireles.mp4 | Vídeo de instruções radiográficas | [Abrir no Drive](https://drive.google.com/file/d/1O8YE7NT8O7d_dzahVL1Otlv6bcXRXRAW/view) |
-| CR. Meireles e Messejana.zip | Arquivo de apoio de radiologia digital | [Abrir no Drive](https://drive.google.com/file/d/1TdcP6VM1rQySN5xHsz5lN2aER3wZQ2dr/view) |
-| CR. Meireles e Messejana.mp4 | Vídeo de apoio de radiologia digital | [Abrir no Drive](https://drive.google.com/file/d/1hmzffZ5jETnEDwHwS8brLmzmd2Wp8rB4/view) |
+| Identificação das imagens radiográficas.pptx | Apresentação de identificação das imagens | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-07) |
+| EBOOK - 200 Descrições de Alterações Radiográficas.pdf | E-book; direitos/licença a confirmar antes de republicação | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-08) |
+| Identificação das imagens radiográficas.pdf | Material de estudo em PDF | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-09) |
+| EBOOK_200_Descrições_de_Alterações_Ultrassonográficas (atalho) | Atalho para material de ultrassonografia; requer abrir no Drive | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-10) |
+| Protocolos DPI-CMA.pptx | Apresentação de protocolos DPI | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-11) |
+| Protocolos DPI.pptx | Apresentação de protocolos DPI | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-12) |
+| Preparo ultrassonografico-CMA.pptx | Apresentação de preparo para ultrassonografia | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-13) |
+| Preparo ultrassonografico.pptx | Apresentação de preparo para ultrassonografia | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-14) |
+| Prazo para entrega de RX e US-CMA.pptx | Apresentação de prazos/fluxo | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-15) |
+| Prazo para entrega de RX e US.pptx | Apresentação de prazos/fluxo | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-16) |
+| Instruções para realização de exame radiográfico — Meireles.mp4 | Vídeo de instruções radiográficas | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-17) |
+| CR. Meireles e Messejana.zip | Arquivo de apoio de radiologia digital | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-18) |
+| CR. Meireles e Messejana.mp4 | Vídeo de apoio de radiologia digital | [Abrir no Drive](/api/dpi-library?action=open&id=acervo-19) |
 | TERMO CISTOCENTESE GUIADA PS.pdf | Termo clínico PDF; fora da bibliografia principal do jogo | [Abrir no Drive](https://drive.google.com/file/d/1dqnZQL8Wj1cayPwJqtlJpkUAb-hdddQC/view) |
 
 Pastas de origem: [Biblioteca de radiologia](https://drive.google.com/drive/folders/1aFJUWHR2KzqR6S20Xe8IzJSU7x_rB850) · [POPs e protocolos radiográficos](https://drive.google.com/drive/folders/15HR98fLWkS1hjqObE0C9tti-SS3a7BxT)

@@ -19,10 +19,6 @@
   const contact = root.document?.querySelector('footer a[href="https://wa.me/5585981016167"]');
   if (contact) contact.href = "https://wa.me/5585981016167?text=Ol%C3%A1!%20Vim%20pelo%20Desafio%20DPI%20da%20EL-X%20VET%20e%20gostaria%20de%20falar%20com%20voc%C3%AAs.";
 
-  // The previous browser-only archive let visitors hide catalog entries.
-  // Administrative moderation now lives behind the server endpoint.
-  if (typeof root.dpiLibraryManageRows === 'function') root.dpiLibraryManageRows = () => {};
-
   if (typeof root.ranking === 'function' && typeof root.scores === 'function') {
     const ranking = root.ranking;
     const safeNickname = value => {

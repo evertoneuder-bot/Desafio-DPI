@@ -6,6 +6,7 @@ let key='', cursor='', session=0;
 const authHeaders=()=>key?{Authorization:'Bearer '+key}:{};
 const playersSection=byId('players-section'),playersList=byId('players-list'),playersStatus=byId('players-status'),playersMore=byId('players-more');
 let playerOffset=0;
+const catalogSection=byId('catalog-section'),catalogItems=byId('catalog-items');
 
 async function api(query='',body){
   const response=await fetch('/api/dpi-admin'+query,{
@@ -110,7 +111,7 @@ async function loadPlayers(current,append=false){
  }catch(e){if(current===session){playersSection.hidden=false;playersStatus.textContent=e.message;playersMore.hidden=true}return false}
 }
 if(playersMore)playersMore.onclick=()=>loadPlayers(session,true);
-function lock(){if(playersSection){playersSection.hidden=true;playersList.replaceChildren();playersStatus.textContent='';playersMore.hidden=true;playerOffset=0;}
+function lock(){if(catalogSection){catalogSection.hidden=true;window.DPILibraryCatalog?.clear(catalogItems);}if(playersSection){playersSection.hidden=true;playersList.replaceChildren();playersStatus.textContent='';playersMore.hidden=true;playerOffset=0;}
   session++;key='';cursor='';inbox.hidden=true;logout.hidden=true;items.replaceChildren();details.replaceChildren();status.textContent='';
 }
 logout.onclick=lock;
@@ -133,7 +134,10 @@ async function enter(supplied=''){
   if(current!==session)return;
   const playersOK=await loadPlayers(current);
   if(current!==session)return;
-  if(!inboxOK&&!playersOK){const message=playersStatus.textContent||inboxError;lock();status.textContent=message;return;}
+  const catalogOK=await window.DPILibraryCatalog?.mount(catalogItems,{headers:authHeaders,requireAdmin:true});
+  if(current!==session)return;
+  if(catalogSection)catalogSection.hidden=!catalogOK;
+  if(!inboxOK&&!playersOK&&!catalogOK){const message=playersStatus.textContent||inboxError;lock();status.textContent=message;return;}
   logout.hidden=false;
   if(!inboxOK){inbox.hidden=true;status.textContent='Comentários e materiais: '+inboxError;}
 } 

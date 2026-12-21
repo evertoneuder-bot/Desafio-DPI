@@ -220,7 +220,7 @@
     {
       "title": "POP TRAUMA.pptx",
       "type": "Apresentação de protocolo/trauma",
-      "url": "https://drive.google.com/file/d/1bt7NSlqzTE1Zec5yn_KfZutPOrUM_x5G/view",
+      "url": "/api/dpi-library?action=open&id=acervo-01",
       "folder": "Pasta Drive de POPs e protocolos radiográficos",
       "license_status": "unverified",
       "download_allowed_in_public_preview": false,
@@ -233,7 +233,7 @@
     {
       "title": "Instruções raio-x.pptx",
       "type": "Apresentação de instruções radiográficas",
-      "url": "https://drive.google.com/file/d/1m9AMWygLYZO0icEkTmaUJDl3LaJ6nwgW/view",
+      "url": "/api/dpi-library?action=open&id=acervo-02",
       "folder": "Pasta Drive de POPs e protocolos radiográficos",
       "license_status": "unverified",
       "download_allowed_in_public_preview": false,
@@ -246,7 +246,7 @@
     {
       "title": "POP de Radiologia Veterinária — Daniel dos Santos Baptista",
       "type": "Manual PDF; inclui bibliografia na p. 84",
-      "url": "https://drive.google.com/file/d/15CBAzZyxKUkEdt8SKt88qiR8xYNf3Trx/view",
+      "url": "/api/dpi-library?action=open&id=acervo-03",
       "duplicate_copy_url": "https://drive.google.com/file/d/17a6mCtWc77mpNveBz6E6rOd9WNycxv2l/view",
       "folder": "Duas pastas de radiologia no Drive",
       "license_status": "unverified",
@@ -260,7 +260,7 @@
     {
       "title": "Posicionamentos radiográficos.pptx",
       "type": "Apresentação de posicionamentos",
-      "url": "https://drive.google.com/file/d/1BWU8K0LXKusCzz0b4Dg1eMqF1LGlSFbT/view",
+      "url": "/api/dpi-library?action=open&id=acervo-04",
       "folder": "Biblioteca de radiologia no Drive",
       "license_status": "unverified",
       "download_allowed_in_public_preview": false,
@@ -273,7 +273,7 @@
     {
       "title": "Padrão Solicitações..pdf",
       "type": "Documento de solicitações",
-      "url": "https://drive.google.com/file/d/14O2aDEFmn3fLtWpPCm9fJgJIBRgjmIS2/view",
+      "url": "/api/dpi-library?action=open&id=acervo-05",
       "folder": "Biblioteca de radiologia no Drive",
       "license_status": "unverified",
       "download_allowed_in_public_preview": false,
@@ -299,7 +299,7 @@
     {
       "title": "Identificação das imagens radiográficas.pptx",
       "type": "Apresentação de identificação das imagens",
-      "url": "https://drive.google.com/file/d/1fBo3iNKf81BSnFRwv_kcT-D2dXOPgCmx/view",
+      "url": "/api/dpi-library?action=open&id=acervo-07",
       "folder": "Biblioteca de radiologia no Drive",
       "license_status": "unverified",
       "download_allowed_in_public_preview": false,
@@ -312,7 +312,7 @@
     {
       "title": "EBOOK - 200 Descrições de Alterações Radiográficas.pdf",
       "type": "E-book; direitos/licença a confirmar antes de republicação",
-      "url": "https://drive.google.com/file/d/18hEIL89clnlpxpp2iHV0vaKfK2BilQig/view",
+      "url": "/api/dpi-library?action=open&id=acervo-08",
       "folder": "Biblioteca de radiologia no Drive",
       "license_status": "unverified",
       "download_allowed_in_public_preview": false,
@@ -325,7 +325,7 @@
     {
       "title": "Identificação das imagens radiográficas.pdf",
       "type": "Material de estudo em PDF",
-      "url": "https://drive.google.com/file/d/1qNF-bCdgiWPlXdykZriENFkTg3xejMDG/view",
+      "url": "/api/dpi-library?action=open&id=acervo-09",
       "folder": "Biblioteca de radiologia no Drive",
       "license_status": "unverified",
       "download_allowed_in_public_preview": false,
@@ -338,7 +338,7 @@
     {
       "title": "EBOOK_200_Descrições_de_Alterações_Ultrassonográficas (atalho)",
       "type": "Atalho para material de ultrassonografia; requer abrir no Drive",
-      "url": "https://drive.google.com/file/d/13CS94mfD_6UMMYQR9p9N6PJyUKAfo22y/view",
+      "url": "/api/dpi-library?action=open&id=acervo-10",
       "folder": "Biblioteca de radiologia no Drive",
       "license_status": "unverified",
       "download_allowed_in_public_preview": false,
@@ -351,7 +351,7 @@
     {
       "title": "Protocolos DPI-CMA.pptx",
       "type": "Apresentação de protocolos DPI",
-      "url": "https://drive.google.com/file/d/1iiAGTFmul5PzdhbodTknhT4GJcDNfImA/view",
+      "url": "/api/dpi-library?action=open&id=acervo-11",
       "folder": "Biblioteca de radiologia no Drive",
       "license_status": "unverified",
       "download_allowed_in_public_preview": false,
@@ -364,7 +364,7 @@
     {
       "title": "Protocolos DPI.pptx",
       "type": "Apresentação de protocolos DPI",
-      "url": "https://drive.google.com/file/d/19bmO4rbEHOqqQU2OUoqPJ1oh3NaLpu_X/view",
+      "url": "/api/dpi-library?action=open&id=acervo-12",
       "folder": "Biblioteca de radiologia no Drive",
       "license_status": "unverified",
       "download_allowed_in_public_preview": false,
@@ -377,7 +377,7 @@
     {
       "title": "Preparo ultrassonografico-CMA.pptx",
       "type": "Apresentação de preparo para ultrassonografia",
-      "url": "https://drive.google.com/file/d/1ELOLtBbdeuDKecz-n30pMs9lY_QKw24u/view",
+      "url": "/api/dpi-library?action=open&id=acervo-13",
       "folder": "Biblioteca de radiologia no Drive",
       "license_status": "unverified",
       "download_allowed_in_public_preview": false,
@@ -390,7 +390,7 @@
     {
       "title": "Preparo ultrassonografico.pptx",
       "type": "Apresentação de preparo para ultrassonografia",
-      "url": "https://drive.google.com/file/d/1mmjQrqvxZ2vb2FJSbJark3y1f98krLsH/view",
+      "url": "/api/dpi-library?action=open&id=acervo-14",
       "folder": "Biblioteca de radiologia no Drive",
       "license_status": "unverified",
       "download_allowed_in_public_preview": false,
@@ -403,7 +403,7 @@
     {
       "title": "Prazo para entrega de RX e US-CMA.pptx",
       "type": "Apresentação de prazos/fluxo",
-      "url": "https://drive.google.com/file/d/1za9TK_C2SsJWaIi4NSlsNyIe4vQL20Yu/view",
+      "url": "/api/dpi-library?action=open&id=acervo-15",
       "folder": "Biblioteca de radiologia no Drive",
       "license_status": "unverified",
       "download_allowed_in_public_preview": false,
@@ -416,7 +416,7 @@
     {
       "title": "Prazo para entrega de RX e US.pptx",
       "type": "Apresentação de prazos/fluxo",
-      "url": "https://drive.google.com/file/d/1oKSIugZN67LTQVWo1Nc7E8JDw2jVuGPB/view",
+      "url": "/api/dpi-library?action=open&id=acervo-16",
       "folder": "Biblioteca de radiologia no Drive",
       "license_status": "unverified",
       "download_allowed_in_public_preview": false,
@@ -429,7 +429,7 @@
     {
       "title": "Instruções para realização de exame radiográfico — Meireles.mp4",
       "type": "Vídeo de instruções radiográficas",
-      "url": "https://drive.google.com/file/d/1O8YE7NT8O7d_dzahVL1Otlv6bcXRXRAW/view",
+      "url": "/api/dpi-library?action=open&id=acervo-17",
       "folder": "Biblioteca de radiologia no Drive",
       "license_status": "unverified",
       "download_allowed_in_public_preview": false,
@@ -442,7 +442,7 @@
     {
       "title": "CR. Meireles e Messejana.zip",
       "type": "Arquivo de apoio de radiologia digital",
-      "url": "https://drive.google.com/file/d/1TdcP6VM1rQySN5xHsz5lN2aER3wZQ2dr/view",
+      "url": "/api/dpi-library?action=open&id=acervo-18",
       "folder": "Biblioteca de radiologia no Drive",
       "license_status": "unverified",
       "download_allowed_in_public_preview": false,
@@ -455,7 +455,7 @@
     {
       "title": "CR. Meireles e Messejana.mp4",
       "type": "Vídeo de apoio de radiologia digital",
-      "url": "https://drive.google.com/file/d/1hmzffZ5jETnEDwHwS8brLmzmd2Wp8rB4/view",
+      "url": "/api/dpi-library?action=open&id=acervo-19",
       "folder": "Biblioteca de radiologia no Drive",
       "license_status": "unverified",
       "download_allowed_in_public_preview": false,

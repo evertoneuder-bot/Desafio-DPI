@@ -3,6 +3,7 @@
 
   const letter = value => String(value || '').trim().toUpperCase();
   const validUrl = value => {
+    if (/^\/api\/dpi-library\?action=open&id=acervo-\d{2}$/.test(String(value))) return true;
     try {
       const url = new URL(String(value || ''));
       return url.protocol === 'https:' || url.protocol === 'http:';
@@ -421,7 +422,7 @@
   function repairLibraryLink() {
     if (new URLSearchParams(root.location.search).get('mode') !== 'bank') return false;
     const oldId = '1Q1gtoiPRJ3TvK4r9X3WKMijSKoXEsXdR';
-    const validId = '1djs62fxBu-qG-r5c7M55ZTYGuf0fhmx6';
+    const validId = 'acervo-06';
     let changed = false;
     for (const anchor of root.document.querySelectorAll('a[href]')) {
       if (!anchor.href.includes(oldId)) continue;

@@ -74,5 +74,11 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/server/:path*",
+      "destination": "/api/dpi-library?deny=1"
+    }
   ]
 }
